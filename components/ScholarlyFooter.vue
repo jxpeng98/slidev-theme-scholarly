@@ -62,7 +62,7 @@
 import { computed } from 'vue'
 import { documentStructure } from '../utils/useDocumentStructure'
 import { getPageNumber } from '../utils/documentStructure'
-import { notesHref } from '../shared/notes.mjs'
+import { getNotesLink } from '../utils/notesLink'
 import { useSlideContext } from '@slidev/client'
 import BeamerNavControls from './BeamerNavControls.vue'
 import FooterTocControl from './FooterTocControl.vue'
@@ -90,15 +90,7 @@ const showStaticPageNumber = computed(() => isPrintExportRoute())
 const isChinese = computed(() => `${slidevConfigs.value?.lang || ''}`.toLowerCase().startsWith('zh'))
 const backToSourceLabel = computed(() => isChinese.value ? '返回来源' : 'Back to source')
 const notesLabel = computed(() => isChinese.value ? '阅读本页讲义' : 'Read this slide in Notes')
-declare const __SCHOLARLY_SLIDES_ONLY__: boolean
-declare const __SCHOLARLY_NOTES_LINKS__: Record<string, string>
-const notesLink = computed(() => {
-  if ($frontmatter.notes === false) return ''
-  const id = $frontmatter.notes?.id || $frontmatter.lessonId || `slide-${$page.value}`
-  if (__SCHOLARLY_SLIDES_ONLY__) return __SCHOLARLY_NOTES_LINKS__[id] || ''
-  if (!slidevConfigs.value.themeConfig?.notes) return ''
-  return notesHref(import.meta.env.BASE_URL, slidevConfigs.value.routerMode, 'lecture-notes', { print: 'true' }, id)
-})
+const notesLink = computed(() => getNotesLink($frontmatter, Number($page.value)))
 const pageNumberStyle = computed(() => {
   const totalDigits = Math.max(pageNumber.value.total.length, 1)
   return {

@@ -219,6 +219,9 @@ fonts:
     await devPage.getByText('UPDATED_SHARED_CONTENT', { exact: true }).waitFor()
     await devPage.goto(`http://localhost:${devPort}/#/1`)
     await devPage.locator('#slide-content .slidev-page-1 .footnote-item').filter({ hasText: 'SLIDE_FOOTNOTE_MARKER' }).waitFor()
+    const teacherLink = devPage.locator('#slide-content .slidev-page-1 footer a.beamer-nav-button')
+    const teacherUrl = new URL(await teacherLink.getAttribute('href'), devPage.url())
+    assert.equal(teacherUrl.searchParams.get('audience'), 'teacher')
     const slideText = await devPage.locator('#slide-content .slidev-page-1').innerText()
     assert.match(slideText, /SLIDE_FOOTNOTE_MARKER/)
     assert.doesNotMatch(slideText, /Expanded public explanation|READING_FOOTNOTE_MARKER|PRIVATE_/)
@@ -247,7 +250,7 @@ fonts:
     await devPage.locator('.notes-section > h2').filter({ hasText: 'First section' }).first().waitFor()
 
     const unifiedSite = path.join(fixture, 'unified-site')
-    await command(['build', entry, '--base', '/course/', '--output', unifiedSite], 'unified-build')
+    await command(['build', entry, '--audience', 'teacher', '--base', '/course/', '--output', unifiedSite], 'unified-build')
     await new Promise(resolve => server.httpServer.close(resolve))
     server = await preview({ configFile: false, root, base: '/course/', build: { outDir: unifiedSite }, preview: { host: '127.0.0.1', port: 0 } })
     const origin = `http://127.0.0.1:${server.httpServer.address().port}/course/`
@@ -257,7 +260,8 @@ fonts:
       await unifiedPage.goto(`${origin}notes/print.html`)
       assert.deepEqual(await unifiedPage.locator('.notes-unit').evaluateAll(els => els.map(el => el.id)), ['shared', 'fallback', 'inherited', 'appendix-detail'])
       assert.equal(await unifiedPage.locator('.notes-outline a').count(), 7)
-      assert.doesNotMatch(await unifiedPage.locator('main').innerText(), /PRIVATE_|OMITTED_NOTES_UNIT/)
+      assert.match(await unifiedPage.locator('main').innerText(), /PRIVATE_SOLUTION_MARKER/)
+      assert.doesNotMatch(await unifiedPage.locator('main').innerText(), /PRIVATE_PRESENTER_MARKER|OMITTED_NOTES_UNIT/)
       await unifiedPage.goto(`${origin}notes/index.html`)
       const links = await unifiedPage.locator('.notes-outline a').evaluateAll(els => els.map(el => el.href))
       for (const href of links) {
@@ -279,7 +283,7 @@ fonts:
       const result = await renderNotesPDF(unifiedPage)
       assert.equal(result.toc.length, 7, 'PDF includes chapters and subchapters with real page targets')
       assert.ok(result.toc.every(item => item.page >= 1 && item.page <= result.pages))
-      assert.equal(result.footnotes, 2, 'public footnotes survive, private footnotes stay excluded')
+      assert.equal(result.footnotes, 3, 'teacher edition includes the authored solution footnote')
       await writeFile(path.join(artifacts, 'unified-structure.pdf'), result.pdf)
       await writeFile(path.join(artifacts, 'unified-structure.json'), JSON.stringify(result, (key, value) => key === 'pdf' ? undefined : value, 2))
       await unifiedPage.screenshot({ path: path.join(artifacts, 'unified-structure.png'), fullPage: true })

@@ -2,14 +2,11 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { configs, useNav } from '@slidev/client'
 import FooterTocControl from './FooterTocControl.vue'
-import { notesHref } from '../shared/notes.mjs'
+import { getNotesLink } from '../utils/notesLink'
 import { rememberSlide } from '../shared/presentation.mjs'
 import { isInteractiveSlideRoute } from '../utils/presentationMode'
 import { goBackToAnchorSource, internalAnchorReturnAvailable } from '../utils/internalAnchorNavigation'
 
-declare const __SCHOLARLY_NOTES_EDITION__: string
-declare const __SCHOLARLY_SLIDES_ONLY__: boolean
-declare const __SCHOLARLY_NOTES_LINKS__: Record<string, string>
 const nav = useNav()
 const enabled = computed(() => configs.themeConfig.presentationControls === true && nav.isPlaying.value
   && isInteractiveSlideRoute(nav.currentRoute.value.fullPath) && !nav.isPrintMode.value && !nav.isEmbedded.value)
@@ -21,14 +18,7 @@ const advanced = ref(false)
 const full = ref(false)
 const error = ref('')
 const moreButton = ref<HTMLButtonElement>()
-const notesLink = computed(() => {
-  const front = nav.currentFrontmatter.value
-  if (front.notes === false || __SCHOLARLY_NOTES_EDITION__ === 'teacher') return ''
-  const id = front.notes?.id || front.lessonId || `slide-${nav.currentSlideNo.value}`
-  if (__SCHOLARLY_SLIDES_ONLY__) return __SCHOLARLY_NOTES_LINKS__[id] || ''
-  if (!configs.themeConfig.notes) return ''
-  return notesHref(import.meta.env.BASE_URL, configs.routerMode, 'lecture-notes', { print: 'true', audience: 'student' }, id)
-})
+const notesLink = computed(() => getNotesLink(nav.currentFrontmatter.value, nav.currentSlideNo.value))
 function releasePointerFocus(event: MouseEvent) {
   if (event.detail && (event.target as HTMLElement).closest('.scholarly-presentation-steps')) (document.activeElement as HTMLElement)?.blur()
 }
