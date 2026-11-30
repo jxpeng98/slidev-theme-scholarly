@@ -22,7 +22,7 @@ Install pnpm if needed:
 npm install -g pnpm@10
 ```
 
-The current Slidev/Vite toolchain requires Node.js `^20.19.0 || >=22.12.0`; an early Node 20 or 22 release is not enough. Node 24 is the recommended starting point. See the [Vite requirements](https://vite.dev/guide/) and [Node.js release schedule](https://nodejs.org/en/about/previous-releases).
+Slidev 53.2.1 requires Node.js 22.22.0 or newer. Use Node.js 24 LTS for this workflow.
 
 ## 2. Create the project
 

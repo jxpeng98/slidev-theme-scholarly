@@ -307,7 +307,7 @@ function printDoctorHelp() {
   ${cliName} doctor [--json]
 
 Checks:
-  - Node.js version (20.19+ or 22.12+; 24 recommended)
+  - Node.js version (22.22.0 or newer; 24 recommended)
   - Package managers (pnpm/npm)
   - Slidev availability
   - Local project files (slides.md, package.json)
@@ -1846,7 +1846,7 @@ function checkPlaywrightBrowserAvailable() {
 function collectDoctorChecks() {
   const nodeVersion = process.versions.node
   const [nodeMajor, nodeMinor] = nodeVersion.split('.').map(Number)
-  const nodeOk = (nodeMajor === 20 && nodeMinor >= 19) || (nodeMajor === 22 && nodeMinor >= 12) || nodeMajor > 22
+  const nodeOk = (nodeMajor === 22 && nodeMinor >= 22) || nodeMajor > 22
   const pnpmCheck = checkBinary('pnpm')
   const npmCheck = checkBinary('npm')
   const slidevCheck = checkBinary('slidev')
@@ -1860,7 +1860,7 @@ function collectDoctorChecks() {
       'Node.js',
       nodeOk ? 'ok' : 'error',
       `v${nodeVersion} (required ${packageJson.engines.node})`,
-      'Use Node.js 20.19+ or 22.12+ (Node.js 24 recommended).',
+      'Use Node.js 22.22.0 or newer (Node.js 24 recommended).',
       { version: nodeVersion, required: packageJson.engines.node },
     ),
     createDoctorCheck(

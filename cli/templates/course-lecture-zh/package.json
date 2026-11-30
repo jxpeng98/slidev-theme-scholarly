@@ -13,7 +13,7 @@
     "handout": "sch handout slides.md"
   },
   "devDependencies": {
-    "@slidev/cli": "^52.19.1",
+    "@slidev/cli": "^53.2.1",
     "slidev-theme-scholarly": "__SCHOLARLY_VERSION__",
     "pagedjs": "0.4.3",
     "playwright-chromium": "^1.61.0"

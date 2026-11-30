@@ -22,7 +22,7 @@ pnpm --version
 npm install -g pnpm@10
 ```
 
-当前 Slidev/Vite 工具链要求 Node.js `^20.19.0 || >=22.12.0`，并非所有 Node 20 或 22 版本都可用。新项目建议直接使用 Node 24。详见 [Vite 环境要求](https://vite.dev/guide/)和 [Node.js 版本计划](https://nodejs.org/en/about/previous-releases)。
+Slidev 53.2.1 要求 Node.js 22.22.0 或更高版本。建议使用 Node.js 24 LTS。
 
 ## 2. 创建项目
 
