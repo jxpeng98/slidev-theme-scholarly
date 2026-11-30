@@ -104,6 +104,13 @@ test('Audience filtering removes nested private content before compilation and f
     assert.throws(() => filterNotesAudience(invalid, 'student'))
 })
 
+test('a project Notes component retains its slot while HandoutNotes still filters by edition', () => {
+  const source = '<Notes :audience="role">slot</Notes><HandoutNotes audience="teacher">answer</HandoutNotes>'
+  assert.equal(stripNotes(source, false), '<Notes :audience="role">slot</Notes>')
+  assert.equal(filterNotesAudience(source, 'student', false), '<Notes :audience="role">slot</Notes>')
+  assert.equal(filterNotesAudience(source, 'teacher', false), source)
+})
+
 test('CLI enforces edition, paths and browser limits; links retain base and hash routing', () => {
   assert.equal(parseNotesArgs(['export']).root, 'slides.md')
   assert.deepEqual(parseNotesArgs(['export', 'lecture.md', '--audience', 'teacher', '--speaker-notes', '--paper', 'letter']),

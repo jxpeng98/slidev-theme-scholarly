@@ -3,6 +3,7 @@ import { configs } from '@slidev/client'
 import { slides } from '#slidev/slides'
 import { watch } from 'vue'
 import type { RouteLocationNormalized } from 'vue-router'
+import HandoutNotes from '../components/HandoutNotes.vue'
 import Theorem from '../components/Theorem.vue'
 import Block from '../components/Block.vue'
 import Columns from '../components/Columns.vue'
@@ -19,6 +20,8 @@ import {
 import { resolveScholarlyModes } from '../utils/themeModes'
 import { hasVerticalOverflow, isVerticalScrollOverflowMode } from '../utils/scrollArea'
 import { invalidateTheoremNumberMap, resetOccurrenceTracker } from '../utils/theorem'
+
+declare const __SCHOLARLY_NOTES_ALIAS__: boolean
 
 const DEFAULT_FONT_SIZE = '1rem'
 type FontsizeConfig =
@@ -928,6 +931,7 @@ const setupDarkModeSync = (config: ThemeConfig | null | undefined) => {
 
 export default defineAppSetup(({ app, router }) => {
   // Register components globally
+  if (__SCHOLARLY_NOTES_ALIAS__) app.component('Notes', HandoutNotes)
   app.component('Theorem', Theorem)
   app.component('Block', Block)
   app.component('Columns', Columns)

@@ -11,7 +11,7 @@ description: 在 slides.md 中编写课堂内容与补充讲解，预览连续�
 
 `<Notes>` 与原来的 `<HandoutNotes>` 等价，两种写法都可以用。Slidev 的页尾注释 `<!-- 演讲者备注 -->` 仍用于演讲者备注，原生 `/notes` 页面也保留。备课预览中的讲义页面是 `/lecture-notes`；讲义内容不会写入演讲者备注。
 
-使用本主题时，请不要再在项目的 `components/` 中定义同名 `Notes.vue`；若项目已有其他用途的同名组件，可以继续使用 `<HandoutNotes>`。
+如果演示文稿已有自定义的 `components/Notes` 组件，`<Notes>` 会渲染该组件。请用 `<HandoutNotes>` 编写阅读讲义。
 
 ## 写作
 

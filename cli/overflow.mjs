@@ -2,6 +2,7 @@ import path from 'node:path'
 import { createRequire } from 'node:module'
 import { pathToFileURL } from 'node:url'
 import { findContentOverflows } from '../shared/overflow.mjs'
+import { findProjectNotesComponent } from '../shared/notes-alias.mjs'
 import { stripNotes } from '../shared/notes.mjs'
 
 export async function loadExportRuntime(name, cwd, install = 'pnpm add -D @slidev/cli playwright-chromium, then pnpm exec playwright install chromium') {
@@ -19,7 +20,8 @@ export async function loadExportRuntime(name, cwd, install = 'pnpm add -D @slide
 export async function resolveSlidesForExport(resolveOptions, entry) {
   const options = await resolveOptions({ entry }, 'export')
   // Slidev's programmatic server doesn't install the CLI's preparser. Strip Notes before Markdown hoists their footnotes.
-  for (const slide of options.data.slides) slide.content = stripNotes(slide.content)
+  const notesAlias = !findProjectNotesComponent(entry)
+  for (const slide of options.data.slides) slide.content = stripNotes(slide.content, notesAlias)
   return options
 }
 

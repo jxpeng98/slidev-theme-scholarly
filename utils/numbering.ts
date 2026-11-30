@@ -35,7 +35,7 @@ export { getSlideContent as getNumberingContent, getSlideFrontmatter as getNumbe
 
 // ponytail: scan literal source only; generated Vue targets need explicit numbers and links.
 // Use the Vue template AST if expression-aware numbering becomes a requirement.
-export function stripNumberingCode(source: string): string {
+export function stripNumberingCode(source: string, notesAlias = true): string {
   let fence = ''
   return source.replace(/<!--[\s\S]*?(?:-->|$)/g, '')
     .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
@@ -52,7 +52,9 @@ export function stripNumberingCode(source: string): string {
       }
       return line
     }).join('\n').replace(/(`+)[\s\S]*?\1(?!`)/g, '')
-    .replace(/<(Handout-?Notes|Notes)(?=[\s/>])[^>]*(?<!\/)>[\s\S]*?<\/\1\s*>/gi, '')
+    .replace(notesAlias
+      ? /<(Handout-?Notes|Notes)(?=[\s/>])[^>]*(?<!\/)>[\s\S]*?<\/\1\s*>/gi
+      : /<(Handout-?Notes)(?=[\s/>])[^>]*(?<!\/)>[\s\S]*?<\/\1\s*>/gi, '')
 }
 
 function attributes(source: string): Record<string, unknown> {
@@ -77,7 +79,7 @@ function isDisabled(value: unknown): boolean {
   return value === false || value === 'false' || value === 0 || value === '0'
 }
 
-export function buildNumberingRegistry(slides: NumberingSlide[], scope: NumberingScope = 'document') {
+export function buildNumberingRegistry(slides: NumberingSlide[], scope: NumberingScope = 'document', notesAlias = true) {
   const entries: NumberedEntry[] = []
   const byId = new Map<string, NumberedEntry>()
   const duplicates = new Set<string>()
@@ -102,7 +104,7 @@ export function buildNumberingRegistry(slides: NumberingSlide[], scope: Numberin
     if (frontmatter.layout === 'figure')
       candidates.push({ kind: 'figure', attrs: { ...frontmatter, autonumber: frontmatter.autoNumber }, index: -1 })
 
-    const content = stripNumberingCode(getSlideContent(slide))
+    const content = stripNumberingCode(getSlideContent(slide), notesAlias)
     for (const match of content.matchAll(/<(Theorem|EquationBlock|ResultTable)\b((?:"[^"]*"|'[^']*'|[^'">])*)>/gi)) {
       const attrs = attributes(match[2])
       const type = String(attrs.type ?? 'theorem').toLowerCase() as TheoremType

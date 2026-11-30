@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
+import { execFile, spawn } from 'node:child_process'
+import { promisify } from 'node:util'
 import { once } from 'node:events'
 import { createServer } from 'node:net'
 import { createRequire } from 'node:module'
@@ -89,11 +90,48 @@ async function command(args, label, success = true) {
   return log
 }
 try {
+  const components = path.join(fixture, 'components')
+  await mkdir(components)
+  await writeFile(path.join(components, 'Notes.vue'), '<template><section class="local-notes"><slot /></section></template>')
+  await writeFile(entry, `---
+theme: ../..
+layout: default
+fonts:
+  provider: none
+---
+# Custom Notes
+
+<Notes>
+
+<Theorem id="custom">CUSTOM_COMPONENT_CONTENT</Theorem>
+
+</Notes>
+
+<ScholarlyRef target="custom" />
+
+<HandoutNotes>READING_ONLY_CONTENT</HandoutNotes>
+`)
+  const customSite = path.join(fixture, 'custom-site')
+  const build = await promisify(execFile)(process.execPath, [
+    path.join(root, 'node_modules/@slidev/cli/bin/slidev.mjs'), 'build', entry, '--out', customSite,
+  ])
+  assert.equal((build.stderr.match(/Use <HandoutNotes> for lecture notes/g) || []).length, 1)
+  browser = await chromium.launch()
+  server = await preview({ configFile: false, root, build: { outDir: customSite }, preview: { host: '127.0.0.1', port: 0 } })
+  const custom = await browser.newPage()
+  await custom.goto(`http://127.0.0.1:${server.httpServer.address().port}/1`)
+  await custom.locator('.slidev-page-1 .local-notes').getByText('CUSTOM_COMPONENT_CONTENT').waitFor()
+  assert.equal(await custom.locator('.slidev-page-1 .scholarly-ref').innerText(), 'Theorem 1')
+  assert.doesNotMatch(await custom.locator('.slidev-page-1').innerText(), /READING_ONLY_CONTENT/)
+  await custom.close()
+  await new Promise(resolve => server.httpServer.close(resolve))
+  server = undefined
+  await rm(components, { recursive: true })
+  await writeFile(entry, source)
   const site = path.join(fixture, 'site')
   await command(['build', entry, '--base', '/course/', '--output', site], 'edge-build')
   server = await preview({ configFile: false, root, base: '/course/', build: { outDir: site }, preview: { host: '127.0.0.1', port: 0 } })
   const port = server.httpServer.address().port
-  browser = await chromium.launch()
   const page = await browser.newPage({ viewport: { width: 1200, height: 900 } })
   const resourceErrors = []
   page.on('requestfailed', request => resourceErrors.push(request.url()))

@@ -51,17 +51,17 @@ export function notesSections(slides, structure) {
 }
 
 /** Strip private blocks before Markdown compilation, including their source in built assets. */
-export function filterNotesAudience(source, audience) {
+export function filterNotesAudience(source, audience, notesAlias = true) {
   notesOptions({ audience })
-  return transformNotes(source, audience)
+  return transformNotes(source, audience, notesAlias)
 }
 
 /** Remove reading content before compiling a presentation-only production build. */
-export function stripNotes(source) {
-  return transformNotes(source, null)
+export function stripNotes(source, notesAlias = true) {
+  return transformNotes(source, null, notesAlias)
 }
 
-function transformNotes(source, audience) {
+function transformNotes(source, audience, notesAlias) {
   const tags = /<\/?(Notes|notes|HandoutNotes|handout-notes)(?=[\s/>])(?:"[^"]*"|'[^']*'|[^'">])*>/g
   // Keep literal examples intact, with offsets preserved for slicing the original source.
   const blank = text => text.replace(/[^\n]/g, ' ')
@@ -78,6 +78,7 @@ function transformNotes(source, audience) {
   const stack = []
   let result = '', cursor = 0, excluded = false
   for (const match of scan.matchAll(tags)) {
+    if (!notesAlias && match[1].toLowerCase() === 'notes') continue
     if (!excluded) result += source.slice(cursor, match.index)
     const tag = source.slice(match.index, match.index + match[0].length)
     if (tag.startsWith('</')) {

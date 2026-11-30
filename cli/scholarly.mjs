@@ -7,6 +7,7 @@ import yaml from 'js-yaml'
 import { isAlias, parseDocument } from 'yaml'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { findProjectNotesComponent } from '../shared/notes-alias.mjs'
 import project from '../shared/project.cjs'
 import { analyzeCitationProject } from '../shared/citations.mjs'
 import {
@@ -1903,6 +1904,11 @@ function collectDoctorChecks() {
     ),
   ]
 
+  const notesComponent = findProjectNotesComponent(path.resolve(resolveDefaultEntry()))
+  if (notesComponent) {
+    checks.push(createDoctorCheck('notes-component', 'Custom Notes component', 'warn',
+      path.relative(process.cwd(), notesComponent), 'Use <HandoutNotes> for lecture notes.'))
+  }
   checks.push(...collectThemeConfigDoctorChecks(hasSlides))
   checks.push(...collectCitationDoctorChecks())
 

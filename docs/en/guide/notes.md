@@ -13,7 +13,7 @@ Keep your course material in `slides.md`. Write the classroom content as ordinar
 
 `<Notes>` and `<HandoutNotes>` are interchangeable; both spellings remain supported. Slidev's trailing `<!-- presenter notes -->` comments still serve as presenter notes, and its native `/notes` page remains available. During development, the reading page uses `/lecture-notes`. Reading content does not become presenter notes.
 
-Do not define another `components/Notes.vue` in a project using this alias. If that name already serves another purpose, continue using `<HandoutNotes>`.
+If the deck provides its own `components/Notes` component, `<Notes>` renders that component. Use `<HandoutNotes>` for lecture notes in that deck.
 
 ```markdown
 ---
