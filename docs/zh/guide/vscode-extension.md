@@ -195,6 +195,10 @@ pnpm run dev
 
 发现问题或希望增加功能，请在 [GitHub](https://github.com/jxpeng98/slidev-theme-scholarly/issues) 提交 issue。
 
+### 教学输出
+
+“创建项目”会使用扩展模板目录中记录的主题版本。“Scholarly CLI Actions”可预览阅读讲义、构建网站、导出阅读讲义 PDF 或幻灯片讲义。导出幻灯片讲义时可选版次、纸张，以及是否在讲师版附入演讲者备注。溢出检查和导出均调用课件项目已安装的 CLI。
+
 ### 导出学生 HTML
 
 在 Scholarly CLI 菜单选择“导出学生 HTML”，选择源文件与输出位置。导出包含最终幻灯片画面和文本版本，不含 Notes 或动画；学生可双击离线打开。详见 [单窗口授课与导出](./notes#单窗口授课与学生-html)。

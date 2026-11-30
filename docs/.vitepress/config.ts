@@ -17,6 +17,14 @@ const enSidebar = [
           { text: 'Course lecture', link: '/en/guide/workflows/course-lecture' },
         ],
       },
+      {
+        text: 'Teaching and output',
+        items: [
+          { text: 'Sections & appendices', link: '/en/guide/document-structure' },
+          { text: 'Handout', link: '/en/guide/handout' },
+          { text: 'Lecture notes', link: '/en/guide/notes' },
+        ],
+      },
       { text: 'Upgrade notes', link: '/en/guide/upgrade' },
     ],
   },
@@ -27,9 +35,6 @@ const enSidebar = [
         text: 'Layouts', link: '/en/layouts/', collapsed: true,
         items: [
           { text: 'Structure', link: '/en/layouts/structure' },
-          { text: 'Sections & appendices', link: '/en/guide/document-structure' },
-          { text: 'Handout', link: '/en/guide/handout' },
-          { text: 'Lecture notes', link: '/en/guide/notes' },
           { text: 'Content', link: '/en/layouts/content' },
           { text: 'Emphasis', link: '/en/layouts/emphasis' },
           { text: 'Academic', link: '/en/layouts/academic' },
@@ -100,6 +105,14 @@ const zhSidebar = [
           { text: '课程讲义', link: '/zh/guide/workflows/course-lecture' },
         ],
       },
+      {
+        text: '教学与输出',
+        items: [
+          { text: '章节与附录', link: '/zh/guide/document-structure' },
+          { text: '幻灯片讲义', link: '/zh/guide/handout' },
+          { text: '阅读讲义', link: '/zh/guide/notes' },
+        ],
+      },
       { text: '升级说明', link: '/zh/guide/upgrade' },
     ],
   },
@@ -110,9 +123,6 @@ const zhSidebar = [
         text: '布局', link: '/zh/layouts/', collapsed: true,
         items: [
           { text: '结构布局', link: '/zh/layouts/structure' },
-          { text: '章节与附录', link: '/zh/guide/document-structure' },
-          { text: '幻灯片讲义', link: '/zh/guide/handout' },
-          { text: '阅读讲义', link: '/zh/guide/notes' },
           { text: '内容布局', link: '/zh/layouts/content' },
           { text: '强调布局', link: '/zh/layouts/emphasis' },
           { text: '学术布局', link: '/zh/layouts/academic' },

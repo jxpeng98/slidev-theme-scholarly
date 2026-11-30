@@ -87,32 +87,7 @@ layout: default
 
 可直接从 `examples/example-handout-notes.md` 开始，该示例包含中文讲解、公式引用、练习和只在讲师版显示的答案。当前提供同文件编写；独立 `notes.md` 的 ID 关联尚未实现。
 
-## 逐步显示与补充内容
-
-讲义使用 Slidev 原生的最终点击状态，每张幻灯片只出现一次。`v-click`、`v-clicks` 列表会展开；`v-click.hide`、替换型动画及依赖点击位置的自定义组件保留最终状态，不会把所有历史画面叠在一起。
-
-需要解释动画过程时，可使用原生打印替代内容：
-
-```vue
-<RenderWhen context="print">
-
-静态说明：第一步提出假设，第二步建立界，最后讨论等号条件。
-
-<template #fallback>
-
-<v-clicks>
-
-- 提出假设
-- 建立界
-- 讨论等号条件
-
-</v-clicks>
-
-</template>
-</RenderWhen>
-```
-
-这里的 `print` 也适用于普通 PDF 导出。较长的配套推导可直接写进 `Notes`，并随讲义正文续页。原有幻灯片仍保持固定画布，不会自动重排成长文。
+每张幻灯片按最终动画步骤打印。需要为动画提供静态说明时使用 `<RenderWhen context="print">`。如果项目已有 `components/Notes`，请用 `<HandoutNotes>` 编写配套讲解。预览包含演讲者备注的讲师版时，在打印地址中加入 `audience=teacher&speakerNotes=true`。
 
 ## 排除页面与保留编号
 

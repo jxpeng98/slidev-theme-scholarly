@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.0] - Unreleased
+
+- Upgrade Slidev and all starter templates to 53.2.1. Node.js 22.22.0 or newer is required.
+- Generate handouts, lecture-notes websites and PDFs, and offline student slides from one deck. Both handouts and lecture notes include presenter comments only with `--audience teacher --speaker-notes`. Lecture-notes PDF export requires the optional `pagedjs` dependency.
+- Keep the standard footer by default. Enable the teaching bar with `themeConfig.presentationControls: true`. Reference labels default to English when the deck omits `lang`.
+- Preserve project-defined `Notes` components. Use `HandoutNotes` for reading material in those decks.
+- Fix production navigation to numbered objects and appendix pagination. Slide exports warn and continue if the overflow preflight cannot run. Use `check-overflow --strict` for a blocking check.
+- Add English and Chinese course starters, project-local teaching actions in VS Code, and automated browser checks for teaching outputs.
+
 ## [1.5.0] - 2026-09-18
 
 This stable release brings the reviewed 1.5.0 beta theme, CLI, documentation,

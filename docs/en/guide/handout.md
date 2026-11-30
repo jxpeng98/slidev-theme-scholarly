@@ -88,32 +88,7 @@ Start with one central claim per slide, then add one to three explanatory paragr
 
 See `examples/example-handout-notes.md` for a Chinese example with explanations, equation references, exercises and teacher-only answers. Separate `notes.md` files linked by ID are not implemented yet.
 
-## Clicks and supplementary explanations
-
-Each slide appears once at Slidev's native final click state. `v-click` and `v-clicks` lists are revealed. `v-click.hide`, replacement animations and custom click-dependent components retain their final state; earlier states are not combined.
-
-Use a native print fallback to explain an animation:
-
-```vue
-<RenderWhen context="print">
-
-Static explanation: state the assumptions, establish the bound, then discuss equality.
-
-<template #fallback>
-
-<v-clicks>
-
-- State the assumptions
-- Establish the bound
-- Discuss equality
-
-</v-clicks>
-
-</template>
-</RenderWhen>
-```
-
-The `print` context also applies to standard PDF export. Longer derivations can live in `Notes` and continue across pages. The original slide canvas remains fixed rather than being automatically reflowed into an article.
+Slides print at their final click step. Use `<RenderWhen context="print">` for a static explanation of an animation. If the project supplies its own `components/Notes`, write handout prose in `<HandoutNotes>`. Preview a teacher handout with native comments by adding `audience=teacher&speakerNotes=true` to the print URL.
 
 ## Exclusions and numbering
 

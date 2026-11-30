@@ -195,6 +195,10 @@ Settings:
 
 Report bugs and feature requests on [GitHub](https://github.com/jxpeng98/slidev-theme-scholarly/issues).
 
+### Teaching outputs
+
+**Create project** sets the theme dependency to the version bundled in the extension’s template catalog. In **Scholarly CLI Actions**, choose lecture-notes preview, website or PDF, or export a handout. For handouts, select the edition and paper size, then choose whether to include presenter notes in the teacher edition. The overflow check and exports use the CLI installed in the deck project.
+
 ### Export Student HTML
 
 Choose “Export Student HTML” in the Scholarly CLI menu, then select the source and output file. The offline reader contains final slide images and text alternatives, without Notes or animations. See [teaching and export](./notes#single-window-teaching-and-student-html).

@@ -11,11 +11,17 @@ description: 更新 Slidev 和 Scholarly，迁移旧配置，并检查已有演�
 
 未设置 `lang` 的演示文稿，其定理和交叉引用标签由中文改为英文。如需保留中文标签，请在扉页配置中设置 `lang: zh` 或 `lang: zh-CN`。
 
+- 安装 Slidev 53.2.1 前，请将 Node.js 升至 22.22.0 或更高版本。
+- 默认显示页脚。要使用教学控制栏，设置 `themeConfig.presentationControls: true`。
+- 已有 `components/Notes` 的项目继续使用自己的组件，阅读讲义写进 `<HandoutNotes>`。Slidev 演讲者备注仍写在页末 HTML 注释中。
+- 两种讲义都需显式传入 `--audience teacher --speaker-notes` 才包含演讲者备注。导出阅读讲义 PDF 还需在课件项目中安装 `pagedjs`。
+- 溢出预检无法运行时，普通幻灯片导出会提示并继续。需要严格检查时单独运行 `scholarly check-overflow slides.md --strict`。
+
 ## 升级前
 
 将演示文件、`package.json` 和锁文件一起保存或提交，方便恢复到可用版本。先阅读所跨版本的[发布说明](https://github.com/jxpeng98/slidev-theme-scholarly/releases)和[更新日志](https://github.com/jxpeng98/slidev-theme-scholarly/blob/main/CHANGELOG.md)。
 
-本仓库和起步模板使用 Slidev **52.19.1**。文档中的操作建议使用 Node.js 24 LTS 和 pnpm 10，详见[环境准备](./quick-start#_1-准备环境)。已有项目实际使用的版本，由安装的包和锁文件决定。
+本仓库和起步模板使用 Slidev **53.2.1**。文档中的操作建议使用 Node.js 24 LTS 和 pnpm 10，详见[环境准备](./quick-start#_1-准备环境)。已有项目实际使用的版本，由安装的包和锁文件决定。
 
 ## 更新项目
 
@@ -23,7 +29,7 @@ description: 更新 Slidev 和 Scholarly，迁移旧配置，并检查已有演�
 
 ```bash
 pnpm list @slidev/cli slidev-theme-scholarly
-pnpm add -D @slidev/cli@52.19.1 slidev-theme-scholarly@latest
+pnpm add -D @slidev/cli@53.2.1 slidev-theme-scholarly@latest
 pnpm exec sch doctor
 pnpm run dev
 ```

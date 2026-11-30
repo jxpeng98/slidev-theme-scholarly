@@ -7,11 +7,17 @@ description: Author slides and reading explanations in one Markdown source, then
 
 Keep your course material in `slides.md`. Write the classroom content as ordinary slide prose, and put longer explanations, derivations and exercises in `<Notes>`. Export combines them into a continuous reading document. You supply the explanations and answers; the tool handles assembly and typesetting.
 
-[Handout](./handout) retain slides for classroom printing. Lecture notes form a continuous reading document with its own pagination.
+| Output | What the reader gets |
+| --- | --- |
+| Slides | Interactive presentation, or a single offline HTML file with the final slide images |
+| [Handout](./handout) | Each slide paired with reading material, or compact sheets of slide thumbnails |
+| Lecture notes | Continuous prose with sections, footnotes and independent pagination, as a website or PDF |
 
 ## Authoring
 
 `<Notes>` and `<HandoutNotes>` are interchangeable; both spellings remain supported. Slidev's trailing `<!-- presenter notes -->` comments still serve as presenter notes, and its native `/notes` page remains available. During development, the reading page uses `/lecture-notes`. Reading content does not become presenter notes.
+
+Use Slidev’s native `/notes-edit` in a local authoring session to edit presenter comments. The reader preview follows the selected edition.
 
 If the deck provides its own `components/Notes` component, `<Notes>` renders that component. Use `<HandoutNotes>` for lecture notes in that deck.
 
@@ -113,62 +119,13 @@ At build time, Slidev renders the reading content and saves it as HTML/CSS. Read
 
 The presentation build removes all Notes blocks before compilation and excludes reading routes. This combined publication uses Slidev's native hash routing so ordinary static servers need no subdirectory SPA rewrites. Source router settings remain unchanged. Serve the directory over HTTP; the presentation cannot run directly from `file://`. `--base` applies to both outputs.
 
-Published reading URLs change from the previous `/lecture-notes` to `/notes/`; update existing links. Development retains `/lecture-notes`. Slidev's native presenter-notes page is `/slides/#/notes` in the published bundle, separate from the static `/notes/` directory.
+Development uses `/lecture-notes`. After publication the reader is under `notes/`, alongside the presentation under `slides/`. Slidev’s presenter view uses `/presenter/1` and native comments use `/notes` inside the presentation.
 
 The VS Code **Scholarly CLI Actions** menu provides **Preview lecture notes**, **Build lecture notes website** and **Export lecture notes PDF**. It uses the project's installed `scholarly` command, saving the active Markdown before prompting for an edition and output.
 
-## Academic print and validation
+## Printing
 
-The default paper size is A4 portrait; Letter is also supported. Both editions use 11 pt body text. Line spacing is 1.45 in the student edition and 1.4 in the teacher edition, which also uses slightly tighter paragraph, equation and table spacing to accommodate answers and teaching notes. Margins are 20 mm on the sides and bottom, and 18 mm at the top.
-
-Paper stays white, with dark body text and footnotes. Headings, links, highlights and rules use the Slides accent color; fonts follow the theme. The PDF includes page-numbered contents, chapter headers, an edition and page footer, page-bottom footnotes, selectable text, links and heading bookmarks.
-
-The website links Slides and Notes in both directions. In PDFs, source-slide labels replace links to the temporary server. Internal document links and external reference links remain. When comparing the PDFs, distinguish these three numbering systems:
-
-| Number | Meaning |
-| --- | --- |
-| “Slide N” in Notes | Physical page N of the Slides PDF, including covers and dividers |
-| Slides footer | The theme’s content-page count; main slides and appendices may be numbered separately |
-| Notes contents and footer | Physical Notes PDF pages, calculated separately for each edition |
-
-Adding explanations or answers may change Notes page numbers. It does not change source-slide numbers or `notes.id` anchors.
-
-`notes export slides.md` paginates with Paged.js before Chromium writes the PDF. The paginator loads only during author-side export, never in Slides or the static Notes reader. Title, introduction, compact contents and body flow continuously without forced cover or contents pages. Contents entries use actual PDF page numbers. Running headers identify the chapter at the start of each page; long headers show at most two lines, with full titles retained in the contents and body.
-
-A short table of contents uses two columns grouped by chapter; a longer one uses a single column that can span pages. Headings stay with following content where possible. Introductions stay with equations, tables and theorems; short tables and theorems stay intact, while oversized content can still split and long tables repeat their column headings. Tighter paragraph, equation and table spacing applies only to CLI PDFs. Manual breaks are usually unnecessary; `notes.breakBefore: true` remains available for deliberate teaching boundaries. Repagination updates the contents page numbers while preserving source-slide numbers and unit anchors.
-
-The accent follows `themeConfig.colorTheme` or `themeColors.primary`; fonts follow `themeConfig.fontTheme`. For blue accents, set these values in the first slide's frontmatter:
-
-```yaml
-themeColors:
-  primary: '#173e68'
-themeConfig:
-  fontTheme: classic
-```
-
-Document, chapter, unit and prose headings, as well as links, use the theme accent. Rules and text marks use lighter tints. Body text, equations and footnotes remain dark; paper and page margins remain white even when the slide canvas is colored or dark. Preserved slide frames retain their own slide appearance.
-
-Use ordinary Markdown footnotes in shared prose or `<Notes>`:
-
-```markdown
-<Notes>
-
-The expanded explanation includes an assumption.[^assumption]
-
-[^assumption]: Supply the definition, assumption or reference here.
-
-</Notes>
-```
-
-Footnotes in reflowed prose, supplements and optional presenter notes move to the page bottom with continuous document numbering. Repeated references within a source slide share one definition and link back to its first occurrence; different slides may reuse local labels. Teacher-only footnotes remain teacher-only. Footnotes inside preserved slide frames stay in the frame; their supplements still use page-bottom notes.
-
-Long footnotes may continue onto later pages. Overflow or pagination timeout fails the export and preserves the previous PDF; move extended discussion into the Notes body when necessary. Website and development-browser printing retain the basic continuous layout. Use the CLI or VS Code **Export lecture notes PDF** for the academic pagination features.
-
-Long proofs can continue onto the next page. Paragraphs avoid leaving a single line at the top or bottom where possible. Split wide equations in the source using a math environment such as `aligned`.
-
-Static builds and PDF exports use the same reading component. Both wait for content, fonts and images, then check that the body fits the printable width. Missing resources, browser errors or excessive width stop the operation; the error identifies the source slide where possible. Export replaces the destination PDF only after rendering succeeds. Failed website builds preserve the previous output, and the tool only replaces directories it has marked as its own.
-
-The website’s print action opens the complete `print.html`. Use CLI export when you need a distribution PDF with numbered contents, headers and page-bottom footnotes.
+Run `notes export` for A4 or use `--paper letter`. Install the optional `pagedjs` dependency for this PDF. The contents lists printed page numbers, chapter headers follow the reading outline, and Markdown footnotes appear at the page bottom. “Slide N” refers to the original physical slide. Reflowing paragraphs or adding teacher answers can change the PDF pages while preserving that source reference.
 
 ### Check what you share
 
@@ -184,9 +141,7 @@ See `examples/unified-course/` for a complete course with 18 Slides, 11 reading 
 
 ## Single-window teaching and student HTML
 
-A fixed-size bottom bar provides previous step, page count, next step, contents, Notes, fullscreen and More. Navigation uses Slidev’s own click steps. More reveals the native tools; presenter mode remains optional. Set `themeConfig.outlineToc: false` to hide contents, or `themeConfig.presentationControls: false` to restore the legacy footer and native toolbar.
-
-Opening Notes remembers the slide and click step. “Back to slides” resumes there, and reopening the same Notes anchor restores its reading position. State is scoped to the current browser tab; ordinary links still work when storage is unavailable. The teaching bar hides the Notes entry for teacher builds, which contain private material; open that reader separately. Student builds remove teacher answers and presenter comments before compiling.
+The default footer links to the current reading unit when a reader is available. Enable `themeConfig.presentationControls: true` for the teaching bar. Both editions link to their own reader. “Back to slides” restores the slide and click step in the same tab.
 
 ```sh
 # Teach from one source, with student Notes by default
@@ -201,4 +156,4 @@ scholarly export slides.md --format html --output slides.html
 
 Animations, Vue interaction and links within slide images do not run. Video, audio, iframes and forms require a static alternative or the exporter fails. Use `scholarly build` for a live website with these interactions. Authors need `@slidev/cli`, `playwright-chromium` and Chromium installed in the project; readers need only a browser.
 
-The VS Code Scholarly CLI menu includes “Export Student HTML”. See `examples/classroom/slides.md` for the three-slide demo. No VLE upload feature is required; Notes PDF and websites continue to be exported separately.
+The VS Code Scholarly CLI menu includes “Export Student HTML”. See `examples/classroom/slides.md` for the three-slide demo.
