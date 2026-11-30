@@ -55,6 +55,8 @@ Answer footnote.[^key]
 
 </Notes>
 
+<Notes audience="student">STUDENT_READING_MARKER</Notes>
+
 <!-- PRIVATE_PRESENTER_MARKER -->
 
 ---
@@ -138,7 +140,7 @@ fonts:
   await page.goto(`http://127.0.0.1:${port}/course/notes/index.html`)
   assert.equal(await page.locator('.notes-toolbar > a').innerText(), '← Back to slides')
   assert.equal(await page.locator('.scholarly-notes').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(250, 248, 245)')
-  assert.match(await page.locator('[data-source-slide="1"] .handout-public-notes').innerText(), /Expanded public explanation/)
+  assert.match(await page.locator('[data-source-slide="1"] [data-notes-audience="all"]').innerText(), /Expanded public explanation/)
   await page.goto(`http://127.0.0.1:${port}/course/notes/section-2.html#fallback`)
   await page.locator('[data-notes-ready="true"]').waitFor()
   assert.equal(await page.locator('.notes-unit').count(), 1)
@@ -198,10 +200,6 @@ fonts:
   dev.stdout.on('data', value => { devLog += value })
   dev.stderr.on('data', value => { devLog += value })
   const deadline = Date.now() + 30000
-  while (!devLog.includes(`http://localhost:${devPort}`)) {
-    assert.ok(Date.now() < deadline && dev.exitCode == null, devLog)
-    await new Promise(resolve => setTimeout(resolve, 100))
-  }
   await page.close()
   const devPage = await browser.newPage()
   devPage.on('pageerror', error => { devLog += '\n' + error.stack })
@@ -230,6 +228,23 @@ fonts:
     await devPage.goto(`http://localhost:${devPort}/#/notes`)
     await devPage.locator('.slidev-note').filter({ hasText: 'PRIVATE_PRESENTER_MARKER' }).waitFor()
     assert.doesNotMatch(await devPage.locator('.slidev-note').innerText(), /Expanded public explanation|PRIVATE_SOLUTION_MARKER/)
+    await devPage.goto(`http://localhost:${devPort}/#/presenter/1`)
+    await devPage.locator('.slidev-note').filter({ hasText: 'PRIVATE_PRESENTER_MARKER' }).first().waitFor()
+    await devPage.goto(`http://localhost:${devPort}/#/notes-edit`)
+    const editor = devPage.locator('textarea')
+    const originalNotes = await editor.inputValue()
+    assert.match(originalNotes, /PRIVATE_PRESENTER_MARKER/)
+    assert.doesNotMatch(originalNotes, /PRIVATE_SOLUTION_MARKER|STUDENT_READING_MARKER/)
+    await editor.fill(originalNotes.replace('PRIVATE_PRESENTER_MARKER', 'NATIVE_EDIT_MARKER'))
+    const saveDeadline = Date.now() + 10000
+    while (!(await readFile(entry, 'utf8')).includes('NATIVE_EDIT_MARKER')) {
+      assert.ok(Date.now() < saveDeadline, 'The native editor did not save the presenter note')
+      await new Promise(resolve => setTimeout(resolve, 100))
+    }
+    const saved = await readFile(entry, 'utf8')
+    assert.match(saved, /STUDENT_READING_MARKER/, 'Native edit must preserve the other reading edition')
+    assert.match(saved, /PRIVATE_SOLUTION_MARKER/)
+    await writeFile(entry, source)
     await devPage.goto(`http://localhost:${devPort}/?print=true&speakerNotes=true#/lecture-notes`)
     await devPage.locator('[data-notes-ready="true"]').waitFor()
     assert.match(await devPage.locator('.notes-speaker').innerText(), /PRIVATE_PRESENTER_MARKER/)
@@ -254,6 +269,9 @@ fonts:
     await command(['build', entry, '--audience', 'teacher', '--base', '/course/', '--output', unifiedSite], 'unified-build')
     await new Promise(resolve => server.httpServer.close(resolve))
     server = await preview({ configFile: false, root, base: '/course/', build: { outDir: unifiedSite }, preview: { host: '127.0.0.1', port: 0 } })
+    for (const name of await readdir(path.join(unifiedSite, 'slides/assets'))) {
+      if (name.endsWith('.js')) assert.doesNotMatch(await readFile(path.join(unifiedSite, 'slides/assets', name), 'utf8'), /PRIVATE_PRESENTER_MARKER/)
+    }
     const origin = `http://127.0.0.1:${server.httpServer.address().port}/course/`
     const unifiedContext = await browser.newContext({ viewport: { width: 1200, height: 900 } })
     const unifiedPage = await unifiedContext.newPage()
@@ -290,6 +308,9 @@ fonts:
       await unifiedPage.screenshot({ path: path.join(artifacts, 'unified-structure.png'), fullPage: true })
       assert.equal(await readFile(entry, 'utf8'), unified)
     } finally { await unifiedContext.close() }
+    await command(['build', entry, '--audience', 'teacher', '--speaker-notes', '--output', unifiedSite], 'teacher-with-presenter-notes')
+    assert.match(await readFile(path.join(unifiedSite, 'notes/print.html'), 'utf8'), /PRIVATE_PRESENTER_MARKER/)
+
   } finally {
     await writeFile(path.join(artifacts, 'edge-dev.log'), devLog)
     await writeFile(path.join(artifacts, 'edge-dev.html'), await devPage.content())

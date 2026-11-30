@@ -12,6 +12,8 @@ export default definePreparserSetup(({ mode, filepath }) => {
   }
   const audience = process.env.SCHOLARLY_NOTES_EDITION
   const slidesOnly = process.env.SCHOLARLY_BUILD_TARGET === 'slides' || (!audience && (mode === 'build' || mode === 'export'))
+  // Slidev's native editor writes parsed slides back to disk. Keep its authoring source intact.
+  if (mode === 'dev' && process.env.SCHOLARLY_BUILD_TARGET === 'notes') return []
   if (!audience && !slidesOnly) return []
   return [{
     name: 'scholarly-notes-edition',

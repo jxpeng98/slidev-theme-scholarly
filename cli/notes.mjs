@@ -71,7 +71,7 @@ async function slidevCommand(args, cwd, audience, environment = {}) {
 
 async function buildSite(entry, out, requested) {
   await slidevCommand(['build', entry, '--out', out, '--base', requested.base || '/',
-    ...(requested.audience === 'student' ? ['--without-notes'] : [])], requested.cwd, requested.audience)
+    ...(requested.speakerNotes ? [] : ['--without-notes'])], requested.cwd, requested.audience)
   await writeFile(path.join(out, '.scholarly-notes.json'), JSON.stringify({ audience: requested.audience, version: 1 }))
 }
 
@@ -91,7 +91,7 @@ async function publishSite(entry, requested) {
     const links = await renderNotes(entry, { ...requested, base: notesBase }, async ({ page, stage: rendered }) =>
       writeStaticNotes(page, rendered, path.join(stage, 'notes'), { notesBase, slidesBase, hashRouter: true }))
     await slidevCommand(['build', entry, '--out', path.join(stage, 'slides'), '--base', slidesBase, '--router-mode', 'hash',
-      ...(requested.audience === 'student' ? ['--without-notes'] : [])], requested.cwd, requested.audience,
+      ...(requested.speakerNotes ? [] : ['--without-notes'])], requested.cwd, requested.audience,
       { SCHOLARLY_BUILD_TARGET: 'slides', SCHOLARLY_NOTES_LINKS: JSON.stringify(links) })
     await writeFile(path.join(stage, 'index.html'), '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=slides/"><title>Course notes</title></head><body><a href="notes/">Read course notes</a> · <a href="slides/">Slides</a></body></html>')
     await writeFile(path.join(stage, '.scholarly-notes.json'), JSON.stringify({ audience: requested.audience, version: 2, format: 'split-static' }))

@@ -1,6 +1,9 @@
 import { defineTransformersSetup } from '@slidev/types'
 import type { MarkdownTransformer } from '@slidev/types'
 
+import { filterNotesAudience } from '../shared/notes.mjs'
+import { findProjectNotesComponent } from '../shared/notes-alias.mjs'
+
 const BIBLIOGRAPHY_MARKER = '[[bibliography]]'
 const REFERENCES_LAYOUT = 'references'
 const SCHOLARLY_CITATIONS_COMMENT_RE = /<!--\s*scholarly-citations:\s*\[.*?\]\s*-->\s*\n?/g
@@ -16,7 +19,12 @@ export default defineTransformersSetup(() => ({
 const transformScholarlyMarkdown: MarkdownTransformer = async (ctx) => {
   const original = ctx.s.toString()
   const frontmatter = ctx.slide.frontmatter as Record<string, unknown>
-  let transformed = ensureBibliographyMarker(original, frontmatter)
+  // Filter the rendered preview only. Native presenter-note edits must retain both editions.
+  const audience = process.env.SCHOLARLY_NOTES_EDITION
+  const preview = ctx.options.mode === 'dev' && process.env.SCHOLARLY_BUILD_TARGET === 'notes' && audience
+    ? filterNotesAudience(original, audience, !findProjectNotesComponent(ctx.options.entry))
+    : original
+  let transformed = ensureBibliographyMarker(preview, frontmatter)
 
   if (transformed.includes(BIBLIOGRAPHY_MARKER)) {
     const citations = resolveBibliographyCitations(frontmatter, ctx.options.data.slides)
