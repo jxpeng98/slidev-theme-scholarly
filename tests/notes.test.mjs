@@ -4,7 +4,6 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { parseNotesArgs, runNotes } from '../cli/notes.mjs'
-import { defineNotesConfig } from '../notes/config.mjs'
 
 test('Notes commands validate mode-specific options before starting a build', () => {
   assert.deepEqual(parseNotesArgs(['build']), { command: 'build', root: 'slides.md' })
@@ -16,11 +15,8 @@ test('Notes commands validate mode-specific options before starting a build', ()
     assert.throws(() => parseNotesArgs(args), undefined, args.join(' '))
 })
 
-test('Notes reuse the shared palette and fail clearly on missing bibliography or source', async () => {
-  assert.equal(defineNotesConfig({ colorTheme: 'oxford-burgundy' }).themeConfig.palette.primary, '#862633')
-  assert.throws(() => defineNotesConfig({ colorTheme: 'unknown' }), /Unknown Notes color theme/)
-  assert.throws(() => defineNotesConfig({ bibFile: '/nonexistent-notes.bib' }), /bibliography not found/)
+test('Notes directs directory inputs to a Slidev Markdown entry', async () => {
   const cwd = await mkdtemp(path.join(tmpdir(), 'scholarly-notes-'))
-  try { await assert.rejects(runNotes({ command: 'export', root: '.', cwd }), /Notes entry not found/) }
+  try { await assert.rejects(runNotes({ command: 'export', root: '.', cwd }), /directory:.*Specify slides\.md/) }
   finally { await rm(cwd, { recursive: true, force: true }) }
 })

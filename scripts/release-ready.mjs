@@ -87,7 +87,6 @@ const steps = [
 ]
 
 if (fullVisual) {
-  steps.push({ name: 'Independent course Notes', command: ['node', 'scripts/check-notes.mjs'] })
   steps.push({ name: 'Slides companion Notes and audience isolation', command: ['node', 'scripts/check-notes-export.mjs'] })
   steps.push({ name: 'Academic Notes PDF pagination', command: ['node', 'scripts/check-notes-pagination.mjs'] })
   steps.push({ name: 'Build classroom fixture', command: ['node', 'cli/scholarly.mjs', 'notes', 'build', 'examples/classroom/slides.md', '--output', 'artifacts/classroom/site'] })

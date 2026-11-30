@@ -12,7 +12,7 @@ import { initNotesNavigation } from '../shared/presentation.mjs'
 declare const __SCHOLARLY_NOTES_EDITION__: string
 const query = new URLSearchParams(location.search)
 const anchor = configs.routerMode === 'hash' ? location.hash.split('#').slice(2).join('#') : location.hash.slice(1)
-const settings = (configs.themeConfig.notes || configs.themeConfig.lecture || {}) as Record<string, any>
+const settings = (configs.themeConfig.notes || {}) as Record<string, any>
 let optionError = ''
 const ready = ref(false)
 const outline = ref<HTMLDetailsElement>()

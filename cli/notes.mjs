@@ -173,10 +173,7 @@ export async function runNotes(requested) {
   const cwd = requested.cwd || process.cwd()
   const entry = path.resolve(cwd, requested.root || 'slides.md')
   const source = await stat(entry).catch(() => null)
-  if (source?.isDirectory()) {
-    console.warn('[notes] Legacy independent Notes directory. Use notes <command> slides.md for the single-source workflow.')
-    return (await import('./notes-legacy.mjs')).runNotes({ ...requested, cwd })
-  }
+  if (source?.isDirectory()) throw new Error(`Notes entry is a directory: ${entry}. Specify slides.md or another Slidev Markdown file.`)
   if (!source?.isFile()) throw new Error(`Notes entry not found: ${entry}. Specify a Slidev Markdown file.`)
   const options = { ...requested, ...notesOptions(requested), cwd, base: (requested.base || '/').replace(/\/?$/, '/') }
   if (options.speakerNotes && options.audience !== 'teacher') throw new Error('--speaker-notes requires --audience teacher.')
@@ -227,7 +224,6 @@ Inherit slide section/subsection and appendix structure; notes.section remains a
 Use notes.id for stable links and notes: false to omit content without losing chapter boundaries.
 Default and two-cols layouts reflow; other layouts preserve their slide plus expanded notes.
 Student builds remove presenter notes. Fonts and images must load, and print content must fit.
-Existing standalone Notes directories remain supported as a legacy workflow.
 PDF includes page-numbered contents, chapter headers and Markdown page-bottom footnotes.
 Source Markdown is never rewritten. Static build and PDF export need playwright-chromium installed in the project.`)
 }

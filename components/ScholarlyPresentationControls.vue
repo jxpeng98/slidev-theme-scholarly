@@ -26,7 +26,7 @@ const notesLink = computed(() => {
   if (front.notes === false || __SCHOLARLY_NOTES_EDITION__ === 'teacher') return ''
   const id = front.notes?.id || front.lessonId || `slide-${nav.currentSlideNo.value}`
   if (__SCHOLARLY_SLIDES_ONLY__) return __SCHOLARLY_NOTES_LINKS__[id] || ''
-  if (!configs.themeConfig.notes && !configs.themeConfig.lecture) return ''
+  if (!configs.themeConfig.notes) return ''
   return notesHref(import.meta.env.BASE_URL, configs.routerMode, 'lecture-notes', { print: 'true', audience: 'student' }, id)
 })
 function releasePointerFocus(event: MouseEvent) {

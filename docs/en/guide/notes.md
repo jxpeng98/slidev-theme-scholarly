@@ -182,10 +182,6 @@ Static Notes retain text, math, images, SVG and readable canvas snapshots, but d
 
 See `examples/unified-course/` for a complete course with 18 Slides, 11 reading units, chapters, subchapters and an appendix. Its README includes student and teacher export commands and a page correspondence table. `examples/academic-notes/slides.md` provides a 13-slide, 7-section Chinese lecture for checking columns, equations, theorems and long tables.
 
-## Legacy independent Notes
-
-An explicit directory containing `index.md` still selects the existing VitePress workflow, for example `scholarly notes export examples/course/notes`. Its `defineNotesConfig` and `slidev-theme-scholarly/notes/theme` exports remain available. New courses should use the single-source workflow above; existing independent documents are not migrated or rewritten.
-
 ## Single-window teaching and student HTML
 
 A fixed-size bottom bar provides previous step, page count, next step, contents, Notes, fullscreen and More. Navigation uses Slidev’s own click steps. More reveals the native tools; presenter mode remains optional. Set `themeConfig.outlineToc: false` to hide contents, or `themeConfig.presentationControls: false` to restore the legacy footer and native toolbar.

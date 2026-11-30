@@ -191,10 +191,6 @@ themeConfig:
 
 `examples/unified-course/` 提供完整课程示例：18 张 Slides、11 个讲义单元，包含章节、子章节、附录，以及学生版和讲师版的导出命令与页码核对表。`examples/academic-notes/slides.md` 另有 13 张幻灯片、7 个讲义分区，适合检查双栏、公式、定理与跨页表格。
 
-## 旧版独立 Notes
-
-显式传入一个包含 `index.md` 的目录时，命令保留原来的 VitePress 工作流，例如 `scholarly notes export examples/course/notes`。它仍使用 `defineNotesConfig` 和 `slidev-theme-scholarly/notes/theme`。新课程优先使用上面的 `slides.md` 同源流程；现有独立文档不会被自动迁移或改写。
-
 ## 单窗口授课与学生 HTML
 
 默认在浏览器底部显示一条固定大小的控制栏：上一步、页码、下一步、目录、讲义、全屏和更多。翻页仍使用 Slidev 的原生点击步骤；“更多”展开原生工具栏，演讲者模式只是可选工具。`themeConfig.outlineToc: false` 隐藏目录；`themeConfig.presentationControls: false` 恢复旧页脚控制与原生工具栏。
