@@ -702,6 +702,12 @@ const getSlideTargetIds = (slideRoute: SlideRoute): string[] => {
   const ids = extractExplicitTargetIds(getSlideSourceText(slideRoute))
   const frontmatter = getNumberingFrontmatter(slideRoute)
   if (frontmatter.layout === 'figure' && typeof frontmatter.id === 'string') ids.push(frontmatter.id)
+  if (Array.isArray(frontmatter._scholarlyNumbering)) {
+    for (const entry of frontmatter._scholarlyNumbering) {
+      if (typeof entry?.id === 'string')
+        ids.push(entry.id)
+    }
+  }
   return ids
 }
 
@@ -810,7 +816,7 @@ export const resolvePendingInternalAnchorNavigation = async (route: RouteLocatio
       && String(routeSegment) !== String(currentSegment ?? '')
     ) {
       await state.router.replace({
-        hash: `#${encodeURIComponent(targetId)}`,
+        hash: `#${targetId}`,
         path: buildPathForSegment(routeSegment, route.name),
         query: buildQuery(route.query),
       })
@@ -850,7 +856,7 @@ const navigateToInternalTarget = async (
 
   state.pending = { targetId }
   await router.push({
-    hash: `#${encodeURIComponent(targetId)}`,
+    hash: `#${targetId}`,
     path: buildPathForSegment(routeSegment!, currentRoute.name),
     query: buildQuery(currentRoute.query),
   })

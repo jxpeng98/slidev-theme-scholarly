@@ -5,6 +5,7 @@ import { readFile, writeFile, mkdir, rm } from 'node:fs/promises'
 import path from 'node:path'
 import { tmpdir } from 'node:os'
 import { randomUUID } from 'node:crypto'
+import { preview } from 'vite'
 import { chromium } from 'playwright-chromium'
 import { createServer, resolveOptions, parser } from '@slidev/cli'
 
@@ -117,8 +118,34 @@ try {
       server = undefined
     }
   }
+  const site = path.join(output, 'site')
+  await promisify(execFile)(process.execPath, [
+    path.join(root, 'node_modules/@slidev/cli/bin/slidev.mjs'),
+    'build', path.join(root, 'examples/example-cross-references.md'), '--out', site,
+  ], { cwd: root })
+  const production = await preview({
+    configFile: false,
+    build: { outDir: site },
+    preview: { host: '127.0.0.1', port: 0 },
+  })
+  try {
+    const base = `http://127.0.0.1:${production.httpServer.address().port}`
+    const page = await browser.newPage()
+    for (const [id, slide] of [['thm:bound', 3], ['eq:objective', 4], ['tab:results', 6], ['fig:workflow', 7]]) {
+      await page.goto(`${base}/1`)
+      await page.locator(`.slidev-page-1 a.scholarly-ref[href="#${encodeURIComponent(id)}"]`).click()
+      await page.waitForURL(`${base}/${slide}#${id}`, { timeout: 10000 })
+      const target = page.locator(`.slidev-page-${slide} [id="${id}"][data-scholarly-anchor-target="true"]`)
+      await target.waitFor()
+      await page.reload()
+      await target.waitFor()
+    }
+    await page.close()
+  } finally {
+    await new Promise(resolve => production.httpServer.close(resolve))
+  }
   await writeFile(path.join(output, 'results.json'), JSON.stringify(results, null, 2))
-  console.log('Cross references passed: document/section numbering, forward links, four target kinds, return navigation, manual/disabled numbering, unresolved IDs and print/PDF in English/Chinese at 16:9/4:3.')
+  console.log('Cross references passed: document/section numbering, forward links, four production targets and reloads, return navigation, manual/disabled numbering, unresolved IDs and print/PDF in English/Chinese at 16:9/4:3.')
 } finally {
   await browser?.close()
   await server?.close()
