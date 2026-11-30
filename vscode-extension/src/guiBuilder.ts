@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import * as path from 'node:path';
 import { parseBuilderConfigSource, renderBuilderMarkdown, renderBuilderSlides, type BuilderDeckState } from './guiBuilderModel';
 import { renderGuiBuilderHtml, type GuiBuilderLayoutOption } from './guiBuilderView';
 import { layouts } from './providers';
@@ -6,12 +7,13 @@ import { BUILDER_TEMPLATES, COLOR_THEMES, CONTENT_MODES, FONT_THEMES, SURFACE_MO
 import { isChineseUi, localizeDetail, t } from './localization';
 
 type BuilderMessage = {
-  type?: 'generateNewDocument' | 'insertSelectedSlide' | 'previewSelectedSlide';
+  type?: 'generateNewDocument' | 'createProject' | 'insertSelectedSlide' | 'previewSelectedSlide';
   state?: BuilderDeckState;
 };
 
 let currentPanel: vscode.WebviewPanel | undefined;
 let insertionTarget: vscode.TextEditor | undefined;
+let creatingProject = false;
 
 export function openGuiBuilder(context: vscode.ExtensionContext): void {
   if (vscode.window.activeTextEditor || !currentPanel)
@@ -85,13 +87,13 @@ export function openGuiBuilder(context: vscode.ExtensionContext): void {
   });
 
   panel.webview.onDidReceiveMessage(
-    message => handleBuilderMessage(panel, message),
+    message => handleBuilderMessage(panel, message, context),
     undefined,
     context.subscriptions
   );
 }
 
-async function handleBuilderMessage(panel: vscode.WebviewPanel, message: BuilderMessage): Promise<void> {
+async function handleBuilderMessage(panel: vscode.WebviewPanel, message: BuilderMessage, context: vscode.ExtensionContext): Promise<void> {
   if (!message?.type || !message.state) return;
   try {
     if (message.type === 'previewSelectedSlide') {
@@ -103,11 +105,21 @@ async function handleBuilderMessage(panel: vscode.WebviewPanel, message: Builder
       return;
     }
 
-    if (message.type === 'generateNewDocument') {
+    if (message.type === 'generateNewDocument' || message.type === 'createProject') {
       if (typeof message.state.title !== 'string' || !message.state.title.trim())
         throw new Error(t('Add a presentation title before creating Markdown.'));
       if (!Array.isArray(message.state.slides) || !message.state.slides.length)
         throw new Error(t('Add at least one slide before creating Markdown.'));
+      if (message.type === 'createProject') {
+        if (creatingProject) return;
+        creatingProject = true;
+        try {
+          await createBuilderProject(message.state, context);
+        } finally {
+          creatingProject = false;
+        }
+        return;
+      }
       const document = await vscode.workspace.openTextDocument({
         language: 'markdown',
         content: renderBuilderMarkdown(message.state)
@@ -116,13 +128,13 @@ async function handleBuilderMessage(panel: vscode.WebviewPanel, message: Builder
       const bibFile = parseBuilderConfigSource(message.state.frontmatterSource || '').bibFile;
       if (typeof bibFile === 'string' && bibFile.trim()) {
         const template = BUILDER_TEMPLATES.find(item => item.id === message.state?.templateId);
-        const action = t('Create template project');
+        const action = t('Create complete project');
         const selected = await vscode.window.showInformationMessage(
-          t('This outline needs {0} beside the saved Markdown. Create a complete template project, then save this outline into it.', bibFile),
+          t('This outline needs {0} beside the saved Markdown. Create a complete project to include it with your current outline.', bibFile),
           ...(template ? [action] : [])
         );
         if (template && selected === action)
-          await vscode.commands.executeCommand('slidev-scholarly.newPresentation', template.id);
+          await createBuilderProject(message.state, context);
       }
       return;
     }
@@ -159,7 +171,48 @@ async function handleBuilderMessage(panel: vscode.WebviewPanel, message: Builder
       return;
     }
     vscode.window.showErrorMessage(t('Deck Builder could not finish the action: {0}', detail));
+  } finally {
+    if (message.type === 'createProject' && !creatingProject)
+      await panel.webview.postMessage({ type: 'projectCreationFinished' });
   }
+}
+
+async function createBuilderProject(state: BuilderDeckState, context: vscode.ExtensionContext): Promise<void> {
+  const template = BUILDER_TEMPLATES.find(item => item.id === state.templateId);
+  if (!template) throw new Error(t('Choose a workflow before creating a project.'));
+  const config = parseBuilderConfigSource(state.frontmatterSource || '');
+  const bibFile = config.bibFile === undefined ? './references.bib' : config.bibFile;
+  const markdown = renderBuilderMarkdown(config.bibFile !== undefined ? state : {
+    ...state, frontmatterSource: `${state.frontmatterSource || ''}\nbibFile: ./references.bib`
+  });
+  const base = vscode.workspace.workspaceFolders?.[0]?.uri;
+  const destination = await vscode.window.showSaveDialog({
+    title: t('Choose a new or empty project folder'),
+    saveLabel: t('Create project'),
+    defaultUri: base ? vscode.Uri.joinPath(base, 'my-talk') : undefined
+  });
+  if (!destination) return;
+  if (destination.scheme !== 'file')
+    throw new Error(t('Choose a folder on the extension host filesystem. Virtual workspaces are not supported.'));
+  const { createProject } = require('../shared/project.cjs');
+  createProject({
+    templateRoot: path.join(context.extensionPath, 'templates'),
+    targetDir: destination.fsPath, template: template.id,
+    version: context.extension.packageJSON.version, markdown, bibFile
+  });
+  const document = await vscode.workspace.openTextDocument(vscode.Uri.joinPath(destination, 'slides.md'));
+  await vscode.window.showTextDocument(document);
+  const open = t('Open project folder');
+  void vscode.window.showInformationMessage(
+    t('Project created with your outline and bibliography. Run pnpm install, then pnpm run dev in the project folder.'), open
+  ).then(async choice => {
+    if (choice !== open) return;
+    try {
+      await vscode.commands.executeCommand('vscode.openFolder', destination, { forceNewWindow: true });
+    } catch (error) {
+      vscode.window.showErrorMessage(t('Deck Builder could not finish the action: {0}', String(error)));
+    }
+  });
 }
 
 function getLayoutOptions(webview: vscode.Webview, extensionUri: vscode.Uri): GuiBuilderLayoutOption[] {

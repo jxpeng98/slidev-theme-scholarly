@@ -10,6 +10,11 @@
         >
           <BeamerNavControls />
           <FooterTocControl />
+          <a v-if="notesLink" class="beamer-nav-button" :href="notesLink" :title="notesLabel" :aria-label="notesLabel">
+            <svg class="beamer-nav-icon" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3 2.5h7l3 3v8H3z M10 2.5v3h3 M5.5 8h5 M5.5 10.5h5" />
+            </svg>
+          </a>
           <button
             v-if="internalAnchorReturnAvailable"
             type="button"
@@ -29,23 +34,24 @@
             <span class="beamer-nav-button-label">{{ backToSourceLabel }}</span>
           </button>
           <span
+            v-if="pageNumber.current"
             class="beamer-footer-page"
             :style="pageNumberStyle"
           >
-            <span class="beamer-footer-page-slot beamer-footer-page-current">{{ $slidev.nav.currentPage }}</span>
+            <span class="beamer-footer-page-slot beamer-footer-page-current">{{ pageNumber.current }}</span>
             <span class="beamer-footer-page-separator">/</span>
-            <span class="beamer-footer-page-slot beamer-footer-page-total">{{ $slidev.nav.total }}</span>
+            <span class="beamer-footer-page-slot beamer-footer-page-total">{{ pageNumber.total }}</span>
           </span>
         </div>
         <span
-          v-else
+          v-else-if="pageNumber.current"
           class="beamer-footer-page"
           :class="{ 'is-plain': showStaticPageNumber }"
           :style="pageNumberStyle"
         >
-          <span class="beamer-footer-page-slot beamer-footer-page-current">{{ $slidev.nav.currentPage }}</span>
+          <span class="beamer-footer-page-slot beamer-footer-page-current">{{ pageNumber.current }}</span>
           <span class="beamer-footer-page-separator">/</span>
-          <span class="beamer-footer-page-slot beamer-footer-page-total">{{ $slidev.nav.total }}</span>
+          <span class="beamer-footer-page-slot beamer-footer-page-total">{{ pageNumber.total }}</span>
         </span>
       </div>
     </div>
@@ -54,6 +60,9 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { documentStructure } from '../utils/useDocumentStructure'
+import { getPageNumber } from '../utils/documentStructure'
+import { notesHref } from '../shared/notes.mjs'
 import { useSlideContext } from '@slidev/client'
 import BeamerNavControls from './BeamerNavControls.vue'
 import FooterTocControl from './FooterTocControl.vue'
@@ -73,14 +82,25 @@ const props = defineProps<{
 }>()
 
 // Get configs from useSlideContext
-const { $slidev } = useSlideContext()
+const { $slidev, $page, $frontmatter } = useSlideContext()
+const pageNumber = computed(() => getPageNumber(documentStructure.value, Number($page.value)))
 const slidevConfigs = computed(() => ($slidev.configs as any) || {})
-const showInteractiveControls = computed(() => isInteractiveSlideRoute())
+const showInteractiveControls = computed(() => slidevConfigs.value.themeConfig?.presentationControls === false && isInteractiveSlideRoute())
 const showStaticPageNumber = computed(() => isPrintExportRoute())
 const isChinese = computed(() => `${slidevConfigs.value?.lang || ''}`.toLowerCase().startsWith('zh'))
 const backToSourceLabel = computed(() => isChinese.value ? '返回来源' : 'Back to source')
+const notesLabel = computed(() => isChinese.value ? '阅读本页讲义' : 'Read this slide in Notes')
+declare const __SCHOLARLY_SLIDES_ONLY__: boolean
+declare const __SCHOLARLY_NOTES_LINKS__: Record<string, string>
+const notesLink = computed(() => {
+  if ($frontmatter.notes === false) return ''
+  const id = $frontmatter.notes?.id || $frontmatter.lessonId || `slide-${$page.value}`
+  if (__SCHOLARLY_SLIDES_ONLY__) return __SCHOLARLY_NOTES_LINKS__[id] || ''
+  if (!slidevConfigs.value.themeConfig?.notes) return ''
+  return notesHref(import.meta.env.BASE_URL, slidevConfigs.value.routerMode, 'lecture-notes', { print: 'true' }, id)
+})
 const pageNumberStyle = computed(() => {
-  const totalDigits = Math.max(String($slidev.nav.total || 0).length, 1)
+  const totalDigits = Math.max(pageNumber.value.total.length, 1)
   return {
     '--scholarly-page-slot-width': `${totalDigits}ch`,
   }

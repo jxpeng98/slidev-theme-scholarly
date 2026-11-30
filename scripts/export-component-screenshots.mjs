@@ -36,7 +36,8 @@ const COMPONENTS = {
   15: 'paper-card',
   16: 'contribution-list',
   17: 'caveat-list',
-  18: 'result-table'
+  18: 'result-table',
+  19: 'scholarly-ref'
 }
 
 console.log('🎨 Generating component screenshots...')

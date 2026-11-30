@@ -600,13 +600,18 @@ function scholarlyRequestPreview(): void {
   }, 100);
 }
 
-function scholarlyPost(type: 'generateNewDocument' | 'insertSelectedSlide'): void {
+function scholarlyPost(type: 'generateNewDocument' | 'createProject' | 'insertSelectedSlide'): void {
   if (!scholarlyValidateDeck(type === 'insertSelectedSlide')) return;
   if (type === 'insertSelectedSlide') {
     const slide = scholarlySelectedSlide();
     if (!slide) return;
     scholarlyVscode.postMessage({ type, state: { ...scholarlyState, slides: [slide] } });
     return;
+  }
+  if (type === 'createProject') {
+    const button = scholarlyById<HTMLButtonElement>('create-project');
+    button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
   }
   scholarlyVscode.postMessage({ type, state: scholarlyState });
 }
@@ -807,9 +812,15 @@ scholarlyById('config-fields').addEventListener('input', event =>
 );
 
 scholarlyById('create-markdown').addEventListener('click', () => scholarlyPost('generateNewDocument'));
+scholarlyById('create-project').addEventListener('click', () => scholarlyPost('createProject'));
 scholarlyById('insert-selected').addEventListener('click', () => scholarlyPost('insertSelectedSlide'));
 
 window.addEventListener('message', event => {
+  if (event.data?.type === 'projectCreationFinished') {
+    const button = scholarlyById<HTMLButtonElement>('create-project');
+    button.disabled = false;
+    button.removeAttribute('aria-busy');
+  }
   if (event.data?.type === 'selectedSlidePreview') {
     scholarlyById('markdown-preview').textContent = event.data.error || event.data.markdown || '';
   }

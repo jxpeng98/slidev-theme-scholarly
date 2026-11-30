@@ -8,8 +8,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const packagePath = path.join(root, 'package.json')
 const packageJson = JSON.parse(fs.readFileSync(packagePath, 'utf8'))
 const failures = []
-const MAX_PACKED_BYTES = 150_000
-const MAX_UNPACKED_BYTES = 750_000
+// Includes teacher PDF spacing and the README Notes entry; measured 179629/860013 bytes.
+const MAX_PACKED_BYTES = 180_000
+const MAX_UNPACKED_BYTES = 860_500
 
 function expect(condition, message) {
   if (!condition)
@@ -41,6 +42,8 @@ for (const [subpath, conditions] of Object.entries(packageJson.exports || {})) {
   for (const [condition, target] of Object.entries(conditions || {}))
     checkTarget(`exports.${subpath}.${condition}`, target)
 }
+
+expect(packageJson.files.includes('global-bottom.vue'), 'the presentation global layer must ship with the theme')
 
 const binTargets = new Set(Object.values(packageJson.bin || {}))
 expect(binTargets.size === 1, 'scholarly, sch, and sts should remain aliases of one CLI entry')

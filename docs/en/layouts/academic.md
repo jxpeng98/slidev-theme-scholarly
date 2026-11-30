@@ -512,3 +512,5 @@ layout: references
 - Automatic numbered reference styling
 - Clean academic typography
 - Auto-adjusting font size based on content
+
+[Sections, appendices, and page numbers](../guide/document-structure) explains semantic boundaries, automatic appendix indexes, and content-only page counts.

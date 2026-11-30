@@ -1,0 +1,60 @@
+/* Loaded only by the CLI PDF exporter, after the existing Notes print styles. */
+@page {
+  size: A4; margin: 18mm 20mm 20mm;
+  @top-left { content: string(notesChapter); font: 8pt/1.4 sans-serif; color: var(--notes-muted); }
+  @bottom-left { font: 8pt sans-serif; color: var(--notes-muted); }
+  @bottom-right { content: counter(page); font: 8pt sans-serif; color: var(--notes-muted); }
+  @bottom-center { content: none; }
+  @footnote { border-top: .5pt solid var(--notes-rule); padding-top: 2mm; margin-top: 3mm; }
+}
+@page:first { @top-left { content: none; } }
+html, body { margin: 0 !important; padding: 0 !important; }
+.notes-workspace { width: auto !important; }
+.scholarly-notes { line-height: 1.45; }
+.notes-unit { margin: 2mm 0 2.5mm; }
+.notes-section { margin-top: 4mm; }
+.notes-section > h2, .notes-subsection-heading, .notes-unit-heading { margin-bottom: 1.5mm; }
+.notes-speaker { font-size: 1em; margin-top: 2mm; padding-top: 2mm; }
+.notes-speaker > h4 { font-size: 11pt; margin: 0 0 1mm; }
+.notes-speaker .slidev-note { font: inherit; color: inherit; max-width: none; overflow: visible; }
+.scholarly-notes :is(.notes-reading-body,.notes-supplement,.notes-speaker) :is(p,ul,ol) { margin-bottom: 1.5mm; }
+.scholarly-notes :is(.notes-reading-body,.notes-supplement,.notes-speaker) .katex-display { margin: 2mm 0; }
+.scholarly-notes :is(.notes-reading-body,.notes-supplement,.notes-speaker) table { margin: 2mm 0; }
+.scholarly-notes :is(.notes-reading-body,.notes-supplement,.notes-speaker) :is(th,td) { padding: .25em .65em; }
+.scholarly-notes .notes-flow .theorem-box { padding: 2mm 0; margin: 2mm 0; }
+.scholarly-notes .notes-flow .theorem-header { margin-bottom: 1.5mm; }
+.scholarly-notes .notes-flow .theorem-content > :last-child { margin-bottom: 0; }
+/* The teacher edition has extra teaching material; keep its type size and tighten spacing. */
+.scholarly-notes[data-audience="teacher"] { line-height: 1.4; }
+.scholarly-notes[data-audience="teacher"] :is(.notes-reading-body,.notes-supplement,.notes-speaker) :is(p,ul,ol) { margin-bottom: 1mm; }
+.scholarly-notes[data-audience="teacher"] :is(.notes-reading-body,.notes-supplement,.notes-speaker) :is(.katex-display,table) { margin-top: 1.5mm; margin-bottom: 1.5mm; }
+.scholarly-notes[data-audience="teacher"] :is(.notes-reading-body,.notes-supplement,.notes-speaker) :is(th,td) { padding: .2em .65em; }
+.notes-cover h1, .notes-pdf-toc h2, .notes-section > h2 { string-set: notesChapter content(text); }
+.notes-section-number { margin-right: .5em; }
+.notes-section h2, .notes-subsection-heading, .notes-unit-heading, .notes-source h1, .notes-source h2, .notes-source h3, .notes-source h4, .theorem-header { break-after: avoid; break-inside: avoid; }
+.notes-source tr, .notes-source figure, .notes-source .katex-display, .notes-slide-frame { break-inside: avoid; }
+.notes-source table, .notes-source .theorem-box, .notes-source .slidev-katex-wrapper, .notes-source p:has(> .katex-display) { break-inside: avoid; }
+.notes-source p:has(+ p > .katex-display), .notes-source p:has(+ table), .notes-source p:has(+ .slidev-katex-wrapper), .notes-source p:has(+ .theorem-box) { break-after: avoid; }
+.notes-break-before { break-before: page; }
+.notes-pdf-toc { margin: 4mm 0 5mm; padding-bottom: 3mm; border-bottom: .5pt solid var(--notes-rule); }
+.notes-pdf-toc h2 { font-size: 13pt; line-height: 1.4; margin: 0 0 2mm; color: var(--notes-accent); break-after: avoid; }
+.notes-pdf-toc ol { list-style: none; padding: 0; margin: 0; }
+.notes-pdf-toc-compact > ol { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8mm; }
+.notes-pdf-toc ol ol { padding-left: 5mm; }
+.notes-pdf-toc li { break-inside: avoid; margin: 0 0 1mm; line-height: 1.35; }
+.notes-pdf-toc a { display: flex; align-items: flex-end; gap: 4mm; text-decoration: none; }
+.notes-pdf-toc a span { margin-right: 3mm; }
+.notes-pdf-toc a::after { content: target-counter(attr(href), page); margin-left: auto; font-variant-numeric: tabular-nums; }
+.notes-pdf-footnote { float: footnote; footnote-policy: line; font: 9pt/1.4 var(--notes-font); color: var(--notes-ink); }
+.notes-pdf-footnote::footnote-call { content: counter(footnote); vertical-align: super; font-size: .75em; line-height: 0; }
+.notes-pdf-footnote p { margin: 0 0 1.5mm; }
+.notes-pdf-footnote > p:first-child { display: inline; }
+.notes-pdf-footnote a { color: var(--notes-accent); text-decoration: underline; }
+.notes-pdf-footnote .katex { font-size: 1em; }
+.pagedjs_margin-top-left { max-width: 100%; }
+.pagedjs_pagebox { background: var(--notes-paper); color: var(--notes-ink); }
+.pagedjs_margin-content { font: 8pt/1.4 var(--scholarly-font-sans, sans-serif); color: var(--notes-muted); }
+.pagedjs_margin-top-left .pagedjs_margin-content { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-height: 12mm; overflow: hidden; }
+.notes-pdf-running-header::after { content: none !important; }
+.pagedjs_footnote_content { font: 9pt/1.4 var(--notes-font); color: var(--notes-ink); }
+.pagedjs_footnote_content:not(.pagedjs_footnote_empty) { border-top: .5pt solid var(--notes-rule); padding-top: 2mm; margin-top: 3mm; }

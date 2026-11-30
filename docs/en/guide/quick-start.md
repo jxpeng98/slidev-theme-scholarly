@@ -106,6 +106,20 @@ pnpm exec sch doctor
 
 Fix `ERROR` items and review relevant `WARN` items. The doctor checks setup and citation metadata; inspect the rendered slides for overflow, missing images, and readable text.
 
+### Check content overflow
+
+`sch export` checks the rendered slides before exporting. Warnings identify the slide, content, overflow in pixels, and suggested changes. New projects use this command in `pnpm run export`; existing projects can run it directly:
+
+```bash
+pnpm exec sch check-overflow slides.md
+pnpm exec sch check-overflow slides.md --strict --json
+pnpm exec sch export slides.md --format pdf
+```
+
+The check uses the deck’s aspect ratio, including 4:3, and detects long headings, formulas, wide tables, and content clipped by slide containers or footers. It checks the final click state by default; add `--with-clicks` to check intermediate states. `--range 1-3` limits the pages. Standalone `--strict` exits with code 1 if overflow is found; normal export prints warnings and continues. Use `--skip-overflow-check` to export without this check.
+
+Mark intentional decorative overflow with `data-scholarly-overflow-ignore` on its container. This is a geometry check, not a guarantee of visual quality: review the exported file, especially custom drawings and dynamically loaded content. Direct `slidev export` and the browser Export page do not run this CLI check.
+
 ### Export a PDF
 
 CLI export needs Playwright and Chromium. Install them once in the presentation project, then export:
@@ -117,6 +131,10 @@ pnpm run export
 ```
 
 The terminal prints the PDF path. If installing a browser is inconvenient, use Slidev's **Export** page in a Chromium-based browser. See [Slidev exporting](https://sli.dev/guide/exporting) for PNG, PPTX, ranges, and export options.
+
+To teach and distribute a matching reading PDF, use the [course template](./workflows/course-lecture). After editing `slides.md`, `pnpm run share` generates offline slides and the student handout.
+
+For student writing space, presenter notes or multiple slides per paper page, use [Handout mode](./handout): `pnpm exec scholarly handout slides.md`.
 
 ### Build a website
 

@@ -43,3 +43,7 @@ table displays a data-source warning instead of an unlabelled blank area.
 
 A column object accepts `key`, optional `label`, `align` (`left`, `center`, or
 `right`), and an optional `format(value, row)` function.
+
+## Cross references
+
+Add a unique `id` to reference this object with [ScholarlyRef](./scholarly-ref). That guide describes numbering scope, manual numbers, and compatibility.

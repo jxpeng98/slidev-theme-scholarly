@@ -12,6 +12,21 @@ components.d.ts
 docs/.vitepress/dist
 docs/.vitepress/cache
 docs/node_modules
+examples/**/.vitepress/dist
+examples/**/.vitepress/cache
 
 # claude
 .claude
+
+# Local check, review and export output
+/artifacts/
+/output/
+/.impeccable/
+examples/**/artifacts/
+
+# Synced from CLI sources when compiling the extension
+vscode-extension/templates/
+vscode-extension/shared/project.cjs
+.agents/runs/
+.agents/queue/
+.agents/sessions.json

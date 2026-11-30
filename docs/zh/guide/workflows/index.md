@@ -12,7 +12,7 @@ title: 学术工作流
 | [学位答辩](./thesis-defense) | `thesis-defense` 模板 | 需要论证、证据、局限、答辩问题和附录导航。 |
 | [文献综述](./literature-review) | `reading-group` 或 `seminar` 模板 | 比较论文、研究空白和方向。 |
 | [结果密集型报告](./results-heavy) | `conference-lightning` 或 `paper-talk` 模板 | 以指标、消融和实验结果为主线。 |
-| [课程讲义](./course-lecture) | `basic` 或 `academic` 模板 | 讲概念、定义、例子和总结。 |
+| [课程讲义](./course-lecture) | `course-lecture` 模板 | 讲概念、定义、例子和总结。 |
 
 选择配色前，请先阅读[主题模式与对比度](../theme-mode-contrast)中的可读性建议。
 

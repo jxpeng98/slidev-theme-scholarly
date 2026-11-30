@@ -24,8 +24,10 @@
             <h2>{{ item.title }}</h2>
             <p v-if="item.description">{{ item.description }}</p>
           </div>
-          <span v-if="item.page" class="appendix-index-page">{{ item.page }}</span>
+          <SlideLink v-if="targetPage(item.page)" :to="targetPage(item.page)!" class="appendix-index-page" :aria-label="`${item.title}, ${item.page}`">{{ item.page }}</SlideLink>
+          <span v-else-if="item.page" class="appendix-index-page">{{ item.page }}</span>
         </article>
+        <p v-if="!normalizedItems.length" class="appendix-index-empty">{{ isChinese ? '暂无附录条目。请在附录页设置标题，或手动配置 items。' : 'No appendix entries. Add titles to appendix slides or supply items.' }}</p>
       </section>
 
       <section v-if="$slots.default" class="appendix-index-body">
@@ -38,6 +40,8 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import SlideLink from '@slidev/client/builtin/Link.vue'
+import { documentStructure } from '../utils/useDocumentStructure'
 import { useSlideContext } from '@slidev/client'
 import ScholarlyHeader from '../components/ScholarlyHeader.vue'
 import ScholarlyFooter from '../components/ScholarlyFooter.vue'
@@ -59,25 +63,29 @@ const props = withDefaults(defineProps<{
   items?: AppendixItem[]
 }>(), {
   eyebrow: 'Appendix',
-  items: () => [],
+  items: undefined,
 })
 
-const { $slidev } = useSlideContext()
+const { $slidev, $page } = useSlideContext()
 const computedStyles = useFontSizeStyles()
 
-const frontmatter = computed(() => {
-  return ($slidev?.nav?.currentSlideRoute?.meta?.slide as any)?.frontmatter || {}
-})
-
-const headerTitle = computed(() => props.title || frontmatter.value?.title || '')
-const headerSubtitle = computed(() => props.subtitle || frontmatter.value?.subtitle || '')
+const isChinese = computed(() => String(($slidev.configs as any)?.lang || '').startsWith('zh'))
+const headerTitle = computed(() => props.title || '')
+const headerSubtitle = computed(() => props.subtitle || '')
 const hasHeader = computed(() => Boolean(headerTitle.value || headerSubtitle.value))
-const heading = computed(() => props.heading || headerTitle.value || 'Appendix Index')
-const normalizedItems = computed(() => props.items.length ? props.items : [
-  { label: 'A1', title: 'Additional Experiments', description: 'Full ablation and robustness tables.', page: '31' },
-  { label: 'A2', title: 'Implementation Details', description: 'Hyperparameters, training setup, and data splits.', page: '34' },
-  { label: 'A3', title: 'Extended Proofs', description: 'Derivations and assumptions used in the method.', page: '38' },
-])
+const heading = computed(() => props.heading || headerTitle.value || (isChinese.value ? '附录索引' : 'Appendix Index'))
+const normalizedItems = computed<AppendixItem[]>(() => {
+  if (props.items) return props.items
+  const { outline, pages } = documentStructure.value
+  const sections = outline.filter(node => node.appendix && node.level === 1 && !node.hidden && node.no !== Number($page.value))
+  if (sections.length) return sections.map(node => ({ label: node.number, title: node.title, description: node.subtitle, page: node.no }))
+  return pages.filter(page => page.appendix && !page.hidden && page.no !== Number($page.value) && page.layout !== 'appendix-index' && page.title)
+    .map((page, index) => ({ label: `A${index + 1}`, title: page.title, page: page.no }))
+})
+const targetPage = (value: AppendixItem['page']): number | undefined => {
+  const number = Number(value)
+  return Number.isInteger(number) && documentStructure.value.pages.some(page => page.no === number) ? number : undefined
+}
 </script>
 
 <style scoped>
@@ -168,6 +176,15 @@ const normalizedItems = computed(() => props.items.length ? props.items : [
   background: var(--scholarly-content-surface-muted);
   color: var(--scholarly-content-accent-fg, var(--slidev-theme-primary));
   font-size: var(--scholarly-text-xs);
+}
+
+.appendix-index-page:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.appendix-index-empty {
+  color: var(--scholarly-content-fg-muted);
+  font-size: var(--scholarly-text-sm);
 }
 
 .appendix-index-copy h2 {

@@ -1,0 +1,122 @@
+import assert from 'node:assert/strict'
+import path from 'node:path'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { pathToFileURL } from 'node:url'
+import { chromium } from 'playwright-chromium'
+import { preview } from 'vite'
+import { createServer, resolveOptions } from '@slidev/cli'
+
+const output = path.resolve('artifacts/classroom')
+await mkdir(output, { recursive: true })
+const servers = []
+const browser = await chromium.launch({ headless: true })
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
+await context.addInitScript(() => { try { localStorage.setItem('slidev-wake-lock', 'false') } catch {} })
+const errors = []
+context.on('page', page => page.on('pageerror', error => errors.push(error.message)))
+try {
+  const options = await resolveOptions({ entry: path.resolve('examples/classroom/slides.md') }, 'dev')
+  const dev = await createServer(options, { server: { host: '127.0.0.1', port: 0 }, logLevel: 'error', clearScreen: false })
+  await dev.listen(); servers.push(dev)
+  const site = await preview({ configFile: false, build: { outDir: path.join(output, 'site') }, preview: { host: '127.0.0.1', port: 0 } })
+  servers.push({ close: () => new Promise(resolve => site.httpServer.close(resolve)) })
+  const base = server => `http://127.0.0.1:${server.httpServer.address().port}`
+  const results = []
+  for (const [name, url] of [['dev', `${base(dev)}/1`], ['build', `${base(site)}/slides/#/1`]]) {
+    console.log('Checking', name)
+    const page = await context.newPage()
+    await page.goto(url, { waitUntil: 'networkidle' })
+    const bar = page.locator('.scholarly-presentation-bar')
+    await bar.waitFor()
+    assert.equal(await bar.count(), 1)
+    assert.equal(await page.locator('#slide-container > div:has(> nav)').isVisible(), false)
+    await bar.getByRole('button', { name: '下一步', exact: true }).click()
+    await page.waitForURL(url => url.href.includes('clicks=1'))
+    const before = page.url()
+    await bar.getByRole('button', { name: '全屏', exact: true }).click()
+    await page.waitForFunction(() => !!document.fullscreenElement)
+    await bar.getByRole('button', { name: '退出全屏', exact: true }).click()
+    await page.waitForFunction(() => !document.fullscreenElement)
+    await bar.getByRole('button', { name: '更多', exact: true }).click()
+    assert.ok(await page.locator('#slide-container > div:has(> nav)').isVisible())
+    await page.keyboard.press('Escape')
+    assert.equal(await page.locator('#slide-container > div:has(> nav)').isVisible(), false)
+    if (name === 'dev') {
+      await bar.getByRole('button', { name: '更多', exact: true }).click()
+      await page.getByTitle('Presenter Mode', { exact: true }).click()
+      await bar.waitFor({ state: 'hidden' })
+      await page.getByTitle('Play Mode', { exact: true }).click()
+      await bar.waitFor()
+      assert.equal(await page.locator('#slide-container > div:has(> nav)').isVisible(), false)
+    }
+    await bar.getByRole('link', { name: '讲义', exact: true }).click()
+    await page.locator('.notes-unit').first().waitFor()
+    await page.waitForFunction(() => !document.querySelector('[data-notes-ready="false"]'))
+    assert.doesNotMatch(await page.locator('.scholarly-notes').innerText(), /PRIVATE_/)
+    const back = page.locator('.notes-toolbar > a')
+    await page.waitForFunction(href => document.querySelector('.notes-toolbar > a')?.href === href, before)
+    await page.evaluate(() => scrollTo(0, 250))
+    await page.waitForTimeout(100)
+    assert.equal(await page.locator('.notes-toolbar').evaluate(el => el.getBoundingClientRect().top), 0)
+    await back.click()
+    await page.waitForURL(before)
+    await bar.waitFor()
+    await bar.getByRole('link', { name: '讲义', exact: true }).click()
+    await page.waitForFunction(() => Math.abs(scrollY - 250) < 10)
+    await page.locator('.notes-toolbar > a').click()
+    await bar.waitFor()
+    await bar.locator('.beamer-nav-button-toc').click()
+    await page.locator('.footer-toc-panel').waitFor()
+    await page.keyboard.press('Escape')
+    await page.locator('.footer-toc-panel').waitFor({ state: 'hidden' })
+    if (!process.env.SCHOLARLY_SKIP_CAPTURE) {
+      await page.screenshot({ path: path.join(output, `${name}-desktop.png`) })
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.screenshot({ path: path.join(output, `${name}-mobile.png`) })
+    }
+    const boxes = await page.evaluate(() => ({ slide: document.querySelector('#slide-container').getBoundingClientRect().bottom, bar: document.querySelector('.scholarly-presentation-bar').getBoundingClientRect().top, overflow: document.documentElement.scrollWidth > innerWidth }))
+    assert.ok(boxes.slide <= boxes.bar + 1, 'bar must not cover the slide')
+    assert.equal(boxes.overflow, false)
+    results.push(`${name}: one toolbar, native More, Escape, TOC, Notes privacy, click position and scroll restoration passed`)
+    await page.close()
+  }
+  const offline = await browser.newContext({ offline: true, viewport: { width: 1440, height: 900 } })
+  const page = await offline.newPage()
+  page.on('pageerror', error => errors.push(error.message))
+  const requests = []
+  page.on('request', request => { if (/^https?:/.test(request.url())) requests.push(request.url()) })
+  const html = await readFile(path.join(output, 'slides.html'), 'utf8')
+  assert.doesNotMatch(html, /PRIVATE_|从三个候选值开始|课后练习/)
+  await page.goto(pathToFileURL(path.join(output, 'slides.html')).href)
+  assert.equal(await page.locator('.slide').count(), 3)
+  assert.ok(await page.locator('.slide img').evaluateAll(images => images.every(image => image.complete && image.naturalWidth > 0)))
+  await page.keyboard.press('ArrowRight')
+  assert.equal(await page.locator('output').innerText(), '2 / 3')
+  await page.selectOption('select', '2')
+  assert.equal(await page.locator('output').innerText(), '3 / 3')
+  await page.keyboard.press('Tab')
+  await page.locator('main').click({ position: { x: 5, y: 5 } })
+  await page.keyboard.press('Home')
+  assert.equal(await page.locator('output').innerText(), '1 / 3')
+  if (!process.env.SCHOLARLY_SKIP_CAPTURE) {
+    await page.screenshot({ path: path.join(output, 'offline-desktop.png') })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.screenshot({ path: path.join(output, 'offline-mobile.png') })
+  }
+  const transcript = page.locator('.slide.active .transcript')
+  const summary = await transcript.locator('summary').boundingBox()
+  const toolbar = await page.locator('nav').boundingBox()
+  assert.ok(summary.y >= 0 && summary.y + summary.height <= toolbar.y, 'text summary must be visible above toolbar')
+  await transcript.locator('summary').click()
+  const text = await transcript.locator('pre').innerText()
+  assert.equal(text.split('$2,4,6$').length - 1, 1)
+  assert.ok(text.includes('L(a) = \\sum_{i=1}^{n}(y_i-a)^2'))
+  assert.deepEqual(requests, [])
+  assert.deepEqual(errors, [])
+  results.push(`offline: 3 final frames, no Notes/private content, keyboard and contents work, zero HTTP requests; ${Buffer.byteLength(html)} bytes`)
+  await writeFile(path.join(output, 'checks.txt'), results.join('\n') + '\n')
+  console.log(results.join('\n'))
+} finally {
+  await browser.close()
+  for (const server of servers) await server.close()
+}

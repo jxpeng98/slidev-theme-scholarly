@@ -4,13 +4,29 @@ title: 课程讲义工作流
 
 # 课程讲义工作流
 
-课程讲义往往要在概念讲解、示例和阶段性总结之间切换。可以从 `basic` 模板开始：
+从 `course-lecture` 模板开始：三页中文演示用两个班的通过率解释加权平均。只需编辑 `slides.md`。课堂正文同时进入幻灯片和讲义；`<Notes>` 写课后讲解，`<Notes audience="teacher">` 写讲师答案。VS Code 的 Deck Builder 也提供「课堂演示与配套讲义」模板。
+
+顶层 `section`／`subsection` 同时组织 Slides 与讲义，后续页面自动继承，无需重复配置 `notes.section`。只分发学生材料时运行 `share` 即可，网站构建是可选步骤。
 
 ```bash
-npx -y slidev-theme-scholarly init lecture --template basic
+npx -y slidev-theme-scholarly init lecture --template course-lecture
 cd lecture
 pnpm install
+pnpm exec playwright install chromium
+pnpm run dev
 ```
+
+授课时从预览底部进入对应讲义，再返回原来的幻灯片。备课完成后，在课程项目中运行：
+
+| 需要做什么 | 命令 | 结果 |
+| --- | --- | --- |
+| 发材料给学生 | `pnpm run share` | 成功后，将 `dist/student/slides.html` 和 `dist/student/notes.pdf` 发给学生 |
+| 导出自己的讲课用稿 | `pnpm run notes:teacher` | `private/notes-teacher.pdf`，包含讲师答案和演讲者备注 |
+| 发布课程网站（可选） | `pnpm run build` | 将 `dist/notes-site/` 部署到静态服务器 |
+
+学生 HTML 展示每页的最终画面，可离线打开；PDF 按章节连续排版，保留来源幻灯片编号。只需打印幻灯片缩略图并留白做笔记时，使用 [Handout](../handout)。两种讲义的写法与导出细节见[配套阅读讲义](../notes)。
+
+已有课件不用换模板：在当前页正文中输入 VS Code 片段 `ss-notes` 或 `ss-notes-teacher`，保存后运行 `pnpm exec sch notes export slides.md`，即可生成 `dist/notes-student.pdf`。
 
 ## 推荐布局
 
@@ -38,7 +54,7 @@ pnpm exec sch snippet append block --file slides.md
 pnpm exec sch snippet append section --file slides.md
 ```
 
-尽早加入例子，把可选推导放到附录或备份页。
+尽早加入例子，把课后需要阅读的推导写在该页的 `<Notes>` 中。
 
 ## 主题模式与对比度
 

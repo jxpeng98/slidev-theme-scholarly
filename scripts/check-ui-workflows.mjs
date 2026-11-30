@@ -103,7 +103,7 @@ try {
   await page.goto(`http://127.0.0.1:${server.address().port}/`)
   for (const lang of ['en', 'zh-cn']) {
    for (const theme of ['light', 'dark']) {
-    for (const [width, height] of [[1280, 800], [980, 800], [1024, 576], [700, 800], [520, 800]]) {
+    for (const [width, height] of [[1280, 800], [980, 800], [1024, 576], [700, 800], [520, 800], [360, 800]]) {
     await page.setViewportSize({ width, height })
     await page.goto(`http://127.0.0.1:${server.address().port}/?lang=${lang}&theme=${theme}`)
     await page.locator('#slide-title').waitFor()
@@ -111,7 +111,7 @@ try {
     await page.screenshot({ path: path.join(output, `builder-${lang}-${theme}-${width}.png`) })
     const geometry = await page.evaluate(() => ({
       width: innerWidth, height: innerHeight, contentWidth: document.documentElement.scrollWidth,
-      fields: ['slide-title', 'slide-body', 'create-markdown'].map(id => {
+      fields: ['slide-title', 'slide-body', 'create-markdown', 'create-project'].map(id => {
         const rect = document.getElementById(id).getBoundingClientRect()
         return { id, top: rect.top, left: rect.left, right: rect.right }
       }),
@@ -123,6 +123,35 @@ try {
     console.log(`${lang}/${theme}/${width}x${height}: editor and actions in view, no horizontal overflow`)
     }
    }
+  }
+  // Expanded controls need usable widths too, not only the initial collapsed shell.
+  for (const width of [1280, 980, 520, 360]) {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto(`http://127.0.0.1:${server.address().port}/?lang=en&theme=light`)
+    await page.locator('#slide-title').waitFor()
+    await page.locator('.deck-settings').evaluate(element => { element.open = true })
+    const settings = await page.locator('.surface-fields').evaluate(element => {
+      const selects = [...element.querySelectorAll('select')].map(select => select.getBoundingClientRect())
+      return selects.map(rect => ({ width: rect.width, left: rect.left }))
+    })
+    assert.ok(settings.every(rect => rect.width >= 200 && rect.left === settings[0].left),
+      `${width}: theme controls must remain readable: ${JSON.stringify(settings)}`)
+    await page.locator('.deck-settings').evaluate(element => { element.open = false })
+    await page.locator('#layout-library').evaluate(element => { element.open = true })
+    const searchWidth = await page.locator('#layout-search').evaluate(element => element.getBoundingClientRect().width)
+    assert.ok(searchWidth >= 120, `${width}: layout search must remain usable (${searchWidth}px)`)
+    await page.locator('#layout-library').evaluate(element => { element.open = false })
+    await page.locator('#outline-panel').evaluate(element => { element.open = true })
+    const outline = await page.locator('.slide-item').first().evaluate(element => {
+      const title = element.querySelector('.slide-copy').getBoundingClientRect()
+      const actions = element.querySelector('.slide-actions').getBoundingClientRect()
+      return { titleWidth: title.width, titleBottom: title.bottom, actionsTop: actions.top,
+        columns: getComputedStyle(element).gridTemplateColumns.split(' ').length }
+    })
+    assert.ok(outline.titleWidth >= 150 && outline.actionsTop >= outline.titleBottom && outline.columns === 2,
+      `${width}: outline actions must not squeeze the title: ${JSON.stringify(outline)}`)
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}: expanded panes overflow`)
+    await page.screenshot({ path: path.join(output, `builder-expanded-${width}.png`) })
   }
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto(`http://127.0.0.1:${server.address().port}/`)
@@ -258,6 +287,12 @@ try {
   const fullDeck = (await messages()).find(message => message.type === 'generateNewDocument')
   assert.ok(fullDeck)
   assert.doesNotThrow(() => renderBuilderMarkdown(fullDeck.state))
+  await page.locator('#create-project').click()
+  const project = (await messages()).find(message => message.type === 'createProject')
+  assert.deepEqual(project.state, fullDeck.state, 'project creation must use the edited outline')
+  assert.equal(await page.locator('#create-project').isDisabled(), true)
+  await page.evaluate(() => window.dispatchEvent(new MessageEvent('message', { data: { type: 'projectCreationFinished' } })))
+  assert.equal(await page.locator('#create-project').isEnabled(), true, 'cancel or completion restores the action')
   await page.goto(`http://127.0.0.1:${server.address().port}/?lang=zh-cn`)
   await page.locator('#layout-settings').evaluate(element => { element.open = true })
   await page.locator('[data-config-name="images"]').fill('{}')
@@ -324,7 +359,7 @@ try {
     await page.locator('.slide-copy').first().click()
     await page.locator(`[data-slide-id="${added.id}"] [data-action="delete"]`).click()
     assert.equal(await activeSlide(), (await selected()).id)
-    const visible = await page.evaluate(() => ['slide-title', 'slide-body', 'create-markdown'].every(id => {
+    const visible = await page.evaluate(() => ['slide-title', 'slide-body', 'create-markdown', 'create-project'].every(id => {
       const r = document.getElementById(id).getBoundingClientRect()
       return r.top >= 0 && r.top < innerHeight - 24 && r.left >= 0 && r.right <= innerWidth
     }))

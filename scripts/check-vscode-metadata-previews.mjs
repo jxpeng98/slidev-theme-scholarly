@@ -142,7 +142,7 @@ expectIncludes('preview.ts', previewSource, 'COLOR_THEME_PREVIEW_DIRS')
 expectNotIncludes('preview.ts', previewSource, 'const COMPONENT_ID_TO_FILE')
 expectNotIncludes('preview.ts', previewSource, 'const COLOR_THEME_TO_DIR')
 
-const expectedTemplates = ['basic', 'academic', 'paper-talk', 'seminar', 'thesis-defense', 'reading-group', 'conference-lightning', 'zh']
+const expectedTemplates = ['basic', 'academic', 'course-lecture', 'paper-talk', 'seminar', 'thesis-defense', 'reading-group', 'conference-lightning', 'zh']
 const templateIds = sharedTemplates?.templates?.map(template => template.id) ?? []
 for (const id of expectedTemplates)
   expect(templateIds.includes(id), `shared/templates.json should include template "${id}"`)

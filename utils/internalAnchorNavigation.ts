@@ -1,3 +1,4 @@
+import { getNumberingFrontmatter } from './numbering'
 import { slides } from '#slidev/slides'
 import type { SlideRoute } from '@slidev/types'
 import { nextTick, readonly, ref } from 'vue'
@@ -419,7 +420,7 @@ const highlightElement = (element: HTMLElement) => {
 
 const waitForElement = async <T extends Element>(
   resolve: () => T | null,
-  attempts = 24,
+  attempts = 100,
 ): Promise<T | null> => {
   if (typeof window === 'undefined')
     return resolve()
@@ -431,7 +432,8 @@ const waitForElement = async <T extends Element>(
     if (found)
       return found
 
-    await new Promise<void>(resolveFrame => requestAnimationFrame(() => resolveFrame()))
+    // A lazy slide may need compilation before its anchor mounts. Bound the wait to five seconds.
+    await new Promise<void>(resolveFrame => window.setTimeout(resolveFrame, 50))
   }
 
   return resolve()
@@ -696,8 +698,15 @@ const extractExplicitTargetIds = (text: string): string[] => {
   return Array.from(ids)
 }
 
+const getSlideTargetIds = (slideRoute: SlideRoute): string[] => {
+  const ids = extractExplicitTargetIds(getSlideSourceText(slideRoute))
+  const frontmatter = getNumberingFrontmatter(slideRoute)
+  if (frontmatter.layout === 'figure' && typeof frontmatter.id === 'string') ids.push(frontmatter.id)
+  return ids
+}
+
 const slideDefinesTarget = (slideRoute: SlideRoute, targetId: string): boolean => {
-  if (extractExplicitTargetIds(getSlideSourceText(slideRoute)).includes(targetId))
+  if (getSlideTargetIds(slideRoute).includes(targetId))
     return true
 
   if (!shouldRegisterBibliographyTargets(slideRoute))
@@ -711,7 +720,7 @@ export const rebuildInternalAnchorTargets = () => {
 
   for (const slideRoute of slides.value) {
     const routeSegment = getRouteSegment(slideRoute)
-    for (const id of extractExplicitTargetIds(getSlideSourceText(slideRoute))) {
+    for (const id of getSlideTargetIds(slideRoute)) {
       if (!state.registry.has(id))
         state.registry.set(id, routeSegment)
     }

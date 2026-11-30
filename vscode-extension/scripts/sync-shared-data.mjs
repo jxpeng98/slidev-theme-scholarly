@@ -10,7 +10,7 @@ const extensionRoot = path.resolve(__dirname, '..');
 const repoRoot = path.resolve(extensionRoot, '..');
 const sourceDir = path.join(repoRoot, 'shared');
 const destDir = path.join(extensionRoot, 'shared');
-const files = ['themes.json', 'layouts.json', 'citations.mjs', 'bibtex.mjs'];
+const files = ['themes.json', 'layouts.json', 'citations.mjs', 'bibtex.mjs', 'project.cjs'];
 
 async function main() {
   await fs.mkdir(destDir, { recursive: true });
@@ -22,6 +22,7 @@ async function main() {
     console.log(`Synced ${path.relative(extensionRoot, destPath)}`);
   }
 
+  await fs.cp(path.join(repoRoot, 'cli', 'templates'), path.join(extensionRoot, 'templates'), { recursive: true });
   await syncTemplates();
 }
 

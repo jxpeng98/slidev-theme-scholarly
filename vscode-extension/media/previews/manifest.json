@@ -140,6 +140,15 @@
     },
     {
       "kind": "components",
+      "id": "components/scholarly-ref",
+      "source": "docs/public/images/components/scholarly-ref.png",
+      "output": "vscode-extension/media/previews/components/scholarly-ref.png",
+      "sourceSha256": "4ea0be83b418bc5002e1001eeeccc0c6da887cc5d88a6574933729eee21e3828",
+      "outputSha256": "cd81de0de58f4e3aff7b1169f6a0681e0bc4c25efaee440808e370311de94e8a",
+      "bytes": 19867
+    },
+    {
+      "kind": "components",
       "id": "components/steps",
       "source": "docs/public/images/components/steps.png",
       "output": "vscode-extension/media/previews/components/steps.png",

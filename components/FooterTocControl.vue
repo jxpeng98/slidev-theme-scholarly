@@ -89,6 +89,7 @@
               :class="{ 'is-active': section.active }"
             >
               <div
+                v-if="!section.hidden"
                 class="footer-toc-section-header"
                 :class="{ 'is-collapsed': compactOutline && !isSectionExpanded(section) }"
               >
@@ -100,7 +101,7 @@
                   @focus="setPreviewTarget(section.no, $event)"
                   @click="navigateToSlide(section.no)"
                 >
-                  <span class="footer-toc-section-index">{{ section.no }}</span>
+                  <span class="footer-toc-section-index">{{ section.number || section.no }}</span>
                   <span class="footer-toc-section-copy">
                     <span class="footer-toc-section-title">{{ section.title }}</span>
                     <span class="footer-toc-section-meta">
@@ -127,12 +128,12 @@
                 v-if="section.slides.length > 0 && isSectionExpanded(section)"
                 class="footer-toc-slides"
               >
+                <div v-for="slide in section.slides" :key="`slide-${slide.no}`">
+                <div v-if="slide.subsectionTitle" class="footer-toc-subsection" role="heading" aria-level="3">{{ slide.subsectionTitle }}</div>
                 <button
-                  v-for="slide in section.slides"
-                  :key="`slide-${slide.no}`"
                   type="button"
                   class="footer-toc-slide"
-                  :class="{ 'is-active': slide.active }"
+                  :class="{ 'is-active': slide.active, 'is-nested': slide.nested }"
                   :data-preview-no="slide.no"
                   @mouseenter="setPreviewTarget(slide.no, $event)"
                   @focus="setPreviewTarget(slide.no, $event)"
@@ -141,6 +142,7 @@
                   <span class="footer-toc-slide-index">{{ slide.no }}</span>
                   <span class="footer-toc-slide-title">{{ slide.title }}</span>
                 </button>
+                </div>
               </div>
             </div>
           </template>
@@ -162,10 +164,10 @@
 <script setup lang="ts">
 import type { ClicksContext, SlideRoute } from '@slidev/types'
 import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { slideAspect, useSlideContext } from '@slidev/client'
+import { configs, slideAspect, useNav } from '@slidev/client'
 import { isInteractiveSlideRoute } from '../utils/presentationMode'
 import { CLICKS_MAX, createFixedClicks } from '../utils/fixedClicks'
-import { sanitizeMarkdownHeadingTitle } from '../utils/outlineTitle'
+import { documentStructure } from '../utils/useDocumentStructure'
 import {
   formatSectionRange,
   formatSlideCount,
@@ -185,9 +187,15 @@ interface PreviewAnchorRect {
   height: number
 }
 
-type TocSlideItem = FooterTocSlideItem
+interface TocSlideItem extends FooterTocSlideItem {
+  subsectionTitle?: string
+  nested?: boolean
+}
 
 interface TocSectionGroup extends FooterTocSectionGroup {
+  slides: TocSlideItem[]
+  number?: string
+  hidden?: boolean
   range: string
   slideCountLabel: string
 }
@@ -201,11 +209,12 @@ const previewAnchorEl = ref<HTMLElement | null>(null)
 const expandedSectionNos = ref<Set<number>>(new Set())
 const lastCompactMode = ref(false)
 
-const { $slidev } = useSlideContext()
-const slidevConfigs = computed(() => ($slidev.configs as any) || {})
+const props = defineProps<{ alwaysAvailable?: boolean }>()
+const nav = useNav()
+const slidevConfigs = computed(() => configs as any)
 const themeConfig = computed(() => slidevConfigs.value?.themeConfig || {})
-const currentPage = computed(() => $slidev.nav.currentPage)
-const allSlides = computed(() => (($slidev.nav as any).slides || []) as SlideRoute[])
+const currentPage = nav.currentPage
+const allSlides = nav.slides
 const previewContexts = new Map<number, ClicksContext>()
 const desktopHover = ref(false)
 const viewportWidth = ref(0)
@@ -214,10 +223,10 @@ let hoverMediaQuery: MediaQueryList | null = null
 
 const tocEnabled = computed(() => {
   const enabled = themeConfig.value?.outlineToc ?? themeConfig.value?.outlineSidebar
-  if (enabled !== true)
+  if (!(enabled ?? props.alwaysAvailable))
     return false
 
-  return isInteractiveSlideRoute()
+  return isInteractiveSlideRoute(nav.currentRoute.value.fullPath)
 })
 
 const initialOpen = computed(() => {
@@ -246,6 +255,7 @@ const labels = computed(() => {
       close: '关闭目录面板',
       empty: '当前没有可显示的目录项。请使用 section 页，或为幻灯片添加标题。',
       ungrouped: '开场',
+      appendix: '附录',
       expandSection: '展开 section',
       collapseSection: '折叠 section',
       slideSingular: '页',
@@ -260,6 +270,7 @@ const labels = computed(() => {
     close: 'Close outline panel',
     empty: 'No outline items available. Add section slides or slide titles.',
     ungrouped: 'Opening',
+    appendix: 'Appendix',
     expandSection: 'Expand section',
     collapseSection: 'Collapse section',
     slideSingular: 'slide',
@@ -267,114 +278,34 @@ const labels = computed(() => {
   }
 })
 
-const getSlideMeta = (slide: any) => {
-  return slide?.meta?.slide || slide?.slide || {}
-}
-
-const getSlideFrontmatter = (slide: any) => {
-  return getSlideMeta(slide)?.frontmatter || slide?.frontmatter || {}
-}
-
-const getSlideRawContent = (slide: any) => {
-  return getSlideMeta(slide)?.content || slide?.content || ''
-}
-
-const getSlideTitle = (slide: any, fallback: string) => {
-  const frontmatter = getSlideFrontmatter(slide)
-  const title = getSlideMeta(slide)?.title
-    || slide?.title
-    || frontmatter.title
-
-  if (typeof title === 'string' && title.trim()) {
-    const sanitizedTitle = sanitizeMarkdownHeadingTitle(title)
-    if (sanitizedTitle)
-      return sanitizedTitle
-  }
-
-  const rawContent = getSlideRawContent(slide)
-  const h1Match = rawContent.match(/^#\s+(.+)$/m)
-  if (h1Match?.[1]?.trim())
-    return sanitizeMarkdownHeadingTitle(h1Match[1])
-
-  return fallback
-}
-
 const sectionGroups = computed<TocSectionGroup[]>(() => {
   const groups: TocSectionGroup[] = []
-  let currentGroup: TocSectionGroup | null = null
-
-  const ensureOpeningGroup = () => {
-    if (!currentGroup) {
-      currentGroup = {
-        no: 1,
-        title: labels.value.ungrouped,
-        active: false,
-        slides: [],
-        range: '',
-        slideCountLabel: '',
-      }
-      groups.push(currentGroup)
+  let key = ''
+  for (const page of documentStructure.value.pages) {
+    const nextKey = `${page.appendix}-${page.section?.no ?? 'opening'}`
+    if (nextKey !== key) {
+      key = nextKey
+      groups.push({
+        no: page.no, title: page.section?.title || (page.appendix ? labels.value.appendix : labels.value.ungrouped),
+        number: page.section?.number, hidden: page.section?.hidden,
+        active: false, slides: [], range: '', slideCountLabel: '',
+      })
     }
-    return currentGroup
-  }
-
-  for (let i = 0; i < allSlides.value.length; i++) {
-    const slide = allSlides.value[i]
-    const frontmatter = getSlideFrontmatter(slide)
-    const layout = frontmatter.layout || (i === 0 ? 'cover' : 'default')
-    const hideInToc = Boolean(frontmatter.hideInToc)
-    const slideNo = i + 1
-
-    if (layout === 'section') {
-      if (hideInToc)
-        continue
-
-      currentGroup = {
-        no: slideNo,
-        title: getSlideTitle(slide, `Section ${groups.length + 1}`),
-        active: false,
-        slides: [],
-        range: '',
-        slideCountLabel: '',
-      }
-      groups.push(currentGroup)
-      continue
-    }
-
-    if (hideInToc)
-      continue
-
-    const title = getSlideTitle(slide, '')
-    if (!title)
-      continue
-
-    const targetGroup = currentGroup || ensureOpeningGroup()
-    targetGroup.slides.push({
-      no: slideNo,
-      title,
-      active: currentPage.value === slideNo,
+    const group = groups[groups.length - 1]
+    if (page.no === currentPage.value) group.active = true
+    if (page.hidden || !page.title || (page.layout === 'section' && page.section?.no === page.no)) continue
+    group.slides.push({
+      no: page.no, title: page.title, active: page.no === currentPage.value,
+      nested: Boolean(page.subsection && !page.subsection.hidden),
+      subsectionTitle: page.subsection?.no === page.no && !page.subsection.hidden
+        ? `${page.subsection.number} ${page.subsection.title}` : undefined,
     })
   }
-
-  for (let i = 0; i < groups.length; i++) {
-    const group = groups[i]
-    const nextGroup = groups[i + 1]
-    const inCurrentRange = currentPage.value >= group.no && (!nextGroup || currentPage.value < nextGroup.no)
-    group.active = inCurrentRange || group.slides.some(slide => slide.active)
+  for (const [index, group] of groups.entries()) {
+    group.range = formatSectionRange(group, groups[index + 1], allSlides.value.length)
+    group.slideCountLabel = formatSlideCount(group.slides.length, labels.value.slideSingular, labels.value.slidePlural)
   }
-
-  for (let i = 0; i < groups.length; i++) {
-    const group = groups[i]
-    const nextGroup = groups[i + 1]
-    group.range = formatSectionRange(group, nextGroup, allSlides.value.length)
-    group.slideCountLabel = formatSlideCount(
-      group.slides.length,
-      labels.value.slideSingular,
-      labels.value.slidePlural,
-    )
-  }
-
-  return groups
+  return groups.filter(group => group.slides.length || (group.number && !group.hidden))
 })
 
 const compactOutline = computed(() => shouldUseCompactOutline(sectionGroups.value))
@@ -384,7 +315,7 @@ const activeSectionNo = computed(() => {
 })
 
 const isSectionExpanded = (section: TocSectionGroup) => {
-  return !compactOutline.value || expandedSectionNos.value.has(section.no)
+  return section.hidden || !compactOutline.value || expandedSectionNos.value.has(section.no)
 }
 
 const setSectionExpanded = (sectionNo: number, expanded: boolean) => {
@@ -648,7 +579,7 @@ const navigateToSlide = async (slideNo: number) => {
   if (slideNo <= 0)
     return
 
-  await $slidev.nav.go(slideNo)
+  await nav.go(slideNo)
   await closePanel(false)
   await restorePresentationFocus()
 }
@@ -721,6 +652,10 @@ const handleHoverModeChange = () => {
   syncPreviewAnchor()
 }
 
+const handleEscape = (event: KeyboardEvent) => {
+  if (event.key === 'Escape' && isOpen.value) { event.preventDefault(); void closePanel() }
+}
+
 onMounted(() => {
   if (typeof window === 'undefined')
     return
@@ -728,6 +663,7 @@ onMounted(() => {
   refreshPreviewEnvironment()
   hoverMediaQuery = window.matchMedia('(hover: hover) and (pointer: fine)')
   window.addEventListener('resize', handleViewportChange, { passive: true })
+  window.addEventListener('keydown', handleEscape)
 
   if ('addEventListener' in hoverMediaQuery)
     hoverMediaQuery.addEventListener('change', handleHoverModeChange)
@@ -740,6 +676,7 @@ onUnmounted(() => {
     return
 
   window.removeEventListener('resize', handleViewportChange)
+  window.removeEventListener('keydown', handleEscape)
 
   if (!hoverMediaQuery)
     return
@@ -1147,6 +1084,17 @@ onUnmounted(() => {
 
 .footer-toc-slide.is-active .footer-toc-slide-title {
   color: var(--scholarly-toc-fg, #2d3748);
+}
+
+.footer-toc-subsection {
+  margin: 0.55rem 0.45rem 0.2rem;
+  color: var(--scholarly-toc-fg);
+  font-size: 0.65rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.footer-toc-slide.is-nested {
+  padding-left: 0.85rem;
 }
 
 /* -- Panel transitions — clean fade ---------------------------------------- */

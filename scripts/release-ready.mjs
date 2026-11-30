@@ -87,6 +87,21 @@ const steps = [
 ]
 
 if (fullVisual) {
+  steps.push({ name: 'Independent course Notes', command: ['node', 'scripts/check-notes.mjs'] })
+  steps.push({ name: 'Slides companion Notes and audience isolation', command: ['node', 'scripts/check-notes-export.mjs'] })
+  steps.push({ name: 'Academic Notes PDF pagination', command: ['node', 'scripts/check-notes-pagination.mjs'] })
+  steps.push({ name: 'Build classroom fixture', command: ['node', 'cli/scholarly.mjs', 'notes', 'build', 'examples/classroom/slides.md', '--output', 'artifacts/classroom/site'] })
+  steps.push({ name: 'Export classroom offline fixture', command: ['node', 'cli/scholarly.mjs', 'export', 'examples/classroom/slides.md', '--format', 'html', '--output', 'artifacts/classroom/slides.html'] })
+  steps.push({ name: 'Single-window teaching and offline HTML', command: ['node', 'scripts/check-presentation.mjs'] })
+  steps.push({ name: 'Offline HTML export failure recovery', command: ['node', 'scripts/check-slides-html-failure.mjs'] })
+  steps.push({ name: 'Student and teacher handouts', command: ['node', 'scripts/check-handout.mjs'] })
+  steps.push({ name: 'Document structure and appendix pagination', command: ['node', 'scripts/check-document-structure.mjs'] })
+  steps.push({ name: 'Numbering and cross references', command: ['node', 'scripts/check-cross-references.mjs'] })
+  steps.push({ name: 'Content overflow diagnostics', command: ['node', 'scripts/check-overflow-diagnostics.mjs'] })
+  steps.push({
+    name: 'Heading configuration and mixed citation markers',
+    command: ['node', 'scripts/check-theme-typography-citations.mjs'],
+  })
   steps.push({
     name: 'Layout frontmatter and explicit grid columns',
     command: ['node', 'scripts/check-layout-context.mjs'],

@@ -27,6 +27,9 @@ const enSidebar = [
         text: 'Layouts', link: '/en/layouts/', collapsed: true,
         items: [
           { text: 'Structure', link: '/en/layouts/structure' },
+          { text: 'Sections & appendices', link: '/en/guide/document-structure' },
+          { text: 'Handout mode', link: '/en/guide/handout' },
+          { text: 'Notes from slides', link: '/en/guide/notes' },
           { text: 'Content', link: '/en/layouts/content' },
           { text: 'Emphasis', link: '/en/layouts/emphasis' },
           { text: 'Academic', link: '/en/layouts/academic' },
@@ -35,6 +38,7 @@ const enSidebar = [
       {
         text: 'Components', link: '/en/components/', collapsed: true,
         items: [
+          { text: 'Numbering & references', link: '/en/components/scholarly-ref' },
           { text: 'Theorem', link: '/en/components/theorem' },
           { text: 'Block', link: '/en/components/block' },
           { text: 'Highlight', link: '/en/components/highlight' },
@@ -106,6 +110,9 @@ const zhSidebar = [
         text: '布局', link: '/zh/layouts/', collapsed: true,
         items: [
           { text: '结构布局', link: '/zh/layouts/structure' },
+          { text: '章节与附录', link: '/zh/guide/document-structure' },
+          { text: 'Handout 讲义模式', link: '/zh/guide/handout' },
+          { text: '同源课程 Notes', link: '/zh/guide/notes' },
           { text: '内容布局', link: '/zh/layouts/content' },
           { text: '强调布局', link: '/zh/layouts/emphasis' },
           { text: '学术布局', link: '/zh/layouts/academic' },
@@ -114,6 +121,7 @@ const zhSidebar = [
       {
         text: '组件', link: '/zh/components/', collapsed: true,
         items: [
+          { text: '编号与交叉引用', link: '/zh/components/scholarly-ref' },
           { text: 'Theorem', link: '/zh/components/theorem' },
           { text: 'Block', link: '/zh/components/block' },
           { text: 'Highlight', link: '/zh/components/highlight' },

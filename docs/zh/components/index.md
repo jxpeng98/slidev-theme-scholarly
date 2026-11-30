@@ -7,6 +7,8 @@ description: 在 Scholarly 幻灯片中加入结构化研究内容。
 
 普通 Markdown 不够用时，再用组件组织定理、指标、证据等内容。
 
+[编号与交叉引用](./scholarly-ref)把定理、公式、表格和图片连接起来。
+
 ## 按内容选择
 
 | 内容 | 组件 |
@@ -17,6 +19,7 @@ description: 在 Scholarly 幻灯片中加入结构化研究内容。
 | 方法和数据 | [EquationBlock](./equation-block)、[DatasetCard](./dataset-card)、[Steps](./steps) |
 | 贡献和局限 | [ContributionList](./contribution-list)、[CaveatList](./caveat-list) |
 | 页面组织 | [Columns](./columns)、[Keywords](./keywords)、[ThemePreview](./theme-preview) |
+| 与 slides 配套的讲义正文 | [Notes](../guide/handout) |
 
 ## 使用组件
 

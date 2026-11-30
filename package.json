@@ -24,8 +24,10 @@
   ],
   "files": [
     "components",
+    "global-bottom.vue",
     "cli",
     "layouts",
+    "notes",
     "shared",
     "styles",
     "setup",
@@ -37,6 +39,8 @@
     "LICENSE"
   ],
   "exports": {
+    "./notes": "./notes/config.mjs",
+    "./notes/theme": "./notes/theme/index.ts",
     ".": {
       "types": "./index.d.ts",
       "import": "./index.js"
@@ -78,6 +82,8 @@
     "dev": "node scripts/slidev.mjs dev --open",
     "build": "node scripts/slidev.mjs build",
     "export": "node scripts/slidev.mjs export",
+    "handout": "node cli/scholarly.mjs handout",
+    "notes": "node cli/scholarly.mjs notes",
     "screenshot": "node scripts/slidev.mjs export --format png",
     "theme:matrix": "node scripts/check-theme-matrix.mjs",
     "export:theme-images": "node scripts/export-theme-images.mjs",
@@ -97,21 +103,24 @@
     "tag:push:vscode": "git push && git push origin \"vscode-v$(pnpm -s run version:print:vscode)\"",
     "tag:vscode:pre": "git tag -a \"vscode-pre-v$(pnpm -s run version:print:vscode)\" -m \"vscode-pre-v$(pnpm -s run version:print:vscode)\"",
     "tag:push:vscode:pre": "git push && git push origin \"vscode-pre-v$(pnpm -s run version:print:vscode)\"",
-    "release": "pnpm run version:sync && git add -A && git commit -m \"chore: release v$(pnpm -s run version:print)\" && pnpm run tag && pnpm run tag:push",
+    "release": "pnpm run version:sync && git add package.json docs/package.json vscode-extension/package.json CHANGELOG.md && git commit -m \"chore: release v$(pnpm -s run version:print)\" && pnpm run tag && pnpm run tag:push",
     "vscode:compile": "cd vscode-extension && pnpm run compile",
     "vscode:watch": "cd vscode-extension && pnpm run watch",
     "vscode:package": "cd vscode-extension && pnpm run package",
-    "vscode:release": "pnpm run vscode:package"
+    "vscode:release": "pnpm run vscode:package",
+    "check:overflow": "node cli/scholarly.mjs check-overflow"
   },
   "dependencies": {
     "@jxpeng98/markdown-it-citation": "1.2.1",
     "@slidev/client": "^52.19.1",
     "@slidev/types": "^52.19.1",
     "js-yaml": "4.2.0",
+    "pagedjs": "0.4.3",
     "yaml": "2.9.0"
   },
   "devDependencies": {
     "@slidev/cli": "^52.19.1",
+    "markdown-it-mathjax3": "^4.3.2",
     "playwright-chromium": "^1.61.0",
     "vite": "^8.2.1",
     "vitepress": "2.0.0-alpha.15"

@@ -286,3 +286,20 @@ subtitle: Structured benchmark comparison
   ]"
   highlight-column="accuracy"
 />
+
+<!-- Slide 19: scholarly-ref -->
+---
+layout: default
+title: ScholarlyRef Component
+subtitle: Numbered targets and cross references
+---
+
+<Theorem id="preview:bound" title="Nonnegative square">
+
+For every real $x$, $x^2 \geq 0$.
+
+</Theorem>
+
+The argument follows from <ScholarlyRef target="preview:bound" />.
+
+<ScholarlyRef target="preview:bound">Return to the full statement</ScholarlyRef>.

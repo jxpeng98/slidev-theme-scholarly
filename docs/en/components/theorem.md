@@ -107,3 +107,7 @@ The original cash payment was real, but the **expense for this year** is only th
 | `autoNumber` | `boolean` | `true` | Enables automatic numbering for supported types |
 | `compact` | `boolean` | `false` | Reduces margins, padding, and heading size |
 | `showHeader` | `boolean` | `true` | Hides the type, number, and title row when false |
+
+## Cross references
+
+Add a unique `id` to reference this object with [ScholarlyRef](./scholarly-ref). That guide describes numbering scope, manual numbers, and compatibility.

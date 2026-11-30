@@ -315,3 +315,5 @@ Thank you for your attention!
 - `website`: Project/personal website
 - `qrcode`: QR code image URL
 - `qrcodeLabel`: Label for QR code
+
+[Sections, appendices, and page numbers](../guide/document-structure) explains semantic boundaries, automatic appendix indexes, and content-only page counts.

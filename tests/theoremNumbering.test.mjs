@@ -5,6 +5,7 @@ globalThis.window = {}
 
 const {
   getTheoremNumber,
+  lookupTheoremNumber,
   invalidateTheoremNumberMap,
   resetOccurrenceTracker,
 } = await import('../utils/theorem.ts').catch((error) => {
@@ -13,6 +14,14 @@ const {
 
 beforeEach(() => {
   invalidateTheoremNumberMap()
+})
+
+test('legacy numeric lookup stays numeric when a deck includes an appendix', () => {
+  const deck = [
+    { content: '<Theorem/>' },
+    { frontmatter: { appendix: true }, content: '<Theorem/>' },
+  ]
+  assert.equal(lookupTheoremNumber(deck, 2, 'theorem', 0), 2)
 })
 
 const slidesWithConsecutiveTheorems = [

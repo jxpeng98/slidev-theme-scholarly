@@ -11,6 +11,11 @@
             "description": "Academic deck with BibTeX citations"
         },
         {
+            "id": "course-lecture",
+            "label": "Course Lecture",
+            "description": "Three-slide Chinese lesson with a matching student handout and private teaching notes"
+        },
+        {
             "id": "paper-talk",
             "label": "Paper Talk",
             "description": "Paper presentation with summary, method, results, and references"

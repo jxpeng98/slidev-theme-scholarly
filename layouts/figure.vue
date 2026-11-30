@@ -1,14 +1,14 @@
 <template>
   <div class="slidev-layout figure flex flex-col h-full">
     <ScholarlyHeader v-if="headerTitle || headerSubtitle" :title="headerTitle" :subtitle="headerSubtitle" class="flex-shrink-0" />
-    <div class="flex-grow figure-container" :class="{ 'has-header': headerTitle || headerSubtitle }">
+    <div :id="id" class="flex-grow figure-container" :class="{ 'has-header': headerTitle || headerSubtitle }">
       <div class="figure-image">
         <slot name="figure">
           <img v-if="imageSrc" :src="imageSrc" :alt="caption || 'Figure'" :style="imageStyle">
         </slot>
       </div>
-      <div class="figure-caption" v-if="caption || $slots.caption">
-        <span class="caption-label" v-if="label">{{ label }}</span>
+      <div class="figure-caption" v-if="caption || $slots.caption || displayLabel">
+        <span class="caption-label" v-if="displayLabel">{{ displayLabel }}</span>
         <slot name="caption">{{ caption }}</slot>
       </div>
       <div class="figure-description" v-if="$slots.default" :style="computedStyles">
@@ -21,11 +21,15 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useNumberedReference } from '../utils/useNumberedReference'
 import ScholarlyHeader from '../components/ScholarlyHeader.vue'
 import ScholarlyFooter from '../components/ScholarlyFooter.vue'
 import { useFontSizeStyles } from '../utils/useFontSizeStyles'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
+  id?: string
+  number?: string | number
+  autoNumber?: boolean
   /** Figure image URL. Prefer `image` in Slidev frontmatter because `src` is reserved by Slidev. */
   image?: string
   /** Legacy alias for the figure image URL. Avoid using `src` in Slidev frontmatter. */
@@ -42,7 +46,10 @@ const props = defineProps<{
   height?: string
   /** Image fit: contain (default), cover */
   fit?: 'contain' | 'cover'
-}>()
+}>(), { autoNumber: undefined })
+
+const { number, label: numberLabel } = useNumberedReference('figure', props)
+const displayLabel = computed(() => props.label || (number.value ? `${numberLabel.value} ${number.value}:` : ''))
 
 const computedStyles = useFontSizeStyles()
 

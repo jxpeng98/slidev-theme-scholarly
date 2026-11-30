@@ -144,6 +144,56 @@
             }
         },
         {
+            "id": "course-lecture",
+            "label": "Course Lecture",
+            "description": "Three-slide Chinese lesson with a matching student handout and private teaching notes",
+            "deck": {
+                "templateId": "course-lecture",
+                "title": "怎样合并两个班的通过率？",
+                "subtitle": "统计入门 · 比例与分母",
+                "footerMiddle": "Conference Name",
+                "lang": "zh-CN",
+                "colorTheme": "classic-blue",
+                "fontTheme": "classic",
+                "contentMode": "",
+                "chromeMode": "dark",
+                "sectionMode": "dark",
+                "frontmatterSource": "aspectRatio: 16/9\ncolorSchema: light\nfonts:\n  provider: none\nthemeConfig:\n  notes:\n    title: 怎样合并两个班的通过率？\n    subtitle: 统计入门 · 比例与分母\nauthor: 示例课程\nnotes: false",
+                "slides": [
+                    {
+                        "id": "cover-1",
+                        "layout": "cover",
+                        "title": "怎样合并两个班的通过率？",
+                        "body": "统计入门 · 比例与分母",
+                        "slots": {},
+                        "heading": true,
+                        "titleKey": "",
+                        "configSource": ""
+                    },
+                    {
+                        "id": "default-2",
+                        "layout": "default",
+                        "title": "先看每个比例代表多少人",
+                        "body": "设两个班参加同一次测验。下表是教学用的假设数据。\n\n| 班级 | 通过人数 | 参加人数 | 通过率 |\n| --- | ---: | ---: | ---: |\n| A 班 | 1 | 2 | 50% |\n| B 班 | 9 | 10 | 90% |\n\n两个百分比的平均值是 70%。它能代表全体学生吗？\n\n<Notes>\n\n如果先选一个班，再从该班随机选一人，每个班的权重都是二分之一，得到的通过概率是 70%。如果直接从全体学生中随机选一人，两个班的权重分别是 2/12 和 10/12。这是两个不同的问题。\n\n</Notes>\n\n<!-- 课堂提问：请同学先说明自己抽取的是一个班，还是一个人。 -->",
+                        "slots": {},
+                        "heading": true,
+                        "titleKey": "",
+                        "configSource": "section: 比例的分母\nnotes:\n  id: denominators"
+                    },
+                    {
+                        "id": "default-3",
+                        "layout": "default",
+                        "title": "合并人数，再计算比例",
+                        "body": "全体共有 10 人通过、12 人参加，整体通过率为\n\n$$\n\\frac{1+9}{2+10}=\\frac{5}{6}\\approx 83.3\\%.\n$$\n\n练习：再加入 C 班，4 人中有 2 人通过。整体通过率会怎样变化？\n\n<Notes>\n\n分子和分母必须描述同一批人。先分别合计通过人数和参加人数，再把两者相除。也可以用各班人数占总人数的比例，对各班通过率做加权平均。[^rounding]\n\n[^rounding]: 先用原始人数合并，最后才对百分比取近似值。\n\n</Notes>\n\n<Notes audience=\"teacher\">\n\n练习参考答案：加入 C 班后，共有 12 人通过、16 人参加，整体通过率降至 75%。让学生先解释下降的方向，再核对计算。\n\n</Notes>",
+                        "slots": {},
+                        "heading": true,
+                        "titleKey": "",
+                        "configSource": "section: 合并计算与练习\nnotes:\n  id: pooled-rate"
+                    }
+                ]
+            }
+        },
+        {
             "id": "paper-talk",
             "label": "Paper Talk",
             "description": "Paper presentation with summary, method, results, and references",

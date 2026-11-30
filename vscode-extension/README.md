@@ -15,20 +15,20 @@ Open a Markdown file, run `Slidev Scholarly: Open Sidebar`, and find the views i
 | Action | Result |
 |---|---|
 | Choose a template in **Start · Templates** | Creates a complete project through the Scholarly CLI. Choose a new or empty folder, install dependencies, then run `pnpm run dev`. |
-| Run **Slidev Scholarly: Open Deck Builder** | Drafts an outline, then creates an untitled Markdown document or appends the selected slide to the active Markdown file. |
+| Run **Slidev Scholarly: Open Deck Builder** | Drafts an outline, then creates a complete project, an untitled Markdown document, or appends the selected slide to the active Markdown file. |
 | Run **Slidev Scholarly: Create Presentation** from the Command Palette | Creates a starter Markdown file in the workspace, or an untitled document when no workspace is open. |
 
-Deck Builder does not create `package.json` or a bibliography. For a workflow with citations, choose **Create template project** in the generation notification, then save the generated outline in that project beside `references.bib`.
+**Create project** saves the edited outline as `slides.md` with the selected workflow’s `package.json`, bibliography, README, and pnpm configuration. Choose a new or empty folder; existing files are never overwritten. No CLI installation is needed to create the files. Run `pnpm install` and `pnpm run dev` in the new project to preview it. **Create Markdown** remains available for an outline only.
 
 ## Build and customize
 
-- **Build · Layouts** inserts a whole-slide snippet at the cursor. Use the eye icon to preview it.
+- **Build · Layouts** appends a whole-slide snippet to the end of the file. Use the eye icon to preview it.
 - **Build · Components** inserts theorems, metrics, evidence, and other content within a slide.
 - **Build · Citations & Anchors** lists BibTeX entries and internal destinations.
 - **Customize · Themes** updates the active document's frontmatter with a preset, font, palette, or surface mode.
 - **Reference · CLI Actions** runs project setup, snippet, workflow, theme, and diagnostic commands.
 
-The sidebar inserts snippets at the cursor; Deck Builder's **Append selected slide** adds a page at the end of the file. Check the page boundary when inserting a whole-slide snippet manually.
+Whole-slide layouts and paper summaries append at the end of the file, preserving the existing deck settings and content even when the cursor is inside YAML or a code block. Components, citations, anchors, and PaperCard insert at the cursor. Deck Builder's **Append selected slide** also adds a page at the end. Typed snippet completions still expand at the cursor; use them at a page boundary for whole-slide snippets.
 
 ### Completions and snippets
 

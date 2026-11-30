@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { mkdtempSync, readFileSync, existsSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 
 const require = createRequire(import.meta.url);
 const { parser } = await import('@slidev/cli');
@@ -11,6 +14,7 @@ test('Builder retains the explicit insertion target across Webview focus', async
   let editSucceeds = true;
   const warnings = [], errors = [], insertions = [], shown = [], notices = [], commands = [];
   let chooseProject = false;
+  let projectDestination;
   const original = '---\ntheme: scholarly\ntitle: Original\nbibFile: ./refs.bib\n---\n\n# First\n\nKeep all content.\n\n---\nlayout: default\n---\n\n# Second\n';
   const editor = (languageId = 'markdown', content = original) => ({
     document: { languageId, isClosed: false, getText: () => content, offsetAt: () => 0, positionAt: offset => ({ offset }) },
@@ -35,7 +39,7 @@ test('Builder retains the explicit insertion target across Webview focus', async
     }
   };
   const vscode = {
-    ViewColumn: { One: 1 }, Uri: { joinPath: (...parts) => parts.join('/') },
+    ViewColumn: { One: 1 }, Uri: { joinPath: (base, ...parts) => base.fsPath ? { scheme: 'file', fsPath: path.join(base.fsPath, ...parts) } : [base, ...parts].join('/') },
     Range: class { constructor(start, end) { this.start = start; this.end = end; } },
     env: { language: 'en' }, l10n: { t: (message, ...args) => message.replace('{0}', args[0]) },
     window: {
@@ -51,6 +55,7 @@ test('Builder retains the explicit insertion target across Webview focus', async
         changeEditor(visible);
         return visible;
       },
+      showSaveDialog: async () => projectDestination,
       showWarningMessage: message => warnings.push(message),
       showErrorMessage: message => errors.push(message),
       showInformationMessage: async (message, ...actions) => {
@@ -63,7 +68,7 @@ test('Builder retains the explicit insertion target across Webview focus', async
       onDidCloseTextDocument(callback) {
         closeDocument = callback; return { dispose() { disposed++; } };
       },
-      openTextDocument: async options => ({ ...editor().document, content: options.content })
+      openTextDocument: async options => ({ ...editor().document, content: options.fsPath ? readFileSync(options.fsPath, 'utf8') : options.content })
     }
   };
   const Module = require('node:module');
@@ -80,7 +85,7 @@ test('Builder retains the explicit insertion target across Webview focus', async
   } finally {
     Module._load = originalLoad;
   }
-  const context = { extensionUri: '/extension', subscriptions: [] };
+  const context = { extensionUri: '/extension', extensionPath: path.resolve(import.meta.dirname, '..'), extension: { packageJSON: { version: '1.5.0' } }, subscriptions: [] };
   const state = { title: 'Native host test', slides: [{ layout: 'default', title: 'Inserted', body: 'Evidence' }] };
   const insert = () => receive({ type: 'insertSelectedSlide', state });
   const focusWebview = () => { vscode.window.activeTextEditor = undefined; changeEditor(undefined); };
@@ -132,12 +137,21 @@ test('Builder retains the explicit insertion target across Webview focus', async
   for (const template of BUILDER_TEMPLATES) {
     const previous = notices.length;
     await receive({ type: 'generateNewDocument', state: { ...template.deck, templateId: template.id } });
-    if (['basic', 'zh'].includes(template.id)) {
+    if (['basic', 'zh', 'course-lecture'].includes(template.id)) {
       assert.equal(notices.length, previous, 'plain templates need no bibliography prompt');
+      if (template.id === 'course-lecture') {
+        const deck = await parser.parse(shown.at(-1).document.content);
+        assert.equal(deck.slides.length, 3);
+        assert.equal(deck.slides[0].frontmatter.notes, false);
+        assert.equal(deck.slides[2].frontmatter.notes.id, 'pooled-rate');
+        assert.equal(deck.slides[2].frontmatter.section, '合并计算与练习');
+        assert.equal(deck.slides[2].frontmatter.notes.section, undefined);
+        assert.match(deck.slides[2].content, /<Notes audience="teacher">/);
+      }
     } else {
       assert.equal(notices.length, previous + 1, `${template.id} must explain the bibliography dependency`);
       assert.match(notices.at(-1).message, /references\.bib/);
-      assert.deepEqual(notices.at(-1).actions, ['Create template project']);
+      assert.deepEqual(notices.at(-1).actions, ['Create complete project']);
     }
   }
   assert.equal(notices.length, 6);
@@ -145,8 +159,24 @@ test('Builder retains the explicit insertion target across Webview focus', async
   chooseProject = true;
   const paper = BUILDER_TEMPLATES.find(template => template.id === 'paper-talk');
   await receive({ type: 'generateNewDocument', state: { ...paper.deck, templateId: paper.id } });
-  assert.deepEqual(commands, [['slidev-scholarly.newPresentation', 'paper-talk']]);
+  assert.deepEqual(commands, [], 'cancelled project destination writes nothing');
   assert.match(shown.at(-1).document.content, /bibFile: \.\/references\.bib/);
+  const temporary = mkdtempSync(path.join(tmpdir(), 'scholarly-builder-host-'));
+  try {
+    chooseProject = false;
+    projectDestination = { scheme: 'file', fsPath: path.join(temporary, 'My Talk') };
+    const edited = { ...paper.deck, templateId: paper.id, title: 'My edited talk', slides: [{ layout: 'default', title: 'My custom slide', body: 'Edited material @lecun2015deep' }] };
+    await receive({ type: 'createProject', state: edited });
+    assert.match(readFileSync(path.join(projectDestination.fsPath, 'slides.md'), 'utf8'), /# My custom slide/);
+    assert.match(readFileSync(path.join(projectDestination.fsPath, 'slides.md'), 'utf8'), /Edited material/);
+    assert.ok(existsSync(path.join(projectDestination.fsPath, 'package.json')));
+    assert.ok(existsSync(path.join(projectDestination.fsPath, 'references.bib')));
+    const previousErrors = errors.length;
+    await receive({ type: 'createProject', state: edited });
+    assert.equal(errors.length, previousErrors + 1, 'existing projects cannot be overwritten');
+    assert.match(errors.pop(), /not empty/);
+    projectDestination = undefined;
+  } finally { rmSync(temporary, { recursive: true, force: true }); }
   editSucceeds = false;
   focusWebview();
   await insert();

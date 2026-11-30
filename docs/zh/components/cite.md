@@ -224,7 +224,7 @@ pnpm exec sch doctor
 </Cite>
 ```
 
-也可以固定 `id`：
+作者年份引用和显式指定 `id` 的引用不会占用自动数字序号。也可以固定 `id`：
 
 ```markdown
 <Cite :inline="false" :id="1">

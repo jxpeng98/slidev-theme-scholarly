@@ -1,4 +1,30 @@
 {
+  "Slidev Scholarly: Companion Notes": {
+    "prefix": "ss-notes",
+    "body": [
+      "<Notes>",
+      "",
+      "${1:Explain the reasoning behind this slide.}",
+      "",
+      "</Notes>",
+      "",
+      "$0"
+    ],
+    "description": "Add an explanation to the companion handout"
+  },
+  "Slidev Scholarly: Teacher-only Notes": {
+    "prefix": "ss-notes-teacher",
+    "body": [
+      "<Notes audience=\"teacher\">",
+      "",
+      "${1:Answer or teaching cue.}",
+      "",
+      "</Notes>",
+      "",
+      "$0"
+    ],
+    "description": "Add an answer to the teacher edition only"
+  },
   "Slidev Scholarly: Block (Vue)": {
     "prefix": "ss-block",
     "body": [
@@ -523,5 +549,12 @@
       "$0"
     ],
     "description": "Insert ThemePreview component to preview a color theme"
+  },
+  "Slidev Scholarly: ScholarlyRef": {
+    "prefix": "scholarly-ref",
+    "body": [
+      "<ScholarlyRef target=\"${1:thm:bound}\" />$0"
+    ],
+    "description": "Reference a numbered theorem, equation, table, or figure by its unique ID"
   }
 }

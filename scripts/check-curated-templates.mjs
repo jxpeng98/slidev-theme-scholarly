@@ -13,6 +13,10 @@ const failures = []
 
 const expectedTemplates = [
   {
+    name: 'course-lecture',
+    requiredLayouts: ['default'],
+  },
+  {
     name: 'paper-talk',
     requiredLayouts: ['paper-summary', 'method-pipeline', 'result-highlight', 'references'],
   },

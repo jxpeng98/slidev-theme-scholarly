@@ -49,6 +49,10 @@ export type CliActionId =
   | 'workflowList'
   | 'doctor'
   | 'help'
+  | 'notesPreview'
+  | 'notesBuild'
+  | 'notesExport'
+  | 'slidesHtml'
 
 type ThemePreset = {
   id: string
@@ -75,7 +79,7 @@ type ThemeApplyOptions = {
   file: string
 }
 
-export function insertSnippet(snippet: string) {
+export function insertSnippet(snippet: string, wholeSlide = false) {
   const editor = vscode.window.activeTextEditor;
   if (!editor) {
     vscode.window.showWarningMessage(t('Open a Markdown file first'));
@@ -87,7 +91,20 @@ export function insertSnippet(snippet: string) {
     return;
   }
 
-  editor.insertSnippet(new vscode.SnippetString(snippet));
+  if (wholeSlide) {
+    const text = editor.document.getText();
+    const end = editor.document.positionAt(text.length);
+    const eol = editor.document.eol === vscode.EndOfLine.CRLF ? '\r\n' : '\n';
+    const body = snippet.trim().replace(/\r?\n/g, eol) + eol;
+    // Preserve snippet whitespace so an indented final line cannot indent YAML.
+    return editor.insertSnippet(
+      new vscode.SnippetString((text.trim() ? eol + eol : '') + body),
+      text.trim() ? end : new vscode.Range(editor.document.positionAt(0), end),
+      { undoStopBefore: true, undoStopAfter: true, keepWhitespace: true }
+    );
+  }
+
+  return editor.insertSnippet(new vscode.SnippetString(snippet));
 }
 
 function getActiveMarkdownEditor(): vscode.TextEditor | undefined {
@@ -269,7 +286,7 @@ export async function insertPaperSummary(item?: { entry?: BibEntry } | BibEntry)
     return;
 
   const metadata = extractPaperMetadata(entry);
-  insertSnippet(renderPaperMarkdown(metadata, selectedLayout.value));
+  await insertSnippet(renderPaperMarkdown(metadata, selectedLayout.value), selectedLayout.value === 'paper-summary');
 }
 
 export async function createNewPresentation(template?: string) {
@@ -597,7 +614,8 @@ function getCliTerminal(): vscode.Terminal {
 }
 
 function buildCliCommand(args: string[]): string {
-  return [...CLI_COMMAND_PREFIX, ...args].map(shellQuote).join(' ');
+  const prefix = ['notes', 'export'].includes(args[0]) ? ['npx', '--no-install', 'scholarly'] : CLI_COMMAND_PREFIX;
+  return [...prefix, ...args].map(shellQuote).join(' ');
 }
 
 async function runCliArgs(args: string[], message?: string): Promise<void> {
@@ -821,8 +839,57 @@ async function runWorkflowApplyAction(): Promise<void> {
   await runCliArgs(['workflow', 'apply', workflow.value, '--file', file], `workflow apply ${workflow.value}`);
 }
 
+async function runSlidesHtmlAction(): Promise<void> {
+  const editor = vscode.window.activeTextEditor;
+  if (editor?.document.isDirty && !await editor.document.save()) return;
+  const entry = await vscode.window.showInputBox({
+    prompt: t('Choose the slide file to export'),
+    value: editor?.document.languageId === 'markdown' ? editor.document.uri.fsPath : 'slides.md'
+  });
+  if (!entry) return;
+  const output = await vscode.window.showSaveDialog({ filters: { HTML: ['html'] }, saveLabel: t('Export Student HTML') });
+  if (!output) return;
+  await runCliArgs(['export', entry, '--format', 'html', '--output', output.fsPath], 'export student HTML');
+}
+
+async function runNotesAction(command: 'dev' | 'build' | 'export'): Promise<void> {
+  const editor = vscode.window.activeTextEditor;
+  if (editor?.document.isDirty && !await editor.document.save()) return;
+  const entry = await vscode.window.showInputBox({
+    prompt: t('Choose the slide file for Notes'),
+    value: editor?.document.languageId === 'markdown' ? editor.document.uri.fsPath : 'slides.md'
+  });
+  if (!entry) return;
+  const audience = await vscode.window.showQuickPick([
+    { label: t('Student Notes'), value: 'student' },
+    { label: t('Teacher Notes'), value: 'teacher' }
+  ], { placeHolder: t('Choose the Notes edition') });
+  if (!audience) return;
+  const args = ['notes', command, entry, '--audience', audience.value];
+  if (command === 'export') {
+    const output = await vscode.window.showSaveDialog({
+      filters: { PDF: ['pdf'] }, saveLabel: t('Export Notes PDF')
+    });
+    if (!output) return;
+    args.push('--output', output.fsPath);
+    if (audience.value === 'teacher') {
+      const speaker = await vscode.window.showQuickPick([
+        { label: t('Exclude presenter notes'), value: false },
+        { label: t('Include presenter notes'), value: true }
+      ], { placeHolder: t('Presenter notes in the teacher PDF') });
+      if (!speaker) return;
+      if (speaker.value) args.push('--speaker-notes');
+    }
+  }
+  await runCliArgs(args, `notes ${command}`);
+}
+
 export async function runCliAction(action: CliActionId): Promise<void> {
   switch (action) {
+    case 'slidesHtml': return runSlidesHtmlAction();
+    case 'notesPreview': return runNotesAction('dev');
+    case 'notesBuild': return runNotesAction('build');
+    case 'notesExport': return runNotesAction('export');
     case 'initPresentation':
       await runInitPresentationAction();
       return;
@@ -886,6 +953,11 @@ export async function openCliActionMenu(): Promise<void> {
     { label: t('Show Snippet...'), description: t('Print a block without changing a file'), detail: 'sch snippet show', action: 'snippetShow' },
     { label: t('List Snippets'), description: t('See every reusable block'), detail: 'sch snippet list', action: 'snippetList' },
     { label: t('List Workflows'), description: t('See every presentation workflow'), detail: 'sch workflow list', action: 'workflowList' },
+    { label: t('Export Student HTML'), description: t('Offline final slides and text; no Notes or animations'), detail: 'scholarly export slides.md --format html', action: 'slidesHtml' },
+    { label: t('Notes'), kind: vscode.QuickPickItemKind.Separator },
+    { label: t('Preview Notes'), detail: 'scholarly notes dev slides.md', action: 'notesPreview' },
+    { label: t('Build Notes Website'), detail: 'scholarly notes build slides.md', action: 'notesBuild' },
+    { label: t('Export Notes PDF'), detail: 'scholarly notes export slides.md', action: 'notesExport' },
     { label: t('Customize'), kind: vscode.QuickPickItemKind.Separator },
     { label: t('Set Theme...'), description: t('Choose colors, fonts, and surface modes'), detail: 'sch theme apply', action: 'themeApply' },
     { label: t('Apply Curated Preset...'), description: t('Apply a ready-made theme combination'), detail: 'sch theme preset apply', action: 'themePresetApply' },

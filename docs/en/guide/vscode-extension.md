@@ -53,13 +53,9 @@ Run `Slidev Scholarly: Open Deck Builder`, then follow these steps:
 2. Check each layout thumbnail, then add or reorder slides.
 3. Select a slide and write its content.
 
-Create an untitled Markdown deck when the outline is ready, or append only the selected slide to the end of the active Markdown file. Appending preserves the existing deck settings and pages. Continue editing and previewing in Slidev.
+Choose **Create project** to save the edited outline as `slides.md` together with the selected workflow’s `package.json`, bibliography, README, and pnpm configuration. Choose a new or empty folder; the extension refuses to overwrite existing files. Project creation works without a CLI installation. Then run `pnpm install` and `pnpm run dev` in the new folder.
 
-Citation workflows also need the `references.bib` file beside the saved Markdown.
-After generating an outline, choose **Create template project** in the notification
-to initialize the complete starter, then save your generated outline into that
-project. The notification can be dismissed without changing the outline; creating
-a project refuses to overwrite a nonempty folder.
+**Create Markdown** creates an untitled document instead. **Append selected slide** adds the selected page to the end of the active Markdown file, preserving its existing settings and pages. For citation workflows, the Markdown-only notification also offers **Create complete project**, which includes your current edits automatically.
 
 Switching layouts keeps each slide's draft fields; only the active layout is generated. In narrow editors, expand the workflow, layout, or outline controls when needed. Use arrow keys to choose a workflow, then Tab to move to the editor.
 
@@ -72,7 +68,7 @@ Switching layouts keeps each slide's draft fields; only the active layout is gen
 
 ### Insert layouts and components
 
-Choose a layout or component from the sidebar. Selecting an item inserts its Markdown at the cursor; the eye icon opens a visual preview first. Place whole-slide snippets at a page boundary and check the surrounding `---` separators.
+Choose a layout or component from the sidebar; the eye icon opens a visual preview first. Whole-slide layouts and paper summaries append at the end of the file, preserving the existing deck settings and content. Components, citations, anchors, and PaperCard insert at the cursor. Typed snippet completions still expand at the cursor; place whole-slide snippets at a page boundary when using completions.
 
 Use:
 
@@ -198,3 +194,7 @@ Settings:
 </details>
 
 Report bugs and feature requests on [GitHub](https://github.com/jxpeng98/slidev-theme-scholarly/issues).
+
+### Export Student HTML
+
+Choose “Export Student HTML” in the Scholarly CLI menu, then select the source and output file. The offline reader contains final slide images and text alternatives, without Notes or animations. See [teaching and export](./notes#single-window-teaching-and-student-html).

@@ -1,28 +1,15 @@
-export const isPrintExportRoute = () => {
-  if (typeof window === 'undefined')
-    return false
-
-  const path = window.location.pathname
-  const params = new URLSearchParams(window.location.search)
-
-  return params.has('print') || path.includes('/export') || path.includes('/print')
+// Accept Vue Router's reactive fullPath; also support callers outside a component.
+function currentRoute() {
+  if (typeof window === 'undefined') return ''
+  return window.location.hash.startsWith('#/')
+    ? window.location.hash.slice(1) + window.location.search
+    : window.location.pathname + window.location.search
 }
 
-export const isInteractiveSlideRoute = () => {
-  if (typeof window === 'undefined')
-    return false
+export const isPrintExportRoute = (route = currentRoute()) =>
+  /(?:[?&])print(?:=|&|$)/.test(route) || /\/(?:export|print)(?:[/?#]|$)/.test(route)
 
-  const path = window.location.pathname
-  const params = new URLSearchParams(window.location.search)
-
-  const isEmbedded = params.has('embedded')
-  const isPrintMode = isPrintExportRoute()
-  const isPlayRoute = !path.includes('/overview')
-    && !path.includes('/notes')
-    && !path.includes('/entry')
-    && !path.includes('/presenter')
-    && !path.includes('/export')
-    && !path.includes('/print')
-
-  return isPlayRoute && !isEmbedded && !isPrintMode
-}
+export const isInteractiveSlideRoute = (route = currentRoute()) =>
+  !!route && !isPrintExportRoute(route)
+  && !/(?:[?&])embedded(?:=|&|$)/.test(route)
+  && !/\/(?:overview|notes|lecture-notes|handout|entry|presenter)(?:[/?#]|$)/.test(route)

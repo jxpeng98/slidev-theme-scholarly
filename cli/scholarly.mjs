@@ -7,6 +7,7 @@ import yaml from 'js-yaml'
 import { isAlias, parseDocument } from 'yaml'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import project from '../shared/project.cjs'
 import { analyzeCitationProject } from '../shared/citations.mjs'
 import {
   buildPaperMetadataWarnings,
@@ -15,6 +16,8 @@ import {
   parseBibEntries,
   renderPaperMarkdown,
 } from '../shared/bibtex.mjs'
+
+const { createProject: scaffoldProject } = project
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -111,10 +114,6 @@ const WORKFLOWS = [
   },
 ]
 
-const PNPM_WORKSPACE_CONFIG = `allowBuilds:
-  citation-js: true
-`
-
 function printHelp() {
   console.log(`${cliName} v${packageJson.version}
 
@@ -137,6 +136,9 @@ Usage:
   ${cliName} dev [entry.md] [slidev options]
   ${cliName} build [entry.md] [slidev options]
   ${cliName} export [entry.md] [slidev options]
+  ${cliName} handout [entry.md] [--audience student|teacher] [--layout notes|compact]
+  ${cliName} notes <dev|build|export> [slides.md]
+  ${cliName} check-overflow [entry.md] [--json] [--strict]
   ${cliName} doctor
   ${cliName} help [command]
   ${cliName} --help
@@ -154,6 +156,9 @@ Commands:
   dev               Start Slidev dev server (default entry: slides.md)
   build             Build static slides (default entry: slides.md)
   export            Export slides to PDF/PNG (default entry: slides.md)
+  handout           Export printable student or teacher handouts to PDF
+  notes             Preview, build and export Notes from slides.md
+  check-overflow    Check rendered slides for clipped or overflowing content
   doctor            Check local environment and project readiness
   help              Show help for a specific command
 
@@ -162,6 +167,7 @@ Examples:
   ${cliName} dev slides.md --open
   ${cliName} build slides.md
   ${cliName} export slides.md --format pdf
+  ${cliName} export slides.md --format html --output slides.html
   ${cliName} theme preset apply oxford --file slides.md
   ${cliName} workflow apply paper --file slides.md
   ${cliName} paper summary --bib references.bib --key sample2026
@@ -176,7 +182,7 @@ function printInitHelp() {
   ${cliName} init [dir] [--template <name>] [--force]
 
 Options:
-  -t, --template <name>  Template name (basic, academic, paper-talk, seminar, thesis-defense, reading-group, conference-lightning, zh)
+  -t, --template <name>  Template name (${Object.keys(TEMPLATE_META).join(', ')})
   -f, --force            Allow writing into non-empty directory
   -h, --help             Show help
 `)
@@ -281,8 +287,18 @@ Examples:
 
 Notes:
   - If entry is omitted, CLI looks for slides.md, then slides/index.md, then example.md.
-  - Any extra flags are passed through to Slidev directly.
+  - Export checks rendered content for overflow before continuing.
+  - Use --skip-overflow-check to bypass this check for export.
+  - --format html exports an offline student reader (final slide images + text, no Notes).
+    Options: --output slides.html, --range 1-3, --dark, --wait ms, --timeout ms,
+    --executable-path path, --skip-overflow-check. Needs playwright-chromium.
+    Live animations, embedded media and interactive components require scholarly build.
+  - Other formats and extra flags are passed through to Slidev directly.
 `)
+}
+
+function printOverflowHelp() {
+  console.log(`Usage: ${cliName} check-overflow [entry.md] [--json] [--strict] [--range 1-3] [--dark] [--with-clicks] [--wait ms] [--timeout ms] [--executable-path path]`)
 }
 
 function printDoctorHelp() {
@@ -1035,92 +1051,12 @@ function normalizeTemplateName(name) {
   return TEMPLATE_ALIAS[normalized] || null
 }
 
-function ensureTargetDirectory(targetPath, force) {
-  if (!fs.existsSync(targetPath)) {
-    fs.mkdirSync(targetPath, { recursive: true })
-    return
-  }
-
-  const stats = fs.statSync(targetPath)
-  if (!stats.isDirectory()) {
-    throw new Error(`Target path is not a directory: ${targetPath}`)
-  }
-
-  const existingEntries = fs.readdirSync(targetPath)
-  if (existingEntries.length > 0 && !force) {
-    throw new Error(
-      `Target directory is not empty: ${targetPath}\nUse --force if you want to continue.`,
-    )
-  }
-}
-
-function applyReplacements(content, replacements) {
-  let next = content
-  for (const [token, value] of Object.entries(replacements)) {
-    next = next.split(token).join(value)
-  }
-  return next
-}
-
-function copyTemplate(sourceDir, targetDir, replacements) {
-  const entries = fs.readdirSync(sourceDir, { withFileTypes: true })
-
-  for (const entry of entries) {
-    const sourcePath = path.join(sourceDir, entry.name)
-    const targetName = entry.name === '_gitignore' ? '.gitignore' : entry.name
-    const targetPath = path.join(targetDir, targetName)
-
-    if (entry.isDirectory()) {
-      fs.mkdirSync(targetPath, { recursive: true })
-      copyTemplate(sourcePath, targetPath, replacements)
-      continue
-    }
-
-    if (!entry.isFile()) {
-      continue
-    }
-
-    const raw = fs.readFileSync(sourcePath, 'utf8')
-    const rendered = applyReplacements(raw, replacements)
-    fs.writeFileSync(targetPath, rendered, 'utf8')
-  }
-}
-
-function ensurePnpmWorkspaceConfig(targetDir) {
-  const configPath = path.join(targetDir, 'pnpm-workspace.yaml')
-  if (!fs.existsSync(configPath))
-    fs.writeFileSync(configPath, PNPM_WORKSPACE_CONFIG, 'utf8')
-}
-
-function toPackageName(raw) {
-  const normalized = raw
-    .toLowerCase()
-    .replace(/[^a-z0-9._-]+/g, '-')
-    .replace(/^-+/, '')
-    .replace(/-+$/, '')
-
-  return normalized || 'scholarly-presentation'
-}
-
 function createProject(options) {
-  const targetPath = path.resolve(process.cwd(), options.targetDir)
-  const templatePath = path.join(__dirname, 'templates', options.template)
-
-  if (!fs.existsSync(templatePath)) {
-    throw new Error(`Template folder not found: ${templatePath}`)
-  }
-
-  ensureTargetDirectory(targetPath, options.force)
-
-  const dirName = path.basename(targetPath)
-  const packageName = toPackageName(dirName === '.' ? 'scholarly-presentation' : dirName)
-  const replacements = {
-    __PROJECT_NAME__: packageName,
-    __SCHOLARLY_VERSION__: `^${packageJson.version}`,
-  }
-
-  copyTemplate(templatePath, targetPath, replacements)
-  ensurePnpmWorkspaceConfig(targetPath)
+  const targetPath = scaffoldProject({
+    ...options,
+    templateRoot: path.join(__dirname, 'templates'),
+    version: packageJson.version,
+  })
 
   const relativePath = path.relative(process.cwd(), targetPath) || '.'
   const cdTarget = relativePath.startsWith('..') ? targetPath : relativePath
@@ -1538,13 +1474,24 @@ function runCommand(binary, args, inherit = true) {
   }
 }
 
-function runSlidev(mode, args) {
+async function runSlidev(mode, args) {
   if (args.includes('-h') || args.includes('--help')) {
     printRunHelp(mode)
     return
   }
 
-  const slidevArgs = buildSlidevArgs(mode, args)
+  if (mode === 'export' && (args.includes('--format=html') || (args.includes('--format') && args[args.indexOf('--format') + 1] === 'html'))) {
+    const { exportSlidesHtml, parseSlidesHtmlArgs } = await import('./slides-html.mjs')
+    const { entry, ...options } = parseSlidesHtmlArgs(args, resolveDefaultEntry())
+    await exportSlidesHtml(entry, options)
+    return
+  }
+
+  if (mode === 'export' && !args.includes('--skip-overflow-check')) {
+    const { checkOverflow, printOverflowReport, overflowOptions } = await import('./overflow.mjs')
+    printOverflowReport(await checkOverflow(buildSlidevArgs(mode, args)[1], overflowOptions(args)))
+  }
+  const slidevArgs = buildSlidevArgs(mode, args.filter(arg => arg !== '--skip-overflow-check'))
   let result = runCommand('slidev', slidevArgs, true)
 
   if (result.error && result.error.code === 'ENOENT') {
@@ -2018,7 +1965,7 @@ function runDoctor(options = {}) {
     process.exit(1)
 }
 
-function main() {
+async function main() {
   const args = process.argv.slice(2)
   const command = args[0]
 
@@ -2076,6 +2023,23 @@ function main() {
 
     if (topic === 'paper') {
       printPaperHelp()
+      return
+    }
+
+    if (topic === 'check-overflow') {
+      printOverflowHelp()
+      return
+    }
+
+    if (topic === 'notes') {
+      const { printNotesHelp } = await import('./notes.mjs')
+      printNotesHelp(cliName)
+      return
+    }
+
+    if (topic === 'handout') {
+      const { printHandoutHelp } = await import('./handout.mjs')
+      printHandoutHelp(cliName)
       return
     }
 
@@ -2191,7 +2155,52 @@ function main() {
   }
 
   if (command === 'dev' || command === 'build' || command === 'export') {
-    runSlidev(command, args.slice(1))
+    await runSlidev(command, args.slice(1))
+    return
+  }
+
+  if (command === 'notes') {
+    const { parseNotesArgs, printNotesHelp, runNotes } = await import('./notes.mjs')
+    if (args.length === 1 || args.includes('--help') || args.includes('-h')) printNotesHelp(cliName)
+    else await runNotes(parseNotesArgs(args.slice(1)))
+    return
+  }
+
+  if (command === 'handout') {
+    const { exportHandout, printHandoutHelp } = await import('./handout.mjs')
+    if (args.includes('--help') || args.includes('-h')) { printHandoutHelp(cliName); return }
+    const { parseHandoutArgs } = await import('../shared/handout.mjs')
+    const { entry, ...options } = parseHandoutArgs(args.slice(1), resolveDefaultEntry())
+    const result = await exportHandout(entry, options)
+    console.log(`[handout] ${result.slides} slide(s) exported: ${result.output}`)
+    return
+  }
+
+  if (command === 'check-overflow') {
+    if (args.includes('--help') || args.includes('-h')) {
+      printOverflowHelp()
+      return
+    }
+    const input = args.slice(1)
+    const allowed = new Set(['--json', '--strict', '--dark', '--with-clicks'])
+    const valued = ['--range', '--wait', '--timeout', '--executable-path', '--wait-until']
+    let entry
+    for (let i = 0; i < input.length; i++) {
+      const arg = input[i]
+      if (allowed.has(arg)) continue
+      if (valued.includes(arg)) {
+        if (!input[i + 1] || input[i + 1].startsWith('-')) throw new Error(`Missing value for ${arg}.`)
+        i++; continue
+      }
+      if (valued.some(name => arg.startsWith(name + '='))) continue
+      if (!arg.startsWith('-') && !entry) { entry = arg; continue }
+      throw new Error(`Unknown option: ${arg}`)
+    }
+    const { checkOverflow, printOverflowReport, overflowOptions } = await import('./overflow.mjs')
+    const report = await checkOverflow(entry || resolveDefaultEntry(), overflowOptions(input))
+    if (input.includes('--json')) console.log(JSON.stringify(report, null, 2))
+    else printOverflowReport(report)
+    if (input.includes('--strict') && report.findings.length) process.exitCode = 1
     return
   }
 
@@ -2205,7 +2214,7 @@ function main() {
 }
 
 try {
-  main()
+  await main()
 } catch (error) {
   const message = error instanceof Error ? error.message : String(error)
   console.error(`Error: ${message}`)

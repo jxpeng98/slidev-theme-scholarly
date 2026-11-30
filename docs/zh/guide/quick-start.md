@@ -106,6 +106,20 @@ pnpm exec sch doctor
 
 修复所有 `ERROR`，再检查与当前项目有关的 `WARN`。doctor 检查环境和引用配置；是否溢出、图片是否缺失、文字是否易读，仍需查看实际幻灯片。
 
+### 检查内容溢出
+
+`sch export` 会在导出前检查实际渲染的幻灯片，提示页码、内容、超出的像素和调整建议。新项目的 `pnpm run export` 已接入该命令；已有项目可以直接运行：
+
+```bash
+pnpm exec sch check-overflow slides.md
+pnpm exec sch check-overflow slides.md --strict --json
+pnpm exec sch export slides.md --format pdf
+```
+
+检查使用演示本身的宽高比，包含 4:3，覆盖长标题、公式、宽表格，以及被内容区域或页脚截断的内容。默认检查最终点击状态；加上 `--with-clicks` 可检查中间状态，`--range 1-3` 可限制页码。单独检查的 `--strict` 模式发现溢出时返回退出码 1；普通导出会提示后继续。使用 `--skip-overflow-check` 可跳过检查。
+
+有意超出边界的装饰元素，可以在容器上添加 `data-scholarly-overflow-ignore`。几何检查不能代替人工检查导出文件，尤其是自定义绘图和动态加载内容。直接运行 `slidev export` 或使用浏览器 Export 页面不会执行此 CLI 检查。
+
 ### 导出 PDF
 
 CLI 导出需要 Playwright 和 Chromium。在演示项目中安装一次，再运行导出：
@@ -117,6 +131,10 @@ pnpm run export
 ```
 
 终端会显示 PDF 路径。不方便安装浏览器时，也可以在基于 Chromium 的浏览器中打开 Slidev 的 **Export** 页面。PNG、PPTX、页码范围等选项见 [Slidev 导出文档](https://sli.dev/guide/exporting)。
+
+上课并分发配套材料时，使用[课程模板](./workflows/course-lecture)：编辑一份 `slides.md` 后，`pnpm run share` 会生成学生离线 Slides 和配套讲义 PDF。
+
+需要笔记留白、讲师备注或每页多张幻灯片时，使用 [Handout 讲义模式](./handout)：`pnpm exec scholarly handout slides.md`。
 
 ### 构建网站
 

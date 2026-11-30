@@ -315,3 +315,5 @@ qrcodeLabel: 扫码获取论文
 - `website`：项目/个人网站
 - `qrcode`：二维码图片 URL
 - `qrcodeLabel`：二维码标签
+
+[章节、附录与页码](../guide/document-structure)说明了语义边界、自动附录索引和只统计内容页的规则。

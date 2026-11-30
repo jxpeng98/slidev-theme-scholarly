@@ -107,3 +107,7 @@ $$a^2 + b^2 = c^2$$
 | `autoNumber` | `boolean` | `true` | 为支持的类型启用自动编号 |
 | `compact` | `boolean` | `false` | 减小外边距、内边距和标题字号 |
 | `showHeader` | `boolean` | `true` | 设为 false 时隐藏类型、编号和标题行 |
+
+## 交叉引用
+
+添加唯一 `id` 后，可通过 [ScholarlyRef](./scholarly-ref) 引用此对象。该指南说明了编号范围、手写编号和兼容性。

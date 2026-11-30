@@ -37,7 +37,7 @@ function extractConstFunctionBody(source, name) {
 test('outline navigation restores presentation focus after closing the panel', () => {
   const navigateToSlideBody = extractConstFunctionBody(files.footerToc, 'navigateToSlide')
   assert.match(files.footerToc, /const restorePresentationFocus = /)
-  assert.match(navigateToSlideBody, /await \$slidev\.nav\.go\(slideNo\)[\s\S]*restorePresentationFocus\(\)/)
+  assert.match(navigateToSlideBody, /await nav\.go\(slideNo\)[\s\S]*restorePresentationFocus\(\)/)
 })
 
 test('closing the outline panel after slide preview restores presentation focus', () => {
