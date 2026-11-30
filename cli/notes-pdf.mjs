@@ -2,7 +2,16 @@ import { createRequire } from 'node:module'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
-const require = createRequire(import.meta.url)
+function pagedPolyfillPath(cwd) {
+  const require = createRequire(path.resolve(cwd, 'package.json'))
+  try {
+    // Paged.js exposes its entry point but restricts direct dist/ subpath imports.
+    return path.resolve(path.dirname(require.resolve('pagedjs')), '../dist/paged.polyfill.js')
+  } catch (error) {
+    if (error.code !== 'MODULE_NOT_FOUND') throw error
+    throw new Error('Lecture notes PDF export requires Paged.js. Run pnpm add -D pagedjs in the project.')
+  }
+}
 
 // Runs in the isolated print document, never in the live Slidev app.
 function prepareNotesPrintDocument() {
@@ -84,6 +93,7 @@ function prepareNotesPrintDocument() {
 }
 
 export async function renderNotesPDF(source, options = {}) {
+  const polyfill = pagedPolyfillPath(options.cwd || process.cwd())
   const snapshot = await source.evaluate(() => {
     const original = document.querySelector('.scholarly-notes')
     const root = original.cloneNode(true)
@@ -133,7 +143,7 @@ export async function renderNotesPDF(source, options = {}) {
     await page.locator('.scholarly-notes').evaluate((root, width) => { root.style.width = width }, options.paper === 'letter' ? '175.9mm' : '170mm')
     const expected = await page.evaluate(prepareNotesPrintDocument)
     await page.evaluate(() => { window.PagedConfig = { auto: false } })
-    await page.addScriptTag({ path: path.resolve(path.dirname(require.resolve('pagedjs')), '../dist/paged.polyfill.js') })
+    await page.addScriptTag({ path: polyfill })
     // Paged.js owns the page boxes, headers, target counters and footnote space together.
     const result = await page.evaluate(async ({ timeout, paginationCSS }) => {
       let timer

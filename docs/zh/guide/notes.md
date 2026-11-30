@@ -81,7 +81,7 @@ notes:
 项目需要安装 Slidev 和本主题；静态 Notes 构建与 PDF 导出都使用 Playwright Chromium 在构建阶段渲染内容：
 
 ```bash
-pnpm add -D @slidev/cli slidev-theme-scholarly playwright-chromium
+pnpm add -D @slidev/cli slidev-theme-scholarly playwright-chromium pagedjs
 pnpm exec playwright install chromium
 
 pnpm exec scholarly notes dev slides.md

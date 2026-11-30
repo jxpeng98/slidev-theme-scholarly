@@ -3,6 +3,10 @@ const path = require('node:path')
 
 const PNPM_WORKSPACE_CONFIG = `allowBuilds:
   citation-js: true
+  core-js: false
+  esbuild: true
+  es5-ext: false
+  playwright-chromium: true
 `
 
 function ensureTargetDirectory(targetPath, force) {

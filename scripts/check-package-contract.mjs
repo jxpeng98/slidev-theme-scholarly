@@ -43,6 +43,7 @@ for (const [subpath, conditions] of Object.entries(packageJson.exports || {})) {
     checkTarget(`exports.${subpath}.${condition}`, target)
 }
 
+expect(!packageJson.dependencies?.pagedjs && packageJson.peerDependencies?.pagedjs && packageJson.peerDependenciesMeta?.pagedjs?.optional, 'pagedjs must be an optional peer for PDF export')
 expect(packageJson.files.includes('global-bottom.vue'), 'the presentation global layer must ship with the theme')
 
 const binTargets = new Set(Object.values(packageJson.bin || {}))

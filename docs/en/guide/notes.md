@@ -84,7 +84,7 @@ To distribute a PDF, run `notes export` directly. You do not need to build a web
 Static Notes builds and PDF exports both use Playwright Chromium at build time. Readers do not need it.
 
 ```bash
-pnpm add -D @slidev/cli slidev-theme-scholarly playwright-chromium
+pnpm add -D @slidev/cli slidev-theme-scholarly playwright-chromium pagedjs
 pnpm exec playwright install chromium
 
 pnpm exec scholarly notes dev slides.md
