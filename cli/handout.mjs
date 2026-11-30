@@ -64,7 +64,8 @@ export async function exportHandout(entry, requested = {}) {
 export function printHandoutHelp(cliName = 'scholarly') {
   console.log(`Usage: ${cliName} handout [entry.md] [options]
 
-  --audience student|teacher   Shared reading notes, plus writing space or teaching notes
+  --audience student|teacher   Select the edition (default: student)
+  --speaker-notes              Include presenter notes in the teacher edition
   --layout notes|compact      One large slide with reading notes, or a compact grid (default: notes)
   --paper a4|letter           Paper size (default: a4)
   --per-page 2|4|6            Slides per compact page (default: 4)

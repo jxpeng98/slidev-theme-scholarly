@@ -87,7 +87,7 @@ const print = () => window.print()
             </figure>
             <div v-if="!compact" class="handout-reading">
               <div :id="`handout-notes-${slide.no}`" class="handout-notes-target" />
-              <aside v-if="teacher && slide.meta.slide.note" class="handout-notes handout-teaching" :aria-label="labels.speaker">
+              <aside v-if="options.speakerNotes && slide.meta.slide.noteHTML" class="handout-notes handout-teaching" :aria-label="labels.speaker">
                 <h2>{{ labels.speaker }}</h2>
                 <NoteDisplay :note-html="slide.meta.slide.noteHTML" :note="slide.meta.slide.note" :highlight="false" />
               </aside>

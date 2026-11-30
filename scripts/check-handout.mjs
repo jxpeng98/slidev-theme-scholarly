@@ -43,8 +43,8 @@ try {
       const query = new URLSearchParams(params)
       await page.goto(chinese ? `${base}?${query}#${route}?password=handout-test` : `${base}${route}?${query}`)
     }
-    for (const audience of ['student', 'teacher']) {
-      await go('handout', { print: 'true', audience })
+    for (const [audience, speakerNotes] of [['student', false], ['teacher', false], ['teacher', true]]) {
+      await go('handout', { print: 'true', audience, speakerNotes })
       await page.locator('[data-handout-slide="5"] .theorem-number').waitFor().catch(async error => {
         await page.screenshot({ path: path.join(output, `${variant}-failure.png`) })
         console.error(page.url(), await page.locator('body').innerText(), errors)
@@ -57,12 +57,12 @@ try {
       assert.equal(await page.locator('.handout-public-notes .theorem-number').count(), 0, 'notes must not claim slide object numbers')
       assert.ok(await page.locator('.handout-public-notes .katex').count() > 0, 'public notes compile mathematics')
       assert.match(await page.locator('.handout-public-notes .scholarly-ref').textContent(), /1.1/)
-      if (audience === 'student') {
-        assert.doesNotMatch(body, /TEACHER_ONLY|LONG_NOTES_END/)
-        assert.equal(await page.locator('.handout-writing-lines').count(), 6)
-      } else {
+      assert.equal(await page.locator('.handout-writing-lines').count(), audience === 'student' ? 6 : 0)
+      if (speakerNotes) {
         assert.match(body, /TEACHER_ONLY/)
         assert.match(body, /LONG_NOTES_END/)
+      } else {
+        assert.doesNotMatch(body, /TEACHER_ONLY|LONG_NOTES_END/)
       }
       assert.equal(await page.locator('.slidev-vclick-hidden').count(), 0, 'final click state must reveal the list')
       assert.equal(await page.locator('.beamer-nav').count(), 0)
@@ -70,7 +70,7 @@ try {
       await page.locator('.handout-toolbar button').focus()
       assert.equal(await page.locator('.handout-toolbar button').evaluate(el => document.activeElement === el), true)
       await page.evaluate(() => document.fonts.ready)
-      await page.screenshot({ path: path.join(output, `${variant}-${audience}.png`) })
+      await page.screenshot({ path: path.join(output, `${variant}-${audience}${speakerNotes ? "-presenter-notes" : ""}.png`) })
     }
     await go('handout', { print: 'true', layout: 'compact', perPage: '6', range: '2,4-5', paper: 'letter' })
     await page.locator('[data-handout-slide="5"] .theorem-number').waitFor()
@@ -104,7 +104,7 @@ try {
     await server.close()
     server = undefined
     for (const audience of ['student', 'teacher']) {
-      const result = await exportHandout(entry, { audience, paper: chinese ? 'letter' : 'a4', output: path.join(output, `${variant}-${audience}.pdf`) })
+      const result = await exportHandout(entry, { audience, speakerNotes: audience === 'teacher', paper: chinese ? 'letter' : 'a4', output: path.join(output, `${variant}-${audience}.pdf`) })
       assert.equal(result.slides, 6)
       const pdf = await PDFDocument.load(await readFile(result.output))
       assert.equal(Math.round(pdf.getPage(0).getWidth()), chinese ? 612 : 595)

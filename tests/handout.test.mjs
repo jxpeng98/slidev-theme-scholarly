@@ -4,11 +4,13 @@ import { handoutOptions, handoutRange, parseHandoutArgs } from '../shared/handou
 import { buildNumberingRegistry } from '../utils/numbering.ts'
 
 test('handout defaults protect presenter notes and validate paper, layout and timing', () => {
-  assert.deepEqual(handoutOptions(), { audience: 'student', layout: 'notes', paper: 'a4', perPage: 4 })
+  assert.deepEqual(handoutOptions(), { audience: 'student', layout: 'notes', paper: 'a4', perPage: 4, speakerNotes: false })
   assert.deepEqual(parseHandoutArgs(['talk.md', '--audience=teacher', '--paper', 'letter', '--wait', '0']), {
-    entry: 'talk.md', audience: 'teacher', layout: 'notes', paper: 'letter', perPage: 4, wait: 0,
+    entry: 'talk.md', audience: 'teacher', layout: 'notes', paper: 'letter', perPage: 4, speakerNotes: false, wait: 0,
   })
   assert.equal(parseHandoutArgs(['--layout', 'compact', '--per-page', '6']).perPage, 6)
+  assert.equal(parseHandoutArgs(['--speaker-notes', '--audience=teacher']).speakerNotes, true)
+  assert.throws(() => parseHandoutArgs(['--speaker-notes']), /requires --audience teacher/)
   for (const args of [
     ['--audience', 'unknown'], ['--paper', 'a3'], ['--layout', 'unknown'], ['--per-page', '0'],
     ['--audience', 'teacher', '--layout', 'compact'], ['--wait', '-1'], ['--timeout', '0'],

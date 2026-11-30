@@ -11,7 +11,9 @@ export function handoutOptions(input = {}) {
   const perPage = Number(input.perPage ?? 4)
   if (![2, 4, 6].includes(perPage)) throw new Error('perPage must be 2, 4 or 6.')
   if (audience === 'teacher' && layout === 'compact') throw new Error('Teacher notes need layout=notes so long notes can continue onto the next page.')
-  return { audience, layout, paper, perPage }
+  const speakerNotes = input.speakerNotes === true || input.speakerNotes === 'true'
+  if (speakerNotes && audience !== 'teacher') throw new Error('--speaker-notes requires --audience teacher.')
+  return { audience, layout, paper, perPage, speakerNotes }
 }
 
 // Resolve at view creation: Slidev's shared printRange can be initialized before routing.
@@ -37,6 +39,10 @@ export function parseHandoutArgs(args, defaultEntry = 'slides.md') {
     if (!arg.startsWith('-')) {
       if (entry) throw new Error(`Unexpected argument: ${arg}`)
       entry = arg
+      continue
+    }
+    if (arg === '--speaker-notes') {
+      options.speakerNotes = true
       continue
     }
     const [name, ...inline] = arg.replace(/^--/, '').split('=')
