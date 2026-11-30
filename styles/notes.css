@@ -17,8 +17,7 @@ html.scholarly-notes-mode body, html.scholarly-notes-mode #app { overflow: visib
 .notes-skip { position: fixed; top: -100px; left: 20px; padding: 12px; background: white; z-index: 50; }
 .notes-skip:focus { top: 12px; }
 .notes-toolbar { position: sticky; top: 0; z-index: 40; background: #faf8f5; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 16px 4vw; border-bottom: 1px solid var(--notes-rule); }
-.notes-toolbar > a { color: var(--notes-accent); font-size: 23px; font-weight: 600; text-decoration: none; }
-.notes-toolbar span { margin-left: 24px; color: var(--notes-muted); font: 13px/1.5 var(--scholarly-font-sans, sans-serif); }
+.notes-toolbar > a { color: var(--notes-accent); font: 600 14px/1.5 var(--scholarly-font-sans, sans-serif); text-decoration: none; }
 .notes-toolbar button { border: 1px solid var(--notes-rule); border-radius: 4px; padding: 10px 16px; min-height: 44px; background: transparent; color: var(--notes-ink); font: 14px/1.5 var(--scholarly-font-sans, sans-serif); cursor: pointer; }
 .notes-toolbar button:hover:enabled { background: white; border-color: var(--notes-accent); }
 .notes-toolbar button:disabled { color: var(--notes-muted); cursor: wait; }
@@ -85,8 +84,6 @@ html.scholarly-notes-mode body, html.scholarly-notes-mode #app { overflow: visib
 @media (max-width: 1000px) { .notes-workspace { grid-template-columns: 160px minmax(0,1fr); gap: 32px; } }
 @media (max-width: 760px) {
   .notes-toolbar { padding: 14px 20px; gap: 12px; }
-  .notes-toolbar > a { font-size: 20px; }
-  .notes-toolbar span { display: block; margin-left: 0; font-size: 12px; }
   .notes-toolbar button { font-size: 12px; padding: 10px 12px; }
   .notes-workspace { display: block; padding: 24px 22px 48px; }
   .notes-outline { position: static; border-bottom: 1px solid var(--notes-rule); margin-bottom: 30px; }

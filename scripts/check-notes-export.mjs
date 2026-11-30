@@ -136,6 +136,7 @@ fonts:
   const resourceErrors = []
   page.on('requestfailed', request => resourceErrors.push(request.url()))
   await page.goto(`http://127.0.0.1:${port}/course/notes/index.html`)
+  assert.equal(await page.locator('.notes-toolbar > a').innerText(), '← Back to slides')
   assert.equal(await page.locator('.scholarly-notes').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(250, 248, 245)')
   assert.match(await page.locator('[data-source-slide="1"] .handout-public-notes').innerText(), /Expanded public explanation/)
   await page.goto(`http://127.0.0.1:${port}/course/notes/section-2.html#fallback`)

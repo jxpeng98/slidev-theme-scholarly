@@ -99,7 +99,7 @@ function closeOutline() { if (outline.value && matchMedia('(max-width:760px)').m
   <div ref="root" class="scholarly-notes" :data-notes-ready="ready" :data-audience="options.audience">
     <a class="notes-skip" :href="anchorHref('notes-content')">{{ labels.skip }}</a>
     <header class="notes-toolbar">
-      <a :href="slideHref(1)">Scholarly <span>{{ labels.back }}</span></a>
+      <a :href="slideHref(1)">← {{ labels.back }}</a>
       <button type="button" :disabled="!ready || !!error" @click="print">{{ ready ? labels.print : labels.loading }}</button>
     </header>
     <p v-if="error" class="notes-error" role="alert">{{ error }}</p>
