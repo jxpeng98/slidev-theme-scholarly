@@ -85,7 +85,7 @@ const props = defineProps<{
 const { $slidev, $page, $frontmatter } = useSlideContext()
 const pageNumber = computed(() => getPageNumber(documentStructure.value, Number($page.value)))
 const slidevConfigs = computed(() => ($slidev.configs as any) || {})
-const showInteractiveControls = computed(() => slidevConfigs.value.themeConfig?.presentationControls === false && isInteractiveSlideRoute())
+const showInteractiveControls = computed(() => slidevConfigs.value.themeConfig?.presentationControls !== true && isInteractiveSlideRoute())
 const showStaticPageNumber = computed(() => isPrintExportRoute())
 const isChinese = computed(() => `${slidevConfigs.value?.lang || ''}`.toLowerCase().startsWith('zh'))
 const backToSourceLabel = computed(() => isChinese.value ? '返回来源' : 'Back to source')

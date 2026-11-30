@@ -11,7 +11,7 @@ declare const __SCHOLARLY_NOTES_EDITION__: string
 declare const __SCHOLARLY_SLIDES_ONLY__: boolean
 declare const __SCHOLARLY_NOTES_LINKS__: Record<string, string>
 const nav = useNav()
-const enabled = computed(() => configs.themeConfig.presentationControls !== false && nav.isPlaying.value
+const enabled = computed(() => configs.themeConfig.presentationControls === true && nav.isPlaying.value
   && isInteractiveSlideRoute(nav.currentRoute.value.fullPath) && !nav.isPrintMode.value && !nav.isEmbedded.value)
 const zh = String(configs.lang).startsWith('zh')
 const labels = zh

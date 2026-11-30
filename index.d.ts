@@ -40,7 +40,7 @@ export interface ScholarlyThemeConfig {
   /** @deprecated Use contentMode, and chromeMode when frame styling differs from content. */
   colorMode?: ScholarlyColorMode
   sectionMode?: ScholarlySectionMode
-  /** Set false to restore the legacy footer and Slidev toolbar. */
+  /** Show the dedicated presentation control bar. Defaults to false. */
   presentationControls?: boolean
   beamerNav?: boolean
   outlineToc?: boolean

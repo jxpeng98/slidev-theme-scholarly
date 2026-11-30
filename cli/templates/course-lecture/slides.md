@@ -7,6 +7,7 @@ colorSchema: light
 fonts:
   provider: none
 themeConfig:
+  presentationControls: true
   colorTheme: classic-blue
   fontTheme: classic
   notes:

@@ -9,6 +9,7 @@ fonts:
   provider: none
 wakeLock: false
 themeConfig:
+  presentationControls: true
   colorTheme: oxford-burgundy
   fontTheme: classic
   notes:

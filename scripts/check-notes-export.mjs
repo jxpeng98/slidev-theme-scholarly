@@ -115,7 +115,7 @@ try {
   })
   await page.locator('#fallback .notes-unit-heading > a').click()
   await page.waitForURL(`http://127.0.0.1:${port}/course/slides/#/2`)
-  await page.locator('.scholarly-presentation-bar').getByRole('link', { name: 'Notes', exact: true }).click()
+  await page.locator('.slidev-page-2 footer a.beamer-nav-button').click()
   await page.locator('[data-notes-ready="true"]').waitFor()
   assert.match(page.url(), /notes\/section-2\.html#fallback$/)
   assert.equal(await page.locator('script[src]').count(), 0)
@@ -194,6 +194,7 @@ try {
     assert.match(await devPage.locator('.notes-reading-body').innerText(), /Expanded public explanation[\s\S]*PRIVATE_SOLUTION_MARKER/)
 
     const unified = source
+      .replace('lang: en', 'lang: en\nthemeConfig:\n  presentationControls: true')
       .replace('notes:\n  id: shared\n  section: First section', 'section: First section\nsubsection: Starting points\nnotes:\n  id: shared')
       .replace('layout: quote\nnotes:', 'layout: quote\nsubsection: Worked example\nnotes:')
       .replace('notes: false', 'layout: section\nsection: Second section\nnotes: false')

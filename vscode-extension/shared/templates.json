@@ -158,7 +158,7 @@
                 "contentMode": "",
                 "chromeMode": "dark",
                 "sectionMode": "dark",
-                "frontmatterSource": "aspectRatio: 16/9\ncolorSchema: light\nfonts:\n  provider: none\nthemeConfig:\n  notes:\n    title: 怎样合并两个班的通过率？\n    subtitle: 统计入门 · 比例与分母\nauthor: 示例课程\nnotes: false",
+                "frontmatterSource": "aspectRatio: 16/9\ncolorSchema: light\nfonts:\n  provider: none\nthemeConfig:\n  presentationControls: true\n  notes:\n    title: 怎样合并两个班的通过率？\n    subtitle: 统计入门 · 比例与分母\nauthor: 示例课程\nnotes: false",
                 "slides": [
                     {
                         "id": "cover-1",
