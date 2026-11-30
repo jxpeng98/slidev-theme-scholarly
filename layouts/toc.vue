@@ -26,7 +26,7 @@
               'is-inactive': highlightCurrent && hasActiveSection && !section.isActive
             }"
           >
-            <SlideLink :to="section.slideNo" class="toc-link" :aria-current="section.isActive ? 'location' : undefined">
+            <component :is="section.slideNo ? SlideLink : 'span'" :to="section.slideNo" class="toc-link" :aria-current="section.isActive ? 'location' : undefined">
             <!-- Section number -->
             <span v-if="showNumbers" class="toc-number">
               {{ section.number }}
@@ -37,7 +37,7 @@
             <span v-if="section.subtitle" class="toc-section-subtitle">
               — {{ section.subtitle }}
             </span>
-            </SlideLink>
+            </component>
           </li>
         </ol>
         
@@ -66,7 +66,7 @@ interface TocSection {
   level: number
   title: string
   subtitle?: string
-  slideNo: number
+  slideNo?: number
   isActive: boolean
 }
 
@@ -119,7 +119,7 @@ const tocSections = computed<TocSection[]>(() => {
   if (props.sections?.length) {
     return props.sections.map((title, index) => ({
       title: sanitizeMarkdownHeadingTitle(title) || title.trim() || `Section ${index + 1}`,
-      number: String(index + 1), level: 1, slideNo: index + 1, isActive: false,
+      number: String(index + 1), level: 1, isActive: false,
     }))
   }
   const structure = documentStructure.value
