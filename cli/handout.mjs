@@ -9,8 +9,10 @@ export async function exportHandout(entry, requested = {}) {
   const cwd = requested.cwd || process.cwd()
   const { createServer, resolveOptions } = await loadExportRuntime('@slidev/cli', cwd)
   const { chromium } = await loadExportRuntime('playwright-chromium', cwd)
+  const previousEdition = process.env.SCHOLARLY_NOTES_EDITION
   let server, browser
   try {
+    process.env.SCHOLARLY_NOTES_EDITION = settings.audience
     const options = await resolveOptions({ entry: path.resolve(cwd, entry) }, 'export')
     const range = handoutRange(options.data.slides.length, requested.range)
     const expected = range.filter(no => options.data.slides[no - 1]?.frontmatter.handout !== false)
@@ -56,6 +58,8 @@ export async function exportHandout(entry, requested = {}) {
     await writeFile(output, pdf)
     return { output, slides: expected.length, ...settings }
   } finally {
+    if (previousEdition === undefined) delete process.env.SCHOLARLY_NOTES_EDITION
+    else process.env.SCHOLARLY_NOTES_EDITION = previousEdition
     await browser?.close()
     await server?.close()
   }

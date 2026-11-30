@@ -115,7 +115,9 @@ try {
       assert.equal((await PDFDocument.load(await readFile(compact.output))).getPageCount(), Math.ceil(6 / perPage), `${perPage} slides per compact sheet`)
     }
     assert.equal(await readFile(entry, 'utf8'), deck, 'export must preserve source Markdown')
+    const previousEdition = process.env.SCHOLARLY_NOTES_EDITION
     await assert.rejects(exportHandout(entry, { range: '4' }), /No handout slides/)
+    assert.equal(process.env.SCHOLARLY_NOTES_EDITION, previousEdition)
     console.log(`${variant}: student privacy, teacher continuation, compact layout, ranges, exclusions, overlays, appendix numbering, navigation and PDF passed.`)
   }
 } finally {
