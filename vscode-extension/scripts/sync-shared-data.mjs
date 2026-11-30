@@ -31,6 +31,8 @@ async function syncTemplates() {
   const destPath = path.join(destDir, 'templates.json');
   const data = JSON.parse(await fs.readFile(sourcePath, 'utf8'));
 
+  const theme = JSON.parse(await fs.readFile(path.join(repoRoot, 'package.json'), 'utf8'));
+  data.themeVersion = theme.version;
   data.templates = await Promise.all(data.templates.map(async template => {
     const slidesPath = path.join(repoRoot, 'cli', 'templates', template.id, 'slides.md');
     const source = await fs.readFile(slidesPath, 'utf8');

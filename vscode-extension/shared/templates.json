@@ -731,5 +731,6 @@
         "lightning": "conference-lightning",
         "cn": "zh",
         "chinese": "zh"
-    }
+    },
+    "themeVersion": "1.5.0"
 }

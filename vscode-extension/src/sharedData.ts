@@ -134,6 +134,7 @@ interface LayoutsData {
 }
 
 interface TemplatesData {
+    themeVersion: string;
     templates: TemplateEntry[];
     aliases: Record<string, string>;
 }
@@ -155,6 +156,8 @@ function toKebabCase(value: string): string {
 
 // ── Derived exports for commands.ts ─────────────────────────────────────────
 // Shape: { value: string; label: string; description: string }
+
+export const THEME_VERSION = templatesData.themeVersion;
 
 export const COLOR_THEMES = themesData.colorThemes.map(t => ({
     value: t.id,

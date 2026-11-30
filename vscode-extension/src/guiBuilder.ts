@@ -3,7 +3,7 @@ import * as path from 'node:path';
 import { parseBuilderConfigSource, renderBuilderMarkdown, renderBuilderSlides, type BuilderDeckState } from './guiBuilderModel';
 import { renderGuiBuilderHtml, type GuiBuilderLayoutOption } from './guiBuilderView';
 import { layouts } from './providers';
-import { BUILDER_TEMPLATES, COLOR_THEMES, CONTENT_MODES, FONT_THEMES, SURFACE_MODES } from './sharedData';
+import { BUILDER_TEMPLATES, COLOR_THEMES, CONTENT_MODES, FONT_THEMES, SURFACE_MODES, THEME_VERSION } from './sharedData';
 import { isChineseUi, localizeDetail, t } from './localization';
 
 type BuilderMessage = {
@@ -198,7 +198,7 @@ async function createBuilderProject(state: BuilderDeckState, context: vscode.Ext
   createProject({
     templateRoot: path.join(context.extensionPath, 'templates'),
     targetDir: destination.fsPath, template: template.id,
-    version: context.extension.packageJSON.version, markdown, bibFile
+    version: THEME_VERSION, markdown, bibFile
   });
   const document = await vscode.workspace.openTextDocument(vscode.Uri.joinPath(destination, 'slides.md'));
   await vscode.window.showTextDocument(document);

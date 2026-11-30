@@ -85,7 +85,7 @@ test('Builder retains the explicit insertion target across Webview focus', async
   } finally {
     Module._load = originalLoad;
   }
-  const context = { extensionUri: '/extension', extensionPath: path.resolve(import.meta.dirname, '..'), extension: { packageJSON: { version: '1.5.0' } }, subscriptions: [] };
+  const context = { extensionUri: '/extension', extensionPath: path.resolve(import.meta.dirname, '..'), extension: { packageJSON: { version: '9.9.9' } }, subscriptions: [] };
   const state = { title: 'Native host test', slides: [{ layout: 'default', title: 'Inserted', body: 'Evidence' }] };
   const insert = () => receive({ type: 'insertSelectedSlide', state });
   const focusWebview = () => { vscode.window.activeTextEditor = undefined; changeEditor(undefined); };
@@ -169,7 +169,9 @@ test('Builder retains the explicit insertion target across Webview focus', async
     await receive({ type: 'createProject', state: edited });
     assert.match(readFileSync(path.join(projectDestination.fsPath, 'slides.md'), 'utf8'), /# My custom slide/);
     assert.match(readFileSync(path.join(projectDestination.fsPath, 'slides.md'), 'utf8'), /Edited material/);
-    assert.ok(existsSync(path.join(projectDestination.fsPath, 'package.json')));
+    const manifest = JSON.parse(readFileSync(path.join(projectDestination.fsPath, 'package.json'), 'utf8'));
+    const themeVersion = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version;
+    assert.equal(manifest.devDependencies['slidev-theme-scholarly'], `^${themeVersion}`);
     assert.ok(existsSync(path.join(projectDestination.fsPath, 'references.bib')));
     const previousErrors = errors.length;
     await receive({ type: 'createProject', state: edited });

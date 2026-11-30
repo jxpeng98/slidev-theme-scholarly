@@ -106,7 +106,7 @@ const publicTemplates = extensionTemplates && {
   templates: extensionTemplates.templates?.map(({ deck, ...metadata }) => metadata),
 }
 expect(
-  isDeepStrictEqual(publicTemplates, sharedTemplates),
+  isDeepStrictEqual(publicTemplates, { ...sharedTemplates, themeVersion: (await readJson(path.join(root, 'package.json'))).version }),
   'VS Code template public metadata should match shared/templates.json',
 )
 for (const template of sharedTemplates?.templates ?? []) {
