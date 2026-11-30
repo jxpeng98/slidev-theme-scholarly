@@ -17,13 +17,6 @@ node cli/scholarly.mjs notes export examples/academic-notes/slides.md --audience
 
 During development open `/lecture-notes?print=true`. The built website uses `/notes/` for static chapter reading and `/slides/#/1` for presentation; `/notes/print.html` contains the complete document. Serve `artifacts/notes-split/site` over HTTP. The two outputs link to each other and require no SPA rewrites. Source remains unchanged. Default and two-cols content reflows; notes are not forced onto one page per slide. The teacher edition adds authored solutions; `--speaker-notes` also includes presenter comments.
 
-Build a teacher website too before running the browser checks:
-
-```bash
-node cli/scholarly.mjs notes build examples/academic-notes/slides.md --audience teacher --speaker-notes --output artifacts/notes-split/teacher
-node scripts/check-notes-from-slides.mjs
-```
-
-The check starts temporary local servers and covers shared compiled content, 13 units/7 static chapters, reciprocal navigation, both editions, no framework JavaScript in Notes, JavaScript-disabled reading, math, responsive widths, keyboard access and full-document printing. It writes `performance.json` and browser results under `artifacts/notes-split/`. If `/tmp/scholarly-notes-before-split` contains the previous build, the same run measures that baseline too. Metrics count DOM nodes and decoded JavaScript bytes after four seconds, not real-device latency or frame rate. PDF checks additionally require rendering and inspecting exported pages.
+Run `node scripts/check-notes-export.mjs` for browser checks covering edition filtering, reciprocal links, and static reading pages.
 
 Presentation production builds strip all `<Notes>` blocks before compiling. The static reader preserves the rendered reading content; interactive widgets need a static alternative. Authoring continues to use the combined live preview.
