@@ -35,6 +35,12 @@ test('Notes actions save source, use the installed CLI and pass explicit edition
   assert.equal(saved, true);
   assert.match(sent.at(-1), /'npx' '--no' 'scholarly' 'notes' 'export'/);
   assert.match(sent.at(-1), /'--audience' 'teacher'.*'--output' '\/course project\/teacher notes.pdf' '--speaker-notes'/);
+  picks = [{ value: 'teacher' }, { value: true }];
+  await runCliAction('notesBuild');
+  assert.match(sent.at(-1), /'notes' 'build'.*'--audience' 'teacher' '--speaker-notes'/);
+  picks = [{ value: 'teacher' }, { value: false }];
+  await runCliAction('notesBuild');
+  assert.match(sent.at(-1), /'notes' 'build'.*'--audience' 'teacher'$/);
   picks = [{ value: 'student' }];
   await runCliAction('notesPreview');
   assert.match(sent.at(-1), /'notes' 'dev'.*'--audience' 'student'/);

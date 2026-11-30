@@ -881,14 +881,14 @@ async function runTeachingAction(command: 'dev' | 'build' | 'export' | 'handout'
     });
     if (!output) return;
     args.push('--output', output.fsPath);
-    if (audience.value === 'teacher') {
-      const speaker = await vscode.window.showQuickPick([
-        { label: t('Exclude presenter notes'), value: false },
-        { label: t('Include presenter notes'), value: true }
-      ], { placeHolder: t('Presenter notes in the teacher PDF') });
-      if (!speaker) return;
-      if (speaker.value) args.push('--speaker-notes');
-    }
+  }
+  if (command !== 'dev' && audience.value === 'teacher') {
+    const speaker = await vscode.window.showQuickPick([
+      { label: t('Exclude presenter notes'), value: false },
+      { label: t('Include presenter notes'), value: true }
+    ], { placeHolder: t('Presenter notes in the teacher edition') });
+    if (!speaker) return;
+    if (speaker.value) args.push('--speaker-notes');
   }
   await runCliArgs(args, handout ? 'handout' : `notes ${command}`);
 }
