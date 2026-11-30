@@ -1,0 +1,46 @@
+name: Slidev compatibility
+
+on:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+jobs:
+  latest:
+    name: Latest Slidev
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      CI: true
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '10'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Install latest Slidev
+        run: |
+          pnpm add -D @slidev/cli@latest
+          pnpm add @slidev/client@latest @slidev/types@latest
+
+      - name: Install browser and pagination dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils fonts-liberation fonts-noto-cjk
+          pnpm exec playwright install --with-deps chromium
+
+      - name: Build sample decks
+        run: |
+          pnpm exec slidev build examples/example.md --out "${RUNNER_TEMP}/slidev-example-en" --without-notes
+          pnpm exec slidev build examples/example-academic.md --out "${RUNNER_TEMP}/slidev-example-academic" --without-notes
+          pnpm exec slidev build examples/example-zh.md --out "${RUNNER_TEMP}/slidev-example-zh" --without-notes
+
+      - name: Verify teaching outputs
+        run: pnpm run check:features
