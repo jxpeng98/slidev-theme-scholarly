@@ -8,7 +8,6 @@ import path from 'node:path'
 import { promisify } from 'node:util'
 import { chromium } from 'playwright-chromium'
 import { createServer, parser, resolveOptions } from '@slidev/cli'
-import { findContentOverflows as contentOverflows } from '../shared/overflow.mjs'
 
 const root = path.resolve(import.meta.dirname, '..')
 const output = process.env.SCHOLARLY_CONTENT_CHECK_OUT || path.join(tmpdir(), 'scholarly-content-check')
@@ -21,6 +20,42 @@ const targets = ['result-highlight', 'experiment-grid', 'references'].map(layout
   assert.ok(index >= 0, `Missing example layout: ${layout}`)
   return { layout, number: index + 1, title: slides[index].frontmatter.title || layout }
 })
+
+// Limit geometry checks to these evidence layouts; scrollable editors and tables
+// elsewhere in the product have different capacity rules.
+function contentOverflows(root) {
+  const canvas = root.getBoundingClientRect()
+  const scale = canvas.width / root.offsetWidth
+  const header = root.querySelector('.beamer-header')?.getBoundingClientRect()
+  const footer = root.querySelector('.beamer-footer')?.getBoundingClientRect()
+  const failures = []
+  for (const element of root.querySelectorAll('main *, .references-content *')) {
+    if (!element.textContent.trim() || getComputedStyle(element).visibility === 'hidden') continue
+    const rect = element.getBoundingClientRect()
+    if (!rect.width || !rect.height) continue
+    let left = canvas.left, right = canvas.right
+    let top = header?.bottom ?? canvas.top, bottom = footer?.top ?? canvas.bottom
+    for (let parent = element.parentElement; parent && parent !== root; parent = parent.parentElement) {
+      const style = getComputedStyle(parent)
+      const bounds = parent.getBoundingClientRect()
+      // Card/section bounds are also presentation boundaries: overflow must not
+      // cover an adjacent card even when CSS overflow is visible.
+      if (/auto|scroll|hidden|clip/.test(style.overflow) || parent.matches('section, article')) {
+        left = Math.max(left, bounds.left + parent.clientLeft * scale)
+        right = Math.min(right, bounds.left + (parent.clientLeft + parent.clientWidth) * scale)
+        top = Math.max(top, bounds.top + parent.clientTop * scale)
+        bottom = Math.min(bottom, bounds.top + (parent.clientTop + parent.clientHeight) * scale)
+      }
+    }
+    const overflow = Math.max(left - rect.left, rect.right - right, top - rect.top, rect.bottom - bottom) / scale
+    if (overflow > 1) failures.push({
+      element: element.className || element.tagName.toLowerCase(),
+      text: element.textContent.trim().slice(0, 70),
+      overflow: Math.round(overflow * 10) / 10,
+    })
+  }
+  return failures
+}
 
 await mkdir(output, { recursive: true })
 const browser = await chromium.launch({ headless: true })
