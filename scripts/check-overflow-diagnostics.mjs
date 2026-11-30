@@ -104,6 +104,14 @@ layout: default
   assert.match(exported.stderr, /Slide 2: heading overflows/)
   assert.equal((await readFile(pdf)).subarray(0, 5).toString(), '%PDF-')
   await writeFile(path.join(output, 'export.log'), exported.stdout + exported.stderr)
+  // A separate working directory lacks the project's preflight dependencies.
+  for (const script of [cli, path.join(root, 'scripts/slidev.mjs')]) {
+    const destination = path.join(output, `skipped-${path.basename(script)}.pdf`)
+    const result = await run(process.execPath, [script, 'export', entry, '--range', '1', '--output', destination],
+      { cwd: output, env, timeout: 120000 })
+    assert.match(result.stderr, /\[overflow\] check skipped:/)
+    assert.equal((await readFile(destination)).subarray(0, 5).toString(), '%PDF-')
+  }
   const png = await command(['export', entry, '--range', '1', '--format', 'png', '--output', path.resolve(output, 'png'), '--skip-overflow-check'])
   assert.doesNotMatch(png.stdout + png.stderr, /\[overflow\]/)
   console.log('CLI strict/JSON status, page ranges, warning-before-PDF and PNG bypass passed.')

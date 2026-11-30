@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
-import { checkOverflow, printOverflowReport, overflowOptions } from '../cli/overflow.mjs'
+import { checkBeforeExport } from '../cli/overflow.mjs'
 
 const DEFAULT_ENTRY = 'examples/example.md'
 const require = createRequire(import.meta.url)
@@ -19,7 +19,7 @@ const passthroughArgs = (entryIndex >= 0 ? args.filter((_, i) => i !== entryInde
   .filter(arg => arg !== '--skip-overflow-check')
 
 if (mode === 'export' && !args.includes('--skip-overflow-check') && !args.includes('--help') && !args.includes('-h'))
-  printOverflowReport(await checkOverflow(entry, overflowOptions(args)))
+  await checkBeforeExport(entry, args)
 
 const slidevArgs = mode === 'dev'
   ? [entry, ...passthroughArgs]

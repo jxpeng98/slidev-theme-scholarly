@@ -25,6 +25,14 @@ export async function resolveSlidesForExport(resolveOptions, entry) {
   return options
 }
 
+export async function checkBeforeExport(entry, args) {
+  try {
+    printOverflowReport(await checkOverflow(entry, overflowOptions(args)))
+  } catch (error) {
+    console.warn(`[overflow] check skipped: ${error.message ?? error}`)
+  }
+}
+
 export async function checkOverflow(entry, requested = {}) {
   const cwd = requested.cwd || process.cwd()
   const { createServer, resolveOptions, parser } = await loadExportRuntime('@slidev/cli', cwd)

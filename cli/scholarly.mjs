@@ -1489,8 +1489,8 @@ async function runSlidev(mode, args) {
   }
 
   if (mode === 'export' && !args.includes('--skip-overflow-check')) {
-    const { checkOverflow, printOverflowReport, overflowOptions } = await import('./overflow.mjs')
-    printOverflowReport(await checkOverflow(buildSlidevArgs(mode, args)[1], overflowOptions(args)))
+    const { checkBeforeExport } = await import('./overflow.mjs')
+    await checkBeforeExport(buildSlidevArgs(mode, args)[1], args)
   }
   const slidevArgs = buildSlidevArgs(mode, args.filter(arg => arg !== '--skip-overflow-check'))
   let result = runCommand('slidev', slidevArgs, true)
