@@ -463,5 +463,10 @@
   "Offline final slides and text; no Notes or animations": "离线阅读最终画面与文本，不含讲义或动画",
   "Course Lecture (Chinese)": "课堂演示与阅读讲义（中文）",
   "Three-slide English lesson with student lecture notes and a private teacher edition": "三页英文课堂示例，含学生版阅读讲义和讲师版",
-  "Three-slide Chinese lesson with student lecture notes and a private teacher edition": "三页中文课堂示例，含学生版阅读讲义和讲师版"
+  "Three-slide Chinese lesson with student lecture notes and a private teacher edition": "三页中文课堂示例，含学生版阅读讲义和讲师版",
+  "Choose the slide file": "选择幻灯片文件",
+  "Choose the paper size": "选择纸张尺寸",
+  "Export handout PDF": "导出幻灯片讲义 PDF",
+  "Teaching outputs": "教学与输出",
+  "Check slide overflow": "检查幻灯片内容溢出"
 }
