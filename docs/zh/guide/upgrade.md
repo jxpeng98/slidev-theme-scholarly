@@ -7,6 +7,10 @@ description: 更新 Slidev 和 Scholarly，迁移旧配置，并检查已有演�
 
 升级需要更新演示项目中的依赖，并检查渲染结果。只更新 VS Code 插件，不会同时更新项目里的主题和 Slidev。
 
+## 升级到 1.6.0
+
+未设置 `lang` 的演示文稿，其定理和交叉引用标签由中文改为英文。如需保留中文标签，请在扉页配置中设置 `lang: zh` 或 `lang: zh-CN`。
+
 ## 升级前
 
 将演示文件、`package.json` 和锁文件一起保存或提交，方便恢复到可用版本。先阅读所跨版本的[发布说明](https://github.com/jxpeng98/slidev-theme-scholarly/releases)和[更新日志](https://github.com/jxpeng98/slidev-theme-scholarly/blob/main/CHANGELOG.md)。

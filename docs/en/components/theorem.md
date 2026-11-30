@@ -10,7 +10,7 @@ Use `Theorem` for theorems, lemmas, definitions, proofs, and other formal statem
 
 - Automatic numbering
 - Consistent styling
-- English and Chinese labels
+- English labels by default. Set `lang: zh` or `lang: zh-CN` in the deck frontmatter for Chinese labels.
 
 ## Basic Usage
 

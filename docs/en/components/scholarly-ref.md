@@ -25,7 +25,7 @@ $$ L = \sum_i (y_i - \hat y_i)^2 $$
 <ResultTable id="tab:results" caption="Illustrative results" :rows="[{ Model: 'Baseline', Error: 0.4 }]" />
 ```
 
-The default labels are `Theorem 1`, `Equation (1)`, and `Table 1`. Labels follow the deck's `lang: en` or `lang: zh`. An optional slot supplies your own link text:
+The default labels are `Theorem 1`, `Equation (1)`, and `Table 1`. Omitting `lang` uses English. Set `lang: zh` or `lang: zh-CN` for Chinese labels. An optional slot supplies your own link text:
 
 ```markdown
 <ScholarlyRef target="thm:bound">the nonnegativity argument</ScholarlyRef>

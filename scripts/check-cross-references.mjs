@@ -34,6 +34,10 @@ layout: default
 <Theorem id="duplicate">First</Theorem>
 <Theorem id="duplicate">Second</Theorem>
 <ScholarlyRef target="duplicate" />
+
+---
+layout: end
+---
 `
 await mkdir(output, { recursive: true })
 let browser, server
@@ -42,7 +46,7 @@ try {
   browser = await chromium.launch({ headless: true })
   for (const scope of ['document', 'section']) {
     const chinese = scope === 'section'
-    const deck = (source + extra).replace('title: Numbering and cross references', chinese ? 'title: Numbering and cross references' : "title: Numbering and cross references\ntheoremNumberFormat: '[{number}]'").replace('numbering: section', `numbering: ${scope}`).replace('lang: en', `lang: ${chinese ? 'zh' : 'en'}`).replace('aspectRatio: 16/9', `aspectRatio: ${chinese ? '4/3' : '16/9'}`)
+    const deck = (source + extra).replace('title: Numbering and cross references', chinese ? 'title: Numbering and cross references' : "title: Numbering and cross references\ntheoremNumberFormat: '[{number}]'").replace('numbering: section', `numbering: ${scope}`).replace('lang: en\n', chinese ? 'lang: zh-CN\n' : '').replace('aspectRatio: 16/9', `aspectRatio: ${chinese ? '4/3' : '16/9'}`)
     await writeFile(entry, deck)
     server = await createServer(await resolveOptions({ entry }, 'export'), { server: { port: 0 }, clearScreen: false })
     await server.listen()
@@ -87,6 +91,7 @@ try {
     assert.equal(await page.locator('.slidev-page-7 .caption-label').textContent(), chinese ? '图 2.1:' : 'Figure 1:')
     await page.locator('.slidev-page-1').screenshot({ path: path.join(output, `${scope}-references.png`) })
     await page.locator('.slidev-page-3').screenshot({ path: path.join(output, `${scope}-theorems.png`) })
+    assert.equal(await page.locator('.slidev-page-10 .end-title h1').innerText(), chinese ? '谢谢！' : 'Thank You!')
     assert.deepEqual(errors, [])
     results.push({ scope, refs, errors })
     await page.close()

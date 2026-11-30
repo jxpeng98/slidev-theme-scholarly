@@ -33,6 +33,7 @@ test('manual values, disabled numbering and legacy unnumbered objects do not con
   assert.equal(entries.filter(entry => entry.automatic).length, 3)
   assert.equal(formatReferenceNumber('theorem', '2', '({number})'), '(2)')
   assert.equal(formatReferenceNumber('equation', '(3)'), '(3)')
+  assert.equal(getReferenceLabel('theorem'), 'Theorem')
   assert.equal(getReferenceLabel('figure', 'zh-CN'), '图')
 })
 

@@ -28,7 +28,7 @@ export const referenceLabels: Record<string, Record<NumberedKind, string>> = {
   },
 }
 
-export const getReferenceLabel = (kind: NumberedKind, lang = 'zh'): string =>
+export const getReferenceLabel = (kind: NumberedKind, lang = 'en'): string =>
   (referenceLabels[lang.split('-')[0]] ?? referenceLabels.en)[kind]
 
 export { getSlideContent as getNumberingContent, getSlideFrontmatter as getNumberingFrontmatter } from './documentStructure.ts'

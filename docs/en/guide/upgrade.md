@@ -7,6 +7,10 @@ description: Update Slidev and Scholarly, migrate older settings, and verify an 
 
 Upgrade the presentation project's dependencies, then check its rendered output. Updating the VS Code extension alone does not update the theme or Slidev installed in that project.
 
+## Upgrading to 1.6.0
+
+Decks that omit `lang` now display theorem and cross-reference labels in English. Set `lang: zh` or `lang: zh-CN` in the deck frontmatter to keep Chinese labels.
+
 ## Before updating
 
 Save or commit the deck, `package.json`, and lockfile together so you can restore a working version. Read the [theme releases](https://github.com/jxpeng98/slidev-theme-scholarly/releases) and [changelog](https://github.com/jxpeng98/slidev-theme-scholarly/blob/main/CHANGELOG.md) for the versions you are moving between.

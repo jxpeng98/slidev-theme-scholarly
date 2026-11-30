@@ -25,7 +25,7 @@ $$ L = \sum_i (y_i - \hat y_i)^2 $$
 <ResultTable id="tab:results" caption="示意结果" :rows="[{ 模型: '基线', 误差: 0.4 }]" />
 ```
 
-在 `lang: zh` 的演示文稿中，引用显示为“定理 1”“公式 (1)”“表 1”；`lang: en` 使用英文。也可以自定义链接文字：
+在 `lang: zh` 的演示文稿中，引用显示为“定理 1”“公式 (1)”“表 1”；未设置 `lang` 时默认使用英文。也可以自定义链接文字：
 
 ```markdown
 <ScholarlyRef target="thm:bound">平方非负的论证</ScholarlyRef>

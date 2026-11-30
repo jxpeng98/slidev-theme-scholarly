@@ -9,7 +9,7 @@ export const numberingRegistry = computed(() => buildNumberingRegistry(
   slides.value,
   (configs as any).themeConfig?.numbering === 'section' ? 'section' : 'document',
 ))
-export const numberingLanguage = computed(() => (configs as any).lang || (configs as any).language || 'zh')
+export const numberingLanguage = computed(() => (configs as any).lang || (configs as any).language || 'en')
 export const theoremNumberFormat = computed(() => (configs as any).theoremNumberFormat || '{number}')
 
 export function useNumberedReference(kind: NumberedKind, props: { id?: string; autoNumber?: boolean; number?: string | number }) {
