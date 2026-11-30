@@ -49,7 +49,7 @@ try {
       await bar.waitFor()
       assert.equal(await page.locator('#slide-container > div:has(> nav)').isVisible(), false)
     }
-    await bar.getByRole('link', { name: '讲义', exact: true }).click()
+    await bar.getByRole('link', { name: '阅读讲义', exact: true }).click()
     await page.locator('.notes-unit').first().waitFor()
     await page.waitForFunction(() => !document.querySelector('[data-notes-ready="false"]'))
     assert.doesNotMatch(await page.locator('.scholarly-notes').innerText(), /PRIVATE_/)
@@ -61,7 +61,7 @@ try {
     await back.click()
     await page.waitForURL(before)
     await bar.waitFor()
-    await bar.getByRole('link', { name: '讲义', exact: true }).click()
+    await bar.getByRole('link', { name: '阅读讲义', exact: true }).click()
     await page.waitForFunction(() => Math.abs(scrollY - 250) < 10)
     await page.locator('.notes-toolbar > a').click()
     await bar.waitFor()

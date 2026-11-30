@@ -856,19 +856,19 @@ async function runNotesAction(command: 'dev' | 'build' | 'export'): Promise<void
   const editor = vscode.window.activeTextEditor;
   if (editor?.document.isDirty && !await editor.document.save()) return;
   const entry = await vscode.window.showInputBox({
-    prompt: t('Choose the slide file for Notes'),
+    prompt: t('Choose the slide file for lecture notes'),
     value: editor?.document.languageId === 'markdown' ? editor.document.uri.fsPath : 'slides.md'
   });
   if (!entry) return;
   const audience = await vscode.window.showQuickPick([
-    { label: t('Student Notes'), value: 'student' },
-    { label: t('Teacher Notes'), value: 'teacher' }
-  ], { placeHolder: t('Choose the Notes edition') });
+    { label: t('Student edition'), value: 'student' },
+    { label: t('Teacher edition'), value: 'teacher' }
+  ], { placeHolder: t('Choose the edition') });
   if (!audience) return;
   const args = ['notes', command, entry, '--audience', audience.value];
   if (command === 'export') {
     const output = await vscode.window.showSaveDialog({
-      filters: { PDF: ['pdf'] }, saveLabel: t('Export Notes PDF')
+      filters: { PDF: ['pdf'] }, saveLabel: t('Export lecture notes PDF')
     });
     if (!output) return;
     args.push('--output', output.fsPath);
@@ -954,10 +954,10 @@ export async function openCliActionMenu(): Promise<void> {
     { label: t('List Snippets'), description: t('See every reusable block'), detail: 'sch snippet list', action: 'snippetList' },
     { label: t('List Workflows'), description: t('See every presentation workflow'), detail: 'sch workflow list', action: 'workflowList' },
     { label: t('Export Student HTML'), description: t('Offline final slides and text; no Notes or animations'), detail: 'scholarly export slides.md --format html', action: 'slidesHtml' },
-    { label: t('Notes'), kind: vscode.QuickPickItemKind.Separator },
-    { label: t('Preview Notes'), detail: 'scholarly notes dev slides.md', action: 'notesPreview' },
-    { label: t('Build Notes Website'), detail: 'scholarly notes build slides.md', action: 'notesBuild' },
-    { label: t('Export Notes PDF'), detail: 'scholarly notes export slides.md', action: 'notesExport' },
+    { label: t('Lecture notes'), kind: vscode.QuickPickItemKind.Separator },
+    { label: t('Preview lecture notes'), detail: 'scholarly notes dev slides.md', action: 'notesPreview' },
+    { label: t('Build lecture notes website'), detail: 'scholarly notes build slides.md', action: 'notesBuild' },
+    { label: t('Export lecture notes PDF'), detail: 'scholarly notes export slides.md', action: 'notesExport' },
     { label: t('Customize'), kind: vscode.QuickPickItemKind.Separator },
     { label: t('Set Theme...'), description: t('Choose colors, fonts, and surface modes'), detail: 'sch theme apply', action: 'themeApply' },
     { label: t('Apply Curated Preset...'), description: t('Apply a ready-made theme combination'), detail: 'sch theme preset apply', action: 'themePresetApply' },

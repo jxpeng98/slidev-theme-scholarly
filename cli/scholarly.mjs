@@ -158,7 +158,7 @@ Commands:
   build             Build static slides (default entry: slides.md)
   export            Export slides to PDF/PNG (default entry: slides.md)
   handout           Export printable student or teacher handouts to PDF
-  notes             Preview, build and export Notes from slides.md
+  notes             Preview, build and export lecture notes from slides.md
   check-overflow    Check rendered slides for clipped or overflowing content
   doctor            Check local environment and project readiness
   help              Show help for a specific command

@@ -1,13 +1,13 @@
 ---
-title: Handout 讲义模式
-description: 从同一份 Markdown 生成 slides、公开配套说明与讲师备注版。
+title: 幻灯片讲义
+description: 从同一份 Markdown 生成 slides、公开配套说明与讲师版幻灯片讲义。
 ---
 
-# Handout 讲义模式
+# 幻灯片讲义
 
 讲义将一张较大的幻灯片与下方的配套正文组成一个阅读单元。公开的讲解、推导和练习与 slides 放在同一份 Markdown 中，讲师提示另行保留。命令在本地生成可选择文字的 PDF，不修改源文件。
 
-如果想把同一份幻灯片的正文与补充讲解排成连续的课程 PDF，使用[配套阅读讲义](./notes)。
+如果想把同一份幻灯片的正文与补充讲解排成连续的课程 PDF，使用[阅读讲义](./notes)。
 
 ## 学生版与讲师版
 
@@ -15,8 +15,8 @@ description: 从同一份 Markdown 生成 slides、公开配套说明与讲师�
 # 默认学生版：A4，大幻灯片、配套说明与三行笔记空间
 pnpm exec scholarly handout slides.md
 
-# 讲师版：相同的配套说明，额外显示讲授提示；长内容自动续页
-pnpm exec scholarly handout slides.md --audience teacher
+# 讲师版，并附入演讲者备注
+pnpm exec scholarly handout slides.md --audience teacher --speaker-notes
 
 # 紧凑打印：每页 2、4 或 6 张，默认 4 张
 pnpm exec scholarly handout slides.md --layout compact --per-page 4
@@ -27,7 +27,7 @@ pnpm exec scholarly handout slides.md --paper letter --range 1,3-8 --output teac
 
 默认文件名为 `slides-handout-student.pdf` 或 `slides-handout-teacher.pdf`。与普通导出相同，需要项目中安装 `@slidev/cli` 和 `playwright-chromium`，并运行 `pnpm exec playwright install chromium`。
 
-学生版显示 `Notes` 中的公开正文，不渲染演讲者备注。讲师版显示相同正文，并额外显示 Slidev 页尾 HTML 注释中的备注；没有备注时省略讲授提示区。紧凑版省略所有 notes，讲师版只支持 `notes` 布局。每张幻灯片开始一个新的阅读单元，长正文会自然续页。
+学生版显示 `Notes` 中的公开正文，不渲染演讲者备注。讲师版还包含标记为讲师专用的正文。加上 `--speaker-notes` 才会附入 Slidev 页尾 HTML 注释中的演讲者备注。紧凑版省略所有 notes，讲师版只支持 `notes` 布局。每张幻灯片开始一个新的阅读单元，长正文会自然续页。
 
 ```markdown
 ---

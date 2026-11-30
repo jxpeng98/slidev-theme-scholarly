@@ -1,11 +1,11 @@
 ---
-title: Handout mode
+title: Handout
 description: Export student, teacher and compact handouts from one Markdown source.
 ---
 
-# Handout mode
+# Handout
 
-For a continuous reading PDF made from the same slides and their explanations, use [companion reading notes](./notes).
+For a continuous reading PDF made from the same slides and their explanations, use [Lecture notes](./notes).
 
 Reading handouts pair one large slide with explanatory prose below it. Keep public explanations, derivations and exercises alongside the slides, with private teaching notes stored separately in the same Markdown. The local command produces selectable PDF text without changing the source.
 
@@ -15,8 +15,8 @@ Reading handouts pair one large slide with explanatory prose below it. Keep publ
 # Student edition: A4, one large slide, reading notes and three writing lines
 pnpm exec scholarly handout slides.md
 
-# Teacher edition: the same public prose plus private teaching notes; long text continues
-pnpm exec scholarly handout slides.md --audience teacher
+# Teacher edition with presenter notes
+pnpm exec scholarly handout slides.md --audience teacher --speaker-notes
 
 # Compact printing: 2, 4 or 6 slides per sheet; default 4
 pnpm exec scholarly handout slides.md --layout compact --per-page 4
@@ -27,7 +27,7 @@ pnpm exec scholarly handout slides.md --paper letter --range 1,3-8 --output teac
 
 Default filenames are `slides-handout-student.pdf` and `slides-handout-teacher.pdf`. As with standard export, install `@slidev/cli` and `playwright-chromium` in the presentation project, then run `pnpm exec playwright install chromium`.
 
-Students receive the public prose in `Notes`, with no presenter notes. Teachers receive the same prose plus Slidev's trailing HTML comment notes; empty teaching sections are omitted. Compact output omits all notes. Teacher handouts require the `notes` layout. Each slide starts a new reading unit; long prose continues across paper pages.
+Students receive the public prose in `Notes`, with no presenter notes. The teacher edition also includes teacher-only reading blocks. Add `--speaker-notes` to include Slidev’s trailing HTML comments. Compact output omits all notes. Teacher handouts require the `notes` layout. Each slide starts a new reading unit; long prose continues across paper pages.
 
 ```markdown
 ---

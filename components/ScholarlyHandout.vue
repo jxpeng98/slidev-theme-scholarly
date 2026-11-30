@@ -20,8 +20,8 @@ try {
 }
 const chinese = String(configs.lang).startsWith('zh')
 const labels = chinese
-  ? { handout: '配套讲义', student: '学生版', teacher: '讲师版', print: '打印 / 保存 PDF', notes: '思考与笔记', speaker: '讲授提示', empty: '此范围没有可用于讲义的页面。', slide: '幻灯片', noNotes: '本页没有讲师备注。' }
-  : { handout: 'Course notes', student: 'Student edition', teacher: 'Teacher edition', print: 'Print / Save PDF', notes: 'Reflections & notes', speaker: 'Teaching notes', empty: 'No handout slides in this range.', slide: 'Slide', noNotes: 'No presenter notes for this slide.' }
+  ? { handout: '幻灯片讲义', student: '学生版', teacher: '讲师版', print: '打印 / 保存 PDF', notes: '思考与笔记', speaker: '演讲者备注', empty: '此范围没有可用于讲义的页面。', slide: '幻灯片', noNotes: '本页没有演讲者备注。' }
+  : { handout: 'Handout', student: 'Student edition', teacher: 'Teacher edition', print: 'Print / Save PDF', notes: 'Reflections & notes', speaker: 'Presenter notes', empty: 'No handout slides in this range.', slide: 'Slide', noNotes: 'No presenter notes for this slide.' }
 const pages = computed(() => slides.value.filter(slide => range.includes(slide.no) && slide.meta.slide.frontmatter.handout !== false))
 const compact = options.layout === 'compact'
 const teacher = options.audience === 'teacher'

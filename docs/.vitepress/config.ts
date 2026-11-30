@@ -28,8 +28,8 @@ const enSidebar = [
         items: [
           { text: 'Structure', link: '/en/layouts/structure' },
           { text: 'Sections & appendices', link: '/en/guide/document-structure' },
-          { text: 'Handout mode', link: '/en/guide/handout' },
-          { text: 'Notes from slides', link: '/en/guide/notes' },
+          { text: 'Handout', link: '/en/guide/handout' },
+          { text: 'Lecture notes', link: '/en/guide/notes' },
           { text: 'Content', link: '/en/layouts/content' },
           { text: 'Emphasis', link: '/en/layouts/emphasis' },
           { text: 'Academic', link: '/en/layouts/academic' },
@@ -111,8 +111,8 @@ const zhSidebar = [
         items: [
           { text: '结构布局', link: '/zh/layouts/structure' },
           { text: '章节与附录', link: '/zh/guide/document-structure' },
-          { text: 'Handout 讲义模式', link: '/zh/guide/handout' },
-          { text: '同源课程 Notes', link: '/zh/guide/notes' },
+          { text: '幻灯片讲义', link: '/zh/guide/handout' },
+          { text: '阅读讲义', link: '/zh/guide/notes' },
           { text: '内容布局', link: '/zh/layouts/content' },
           { text: '强调布局', link: '/zh/layouts/emphasis' },
           { text: '学术布局', link: '/zh/layouts/academic' },

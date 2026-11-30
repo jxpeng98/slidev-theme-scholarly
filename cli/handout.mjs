@@ -79,7 +79,7 @@ export function printHandoutHelp(cliName = 'scholarly') {
   --timeout ms               Browser timeout (default: 30000)
   --executable-path path     Chromium executable
 
-Notes blocks (also supported as HandoutNotes) appear below slides in both reading editions. Long notes continue on extra pages.
+The Handout places <Notes> and <HandoutNotes> below each slide for the selected edition. Long notes continue on extra pages.
 Click animations use their final state. Compact pages omit all notes.
 Student PDFs never include presenter notes. Source Markdown is not modified.`)
 }

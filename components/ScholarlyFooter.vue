@@ -89,7 +89,7 @@ const showInteractiveControls = computed(() => slidevConfigs.value.themeConfig?.
 const showStaticPageNumber = computed(() => isPrintExportRoute())
 const isChinese = computed(() => `${slidevConfigs.value?.lang || ''}`.toLowerCase().startsWith('zh'))
 const backToSourceLabel = computed(() => isChinese.value ? '返回来源' : 'Back to source')
-const notesLabel = computed(() => isChinese.value ? '阅读本页讲义' : 'Read this slide in Notes')
+const notesLabel = computed(() => isChinese.value ? '打开本页阅读讲义' : 'Open lecture notes for this slide')
 const notesLink = computed(() => getNotesLink($frontmatter, Number($page.value)))
 const pageNumberStyle = computed(() => {
   const totalDigits = Math.max(pageNumber.value.total.length, 1)

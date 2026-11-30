@@ -207,9 +207,9 @@ export function printNotesHelp(cliName = 'scholarly') {
 
   dev     Preview slides and /lecture-notes from the same Markdown (port 3030)
   build   Publish separate slides/ and static notes/ in dist/notes-site
-  export  Export continuous academic Notes to dist/notes-<audience>.pdf
+  export  Export lecture notes to dist/notes-<audience>.pdf
 
-  --audience student|teacher   Default: student; filter other-edition Notes before compiling
+  --audience student|teacher   Default: student; filter reading blocks from the other edition before compiling
   --port number                Preview port (dev only)
   --output path                Build directory or PDF file (build/export)
   --base /course/              Static website base path (build/export)

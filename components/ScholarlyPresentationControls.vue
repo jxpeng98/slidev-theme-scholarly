@@ -15,8 +15,8 @@ const enabled = computed(() => configs.themeConfig.presentationControls === true
   && isInteractiveSlideRoute(nav.currentRoute.value.fullPath) && !nav.isPrintMode.value && !nav.isEmbedded.value)
 const zh = String(configs.lang).startsWith('zh')
 const labels = zh
-  ? { nav: '授课控制', prev: '上一步', next: '下一步', notes: '讲义', full: '全屏', exit: '退出全屏', more: '更多', back: '返回来源', denied: '浏览器未能进入全屏，请使用浏览器的全屏命令。' }
-  : { nav: 'Presentation controls', prev: 'Previous step', next: 'Next step', notes: 'Notes', full: 'Fullscreen', exit: 'Exit fullscreen', more: 'More', back: 'Back to source', denied: 'Fullscreen is unavailable. Use your browser’s fullscreen command.' }
+  ? { nav: '授课控制', prev: '上一步', next: '下一步', notes: '阅读讲义', full: '全屏', exit: '退出全屏', more: '更多', back: '返回来源', denied: '浏览器未能进入全屏，请使用浏览器的全屏命令。' }
+  : { nav: 'Presentation controls', prev: 'Previous step', next: 'Next step', notes: 'Lecture notes', full: 'Fullscreen', exit: 'Exit fullscreen', more: 'More', back: 'Back to source', denied: 'Fullscreen is unavailable. Use your browser’s fullscreen command.' }
 const advanced = ref(false)
 const full = ref(false)
 const error = ref('')

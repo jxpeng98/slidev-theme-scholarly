@@ -133,7 +133,7 @@ try {
       await page.waitForURL(`${base}slides/#/${unit.no}`)
       await page.locator(`#slide-content .slidev-page-${unit.no} .slidev-layout`).waitFor()
       assert.equal(await page.locator('#slide-content .scholarly-ref-unresolved').count(), 0)
-      await page.locator('.scholarly-presentation-bar').getByRole('link', { name: '讲义', exact: true }).click()
+      await page.locator(`#slide-content .slidev-page-${unit.no} footer`).getByRole('link', { name: '打开本页阅读讲义', exact: true }).click()
       await page.waitForURL(`${base}notes/${filename}#${unit.id}`)
     }
   }

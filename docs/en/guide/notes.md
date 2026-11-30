@@ -1,13 +1,13 @@
 ---
-title: Notes from Slides
-description: Author slides and reading explanations in one Markdown source, then preview, build and export academic Notes.
+title: Lecture notes
+description: Author slides and reading explanations in one Markdown source, then preview, build and export lecture notes.
 ---
 
-# Notes from Slides
+# Lecture notes
 
 Keep your course material in `slides.md`. Write the classroom content as ordinary slide prose, and put longer explanations, derivations and exercises in `<Notes>`. Export combines them into a continuous reading document. You supply the explanations and answers; the tool handles assembly and typesetting.
 
-[Handouts](./handout) retain slides for classroom printing. Notes produce a continuous reading document with its own pagination.
+[Handout](./handout) retain slides for classroom printing. Lecture notes form a continuous reading document with its own pagination.
 
 ## Authoring
 
@@ -115,7 +115,7 @@ The presentation build removes all Notes blocks before compilation and excludes 
 
 Published reading URLs change from the previous `/lecture-notes` to `/notes/`; update existing links. Development retains `/lecture-notes`. Slidev's native presenter-notes page is `/slides/#/notes` in the published bundle, separate from the static `/notes/` directory.
 
-The VS Code **Scholarly CLI Actions** menu provides **Preview Notes**, **Build Notes Website** and **Export Notes PDF**. It uses the project's installed `scholarly` command, saving the active Markdown before prompting for an edition and output.
+The VS Code **Scholarly CLI Actions** menu provides **Preview lecture notes**, **Build lecture notes website** and **Export lecture notes PDF**. It uses the project's installed `scholarly` command, saving the active Markdown before prompting for an edition and output.
 
 ## Academic print and validation
 
@@ -162,7 +162,7 @@ The expanded explanation includes an assumption.[^assumption]
 
 Footnotes in reflowed prose, supplements and optional presenter notes move to the page bottom with continuous document numbering. Repeated references within a source slide share one definition and link back to its first occurrence; different slides may reuse local labels. Teacher-only footnotes remain teacher-only. Footnotes inside preserved slide frames stay in the frame; their supplements still use page-bottom notes.
 
-Long footnotes may continue onto later pages. Overflow or pagination timeout fails the export and preserves the previous PDF; move extended discussion into the Notes body when necessary. Website and development-browser printing retain the basic continuous layout. Use the CLI or VS Code **Export Notes PDF** for the academic pagination features.
+Long footnotes may continue onto later pages. Overflow or pagination timeout fails the export and preserves the previous PDF; move extended discussion into the Notes body when necessary. Website and development-browser printing retain the basic continuous layout. Use the CLI or VS Code **Export lecture notes PDF** for the academic pagination features.
 
 Long proofs can continue onto the next page. Paragraphs avoid leaving a single line at the top or bottom where possible. Split wide equations in the source using a math environment such as `aligned`.
 

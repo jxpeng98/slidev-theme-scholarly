@@ -33,7 +33,7 @@ const sections = computed(() => model.value.sections)
 const pages = computed(() => sections.value.flatMap((section: any) => section.pages))
 const chinese = String(configs.lang).startsWith('zh')
 const labels = chinese
-  ? { notes: '课程讲义', student: '学生版', teacher: '讲师版', print: '打印 / 保存 PDF', toc: '目录', slide: '幻灯片', skip: '跳到正文', back: '返回幻灯片', loading: '正在排版…', top: '回到开头', fallback: '保留原始版式' }
+  ? { notes: '阅读讲义', student: '学生版', teacher: '讲师版', print: '打印 / 保存 PDF', toc: '目录', slide: '幻灯片', skip: '跳到正文', back: '返回幻灯片', loading: '正在排版…', top: '回到开头', fallback: '保留原始版式' }
   : { notes: 'Lecture notes', student: 'Student edition', teacher: 'Teacher edition', print: 'Print / Save PDF', toc: 'Contents', slide: 'Slide', skip: 'Skip to content', back: 'Back to slides', loading: 'Preparing document…', top: 'Back to top', fallback: 'Original slide layout' }
 const edition = options.audience === 'teacher' ? labels.teacher : labels.student
 const speakerNotes = options.audience === 'teacher' && query.get('speakerNotes') === 'true'

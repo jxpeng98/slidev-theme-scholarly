@@ -29,7 +29,7 @@ onUnmounted(() => observer?.disconnect())
     </div>
     <div :id="`handout-notes-${page.no}`" class="notes-supplement" />
     <aside v-if="speakerNotes && page.slide.meta.slide.noteHTML" class="notes-speaker">
-      <h4>{{ String(configs.lang).startsWith('zh') ? '讲授提示' : 'Teaching notes' }}</h4>
+      <h4>{{ String(configs.lang).startsWith('zh') ? '演讲者备注' : 'Presenter notes' }}</h4>
       <NoteDisplay :note-html="page.slide.meta.slide.noteHTML" :highlight="false" />
     </aside>
   </div>
