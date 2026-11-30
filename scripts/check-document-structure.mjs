@@ -115,6 +115,20 @@ try {
     await page.close()
     await server.close()
     server = undefined
+    await writeFile(entry, deck.replace('  outlineToc: true', '  outlineToc: true\n  presentationControls: true'))
+    server = await createServer(await resolveOptions({ entry }, 'export'), { server: { port: 0 }, clearScreen: false })
+    await server.listen()
+    const controls = await browser.newPage()
+    await controls.addInitScript(() => localStorage.setItem('slidev-wake-lock', 'false'))
+    for (const [no, expected] of [[4, '1 / 3'], [9, ''], [10, 'A1 / A2']]) {
+      await controls.goto(`http://localhost:${server.httpServer.address().port}/${no}`)
+      const bar = controls.locator('.scholarly-presentation-bar')
+      await bar.waitFor()
+      assert.deepEqual(await bar.locator('output').allTextContents(), expected ? [expected] : [])
+    }
+    await controls.close()
+    await server.close()
+    server = undefined
     const exported = await promisify(execFile)(process.execPath, [path.join(root, 'node_modules/@slidev/cli/bin/slidev.mjs'), 'export', entry, '--output', path.join(output, `${variant}.pdf`)], { cwd: root })
     await writeFile(path.join(output, `${variant}-export.log`), exported.stdout + exported.stderr)
     console.log(`${variant}: hierarchy, keyboard links, appendix index, local print pagination, academic numbering and PDF passed.`)

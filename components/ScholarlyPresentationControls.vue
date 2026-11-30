@@ -2,12 +2,15 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { configs, useNav } from '@slidev/client'
 import FooterTocControl from './FooterTocControl.vue'
+import { getPageNumber } from '../utils/documentStructure'
+import { documentStructure } from '../utils/useDocumentStructure'
 import { getNotesLink } from '../utils/notesLink'
 import { rememberSlide } from '../shared/presentation.mjs'
 import { isInteractiveSlideRoute } from '../utils/presentationMode'
 import { goBackToAnchorSource, internalAnchorReturnAvailable } from '../utils/internalAnchorNavigation'
 
 const nav = useNav()
+const pageNumber = computed(() => getPageNumber(documentStructure.value, nav.currentSlideNo.value))
 const enabled = computed(() => configs.themeConfig.presentationControls === true && nav.isPlaying.value
   && isInteractiveSlideRoute(nav.currentRoute.value.fullPath) && !nav.isPrintMode.value && !nav.isEmbedded.value)
 const zh = String(configs.lang).startsWith('zh')
@@ -56,7 +59,7 @@ onUnmounted(() => {
     <nav v-if="enabled" class="scholarly-presentation-bar" :class="{ 'is-advanced': advanced }" :aria-label="labels.nav" @click="releasePointerFocus">
       <div class="scholarly-presentation-steps">
         <button type="button" :disabled="!nav.hasPrev.value" :aria-label="labels.prev" :title="labels.prev" @click="nav.prev()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg></button>
-        <output aria-live="polite">{{ nav.currentSlideNo.value }} <span>/ {{ nav.total.value }}</span></output>
+        <output v-if="pageNumber.current" aria-live="polite">{{ pageNumber.current }} <span>/ {{ pageNumber.total }}</span></output>
         <button type="button" :disabled="!nav.hasNext.value" :aria-label="labels.next" :title="labels.next" @click="nav.next()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6" /></svg></button>
       </div>
       <FooterTocControl always-available />
