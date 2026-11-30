@@ -4,12 +4,12 @@ title: 课程讲义工作流
 
 # 课程讲义工作流
 
-从 `course-lecture` 模板开始：三页中文演示用两个班的通过率解释加权平均。只需编辑 `slides.md`。课堂正文同时进入幻灯片和讲义；`<Notes>` 写课后讲解，`<Notes audience="teacher">` 写讲师答案。VS Code 的 Deck Builder 也提供「课堂演示与配套讲义」模板。
+中文使用 `course-lecture-zh`，英文使用 `course-lecture`。以中文模板为例：三页中文演示用两个班的通过率解释加权平均。只需编辑 `slides.md`。课堂正文同时进入幻灯片和讲义；`<Notes>` 写课后讲解，`<Notes audience="teacher">` 写讲师答案。VS Code 的 Deck Builder 也提供「课堂演示与配套讲义」模板。
 
 顶层 `section`／`subsection` 同时组织 Slides 与讲义，后续页面自动继承，无需重复配置 `notes.section`。只分发学生材料时运行 `share` 即可，网站构建是可选步骤。
 
 ```bash
-npx -y slidev-theme-scholarly init lecture --template course-lecture
+npx -y slidev-theme-scholarly init lecture --template course-lecture-zh
 cd lecture
 pnpm install
 pnpm exec playwright install chromium

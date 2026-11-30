@@ -98,7 +98,7 @@ CLI 导出前需要完成一次 Playwright 安装。导出结束后，终端会�
 
 为现有课件添加配套讲义时，在正文旁用 `<Notes>` 编写补充讲解，然后运行 `pnpm exec scholarly notes export slides.md`。答案放在 `<Notes audience="teacher">` 中，用 `--audience teacher` 导出讲师副本；如需收录演讲者备注，再加 `--speaker-notes`。[Notes 指南](https://scholarly-docs.jxpeng.dev/zh/guide/notes)说明章节结构、页码对应关系和两版各自包含的内容。
 
-需要授课和分发讲义时，从[课程模板](https://scholarly-docs.jxpeng.dev/zh/guide/workflows/course-lecture)开始。`course-lecture` 项目可用 `pnpm run share` 将一份 `slides.md` 导出为离线幻灯片和配套阅读 PDF。
+需要授课和分发讲义时，从[课程模板](https://scholarly-docs.jxpeng.dev/zh/guide/workflows/course-lecture)开始。中文选 `course-lecture-zh`，英文选 `course-lecture`。两种模板都可用 `pnpm run share` 将一份 `slides.md` 导出为离线幻灯片和配套阅读 PDF。
 
 ## 添加到已有 Slidev 项目
 

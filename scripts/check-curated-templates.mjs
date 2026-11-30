@@ -13,6 +13,10 @@ const failures = []
 
 const expectedTemplates = [
   {
+    name: 'course-lecture-zh',
+    requiredLayouts: ['default'],
+  },
+  {
     name: 'course-lecture',
     requiredLayouts: ['default'],
   },
@@ -39,6 +43,8 @@ const expectedTemplates = [
 ]
 
 const expectedAliases = {
+  lecture: 'course-lecture',
+  'lecture-zh': 'course-lecture-zh',
   paper: 'paper-talk',
   talk: 'paper-talk',
   defense: 'thesis-defense',

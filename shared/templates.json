@@ -13,7 +13,12 @@
         {
             "id": "course-lecture",
             "label": "Course Lecture",
-            "description": "Three-slide Chinese lesson with a matching student handout and private teaching notes"
+            "description": "Three-slide English lesson with student lecture notes and a private teacher edition"
+        },
+        {
+            "id": "course-lecture-zh",
+            "label": "Course Lecture (Chinese)",
+            "description": "Three-slide Chinese lesson with student lecture notes and a private teacher edition"
         },
         {
             "id": "paper-talk",
@@ -57,6 +62,8 @@
         "reading": "reading-group",
         "lightning": "conference-lightning",
         "cn": "zh",
-        "chinese": "zh"
+        "chinese": "zh",
+        "lecture": "course-lecture",
+        "lecture-zh": "course-lecture-zh"
     }
 }

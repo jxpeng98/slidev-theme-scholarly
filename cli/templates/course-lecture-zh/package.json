@@ -1,0 +1,21 @@
+{
+  "name": "__PROJECT_NAME__",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "sch notes dev slides.md",
+    "build": "sch notes build slides.md",
+    "export": "sch export slides.md",
+    "check:overflow": "sch check-overflow slides.md",
+    "share": "sch export slides.md --format html --output dist/student/slides.html && sch notes export slides.md --output dist/student/notes.pdf",
+    "notes:teacher": "sch notes export slides.md --audience teacher --speaker-notes --output private/notes-teacher.pdf",
+    "handout": "sch handout slides.md"
+  },
+  "devDependencies": {
+    "@slidev/cli": "^52.19.1",
+    "slidev-theme-scholarly": "__SCHOLARLY_VERSION__",
+    "pagedjs": "0.4.3",
+    "playwright-chromium": "^1.61.0"
+  }
+}

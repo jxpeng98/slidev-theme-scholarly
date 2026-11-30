@@ -22,6 +22,11 @@ test('CLI scaffolder preserves Builder drafts, bibliography and existing files f
       assert.match(readFileSync(path.join(targetDir, 'pnpm-workspace.yaml'), 'utf8'), /citation-js: true/)
       const manifest = JSON.parse(readFileSync(path.join(targetDir, 'package.json')))
       assert.equal(manifest.devDependencies['slidev-theme-scholarly'], '^1.5.0')
+      if (template.id.startsWith('course-lecture')) {
+        assert.ok(manifest.devDependencies.pagedjs)
+        const source = readFileSync(path.join(root, 'cli/templates', template.id, 'slides.md'), 'utf8')
+        assert.match(source, template.id.endsWith('-zh') ? /^lang: zh-CN$/m : /^lang: en$/m)
+      }
       assert.equal(manifest.scripts.export, 'sch export slides.md')
       assert.equal(manifest.name, ('My ' + template.id).toLowerCase().replace(' ', '-'))
       assert.throws(() => createProject({ templateRoot: path.join(root, 'cli/templates'), targetDir, template: template.id, version: '1.5.0' }), /not empty/)

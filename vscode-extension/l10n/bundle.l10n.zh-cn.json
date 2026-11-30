@@ -403,10 +403,9 @@
   "Inverse Content": "与内容页相反",
   "Use the opposite of the resolved content mode": "使用与当前内容页相反的明暗模式",
   "Basic": "基础",
-  "Course Lecture": "课堂演示与配套讲义",
+  "Course Lecture": "课堂演示与阅读讲义（英文）",
   "Add an explanation to the companion handout": "向配套讲义添加说明",
   "Add an answer to the teacher edition only": "仅向讲师版添加答案",
-  "Three-slide Chinese lesson with a matching student handout and private teaching notes": "三页中文课堂示例，含学生讲义和讲师专用内容",
   "Minimal English starter deck": "简洁的英文入门演示",
   "Academic deck with BibTeX citations": "带 BibTeX 引用的学术演示",
   "Paper Talk": "论文报告",
@@ -461,5 +460,8 @@
   "Build lecture notes website": "构建阅读讲义网站",
   "Choose the slide file to export": "选择要导出的幻灯片文件",
   "Export Student HTML": "导出学生 HTML",
-  "Offline final slides and text; no Notes or animations": "离线阅读最终画面与文本，不含讲义或动画"
+  "Offline final slides and text; no Notes or animations": "离线阅读最终画面与文本，不含讲义或动画",
+  "Course Lecture (Chinese)": "课堂演示与阅读讲义（中文）",
+  "Three-slide English lesson with student lecture notes and a private teacher edition": "三页英文课堂示例，含学生版阅读讲义和讲师版",
+  "Three-slide Chinese lesson with student lecture notes and a private teacher edition": "三页中文课堂示例，含学生版阅读讲义和讲师版"
 }

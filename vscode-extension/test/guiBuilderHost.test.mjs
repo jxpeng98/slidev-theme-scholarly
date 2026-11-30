@@ -137,14 +137,14 @@ test('Builder retains the explicit insertion target across Webview focus', async
   for (const template of BUILDER_TEMPLATES) {
     const previous = notices.length;
     await receive({ type: 'generateNewDocument', state: { ...template.deck, templateId: template.id } });
-    if (['basic', 'zh', 'course-lecture'].includes(template.id)) {
+    if (['basic', 'zh', 'course-lecture', 'course-lecture-zh'].includes(template.id)) {
       assert.equal(notices.length, previous, 'plain templates need no bibliography prompt');
-      if (template.id === 'course-lecture') {
+      if (template.id.startsWith('course-lecture')) {
         const deck = await parser.parse(shown.at(-1).document.content);
         assert.equal(deck.slides.length, 3);
         assert.equal(deck.slides[0].frontmatter.notes, false);
         assert.equal(deck.slides[2].frontmatter.notes.id, 'pooled-rate');
-        assert.equal(deck.slides[2].frontmatter.section, '合并计算与练习');
+        assert.equal(deck.slides[2].frontmatter.section, template.id.endsWith('-zh') ? '合并计算与练习' : 'Pooling counts and practice');
         assert.equal(deck.slides[2].frontmatter.notes.section, undefined);
         assert.match(deck.slides[2].content, /<Notes audience="teacher">/);
       }

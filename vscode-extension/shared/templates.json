@@ -146,9 +146,59 @@
         {
             "id": "course-lecture",
             "label": "Course Lecture",
-            "description": "Three-slide Chinese lesson with a matching student handout and private teaching notes",
+            "description": "Three-slide English lesson with student lecture notes and a private teacher edition",
             "deck": {
                 "templateId": "course-lecture",
+                "title": "How do we combine two pass rates?",
+                "subtitle": "Introductory statistics · Proportions and denominators",
+                "footerMiddle": "Conference Name",
+                "lang": "en",
+                "colorTheme": "classic-blue",
+                "fontTheme": "classic",
+                "contentMode": "",
+                "chromeMode": "dark",
+                "sectionMode": "dark",
+                "frontmatterSource": "aspectRatio: 16/9\ncolorSchema: light\nfonts:\n  provider: none\nthemeConfig:\n  presentationControls: true\n  notes:\n    title: How do we combine two pass rates?\n    subtitle: Introductory statistics · Proportions and denominators\nauthor: Sample course\nnotes: false",
+                "slides": [
+                    {
+                        "id": "cover-1",
+                        "layout": "cover",
+                        "title": "How do we combine two pass rates?",
+                        "body": "Introductory statistics · Proportions and denominators",
+                        "slots": {},
+                        "heading": true,
+                        "titleKey": "",
+                        "configSource": ""
+                    },
+                    {
+                        "id": "default-2",
+                        "layout": "default",
+                        "title": "How many students does each rate represent?",
+                        "body": "Suppose two classes take the same test.\n\n| Class | Passed | Took the test | Pass rate |\n| --- | ---: | ---: | ---: |\n| A | 1 | 2 | 50% |\n| B | 9 | 10 | 90% |\n\nThe average of the two percentages is 70%. What chance does a randomly chosen student have of passing?\n\n<Notes>\n\nIf you choose a class at random and then choose a student from that class, each class gets half the weight. The probability of passing is 70%. If you choose directly from all 12 students, class A gets a weight of 2/12 and class B gets 10/12.\n\n</Notes>\n\n<!-- Ask students to describe how they chose the student before calculating the probability. -->",
+                        "slots": {},
+                        "heading": true,
+                        "titleKey": "",
+                        "configSource": "section: Denominators\nnotes:\n  id: denominators"
+                    },
+                    {
+                        "id": "default-3",
+                        "layout": "default",
+                        "title": "Pool the counts before dividing",
+                        "body": "Ten of the twelve students passed. The combined pass rate is\n\n$$\n\\frac{1+9}{2+10}=\\frac{5}{6}\\approx 83.3\\%.\n$$\n\nIn class C, two of four students passed. How does adding this class change the combined rate?\n\n<Notes>\n\nCount passes and test takers across the same classes, then divide. You can also take a weighted average of the class rates, using each class’s share of all test takers as its weight.[^rounding]\n\n[^rounding]: Pool the original counts and round the percentage at the end.\n\n</Notes>\n\n<Notes audience=\"teacher\">\n\nAdding class C gives 12 passes among 16 students. The rate falls to 75%. Ask students to predict the direction of the change before checking the numbers.\n\n</Notes>",
+                        "slots": {},
+                        "heading": true,
+                        "titleKey": "",
+                        "configSource": "section: Pooling counts and practice\nnotes:\n  id: pooled-rate"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "course-lecture-zh",
+            "label": "Course Lecture (Chinese)",
+            "description": "Three-slide Chinese lesson with student lecture notes and a private teacher edition",
+            "deck": {
+                "templateId": "course-lecture-zh",
                 "title": "怎样合并两个班的通过率？",
                 "subtitle": "统计入门 · 比例与分母",
                 "footerMiddle": "Conference Name",
@@ -730,7 +780,9 @@
         "reading": "reading-group",
         "lightning": "conference-lightning",
         "cn": "zh",
-        "chinese": "zh"
+        "chinese": "zh",
+        "lecture": "course-lecture",
+        "lecture-zh": "course-lecture-zh"
     },
     "themeVersion": "1.5.0"
 }
