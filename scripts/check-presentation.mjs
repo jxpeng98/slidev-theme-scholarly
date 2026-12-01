@@ -81,6 +81,19 @@ try {
       await checkReadingFlow(page, 'print')
       await page.emulateMedia({ media: null })
     }
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 })
+      for (const selector of ['.notes-skip', '.notes-end > a']) {
+        await page.locator(selector).focus()
+        await page.keyboard.press('Enter')
+        await page.waitForFunction(() => {
+          const title = document.querySelector('.notes-cover h1').getBoundingClientRect()
+          const toolbar = document.querySelector('.notes-toolbar').getBoundingClientRect()
+          return title.top >= toolbar.bottom - 1 && title.bottom <= innerHeight && document.activeElement?.id === 'notes-content'
+        })
+      }
+    }
+    await page.setViewportSize({ width: 1440, height: 900 })
     const back = page.locator('.notes-toolbar > a')
     await page.waitForFunction(href => document.querySelector('.notes-toolbar > a')?.href === href, before)
     await page.evaluate(() => scrollTo(0, 250))
@@ -93,10 +106,24 @@ try {
     await page.waitForFunction(() => Math.abs(scrollY - 250) < 10)
     await page.locator('.notes-toolbar > a').click()
     await bar.waitFor()
-    await bar.locator('.beamer-nav-button-toc').click()
-    await page.locator('.footer-toc-panel').waitFor()
-    await page.keyboard.press('Escape')
-    await page.locator('.footer-toc-panel').waitFor({ state: 'hidden' })
+    const trigger = bar.locator('.beamer-nav-button-toc')
+    const panel = page.locator('.footer-toc-panel')
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 })
+      await trigger.focus()
+      await page.keyboard.press('Enter')
+      await panel.locator('[data-preview-no="1"]:focus').waitFor()
+      const buttons = panel.getByRole('button')
+      await buttons.last().focus()
+      await page.keyboard.press('Tab')
+      assert.ok(await buttons.first().evaluate(el => el === document.activeElement))
+      await page.keyboard.press('Shift+Tab')
+      assert.ok(await buttons.last().evaluate(el => el === document.activeElement))
+      await page.keyboard.press('Escape')
+      await panel.waitFor({ state: 'hidden' })
+      assert.ok(await trigger.evaluate(el => el === document.activeElement))
+    }
+    await page.setViewportSize({ width: 1440, height: 900 })
     if (!process.env.SCHOLARLY_SKIP_CAPTURE) {
       await page.screenshot({ path: path.join(output, `${name}-desktop.png`) })
       await page.setViewportSize({ width: 390, height: 844 })

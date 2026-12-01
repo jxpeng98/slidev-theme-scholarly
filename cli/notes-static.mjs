@@ -18,21 +18,6 @@ export async function writeStaticNotes(page, renderedDir, output, { notesBase, s
     const chinese = document.documentElement.lang.startsWith('zh') || root.textContent.includes('课程讲义')
     const sections = [...root.querySelectorAll('.notes-section')]
     const filenames = sections.map((_, i) => i ? `section-${i + 1}.html` : 'index.html')
-    // Slidev restarts Markdown footnote IDs for each slide and presenter comment.
-    for (const source of root.querySelectorAll('.notes-source')) {
-      const prefix = el => `notes-${source.dataset.sourceSlide}-${el.closest('.notes-speaker') ? 'speaker-' : ''}`
-      const targets = new Set()
-      for (const el of source.querySelectorAll('.footnote-item[id],.footnote-ref[id],.footnote-ref a[id]')) {
-        el.id = prefix(el) + el.id
-        targets.add(el.id)
-      }
-      for (const link of source.querySelectorAll('a[href*="#"]')) {
-        const url = new URL(link.getAttribute('href'), location.href)
-        if (url.origin !== location.origin || url.pathname !== location.pathname) continue
-        const target = prefix(link) + decodeURIComponent(url.hash.split('#').at(-1))
-        if (targets.has(target)) link.setAttribute('href', '#' + target)
-      }
-    }
     const idPages = Object.fromEntries([...root.querySelectorAll('[id]')].map(el =>
       [el.id, filenames[sections.indexOf(el.closest('.notes-section'))] || null]))
     const sourceLinks = Object.fromEntries([...root.querySelectorAll('.notes-unit')].map(el => [el.id, `${idPages[el.id]}#${encodeURIComponent(el.id)}`]))

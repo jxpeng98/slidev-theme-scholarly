@@ -156,6 +156,8 @@ try {
   assert.ok(rightEdge && Number(rightEdge[1]) < 539, 'preserved slide frames fit the printable column')
   const frameText = execFileSync('pdftotext', ['-layout', framePath.pathname, '-'], { encoding: 'utf8' })
   assert.match(frameText, /4\. SPEAKER_NOTE/)
+  const firstTablePage = frameText.split('\f').find(page => page.includes('ROW_1_END'))
+  assert.match(firstTablePage, /not provide independent evidence for a model/, 'the long table starts below the preceding prose')
   for (const page of frameText.split('\f').filter(text => text.includes('ROW_'))) assert.match(page, /REPEAT_COLUMN/, 'every table continuation repeats its column headings')
   for (let i = 1; i <= 80; i++) assert.equal(frameText.split(`ROW_${i}_END`).length - 1, 1, `table row ${i} appears exactly once`)
   await source.locator('.scholarly-notes').evaluate(el => { el.dataset.audience = 'teacher' })

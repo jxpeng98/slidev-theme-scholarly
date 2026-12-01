@@ -87,8 +87,8 @@ notes: false
 `
 const entry = path.join(fixture, 'slides.md')
 await writeFile(entry, source)
-async function command(args, label, success = true) {
-  const child = spawn(process.execPath, ['cli/scholarly.mjs', 'notes', ...args], { cwd: root })
+async function command(args, label, success = true, cwd = root) {
+  const child = spawn(process.execPath, [path.join(root, 'cli/scholarly.mjs'), 'notes', ...args], { cwd })
   let log = ''
   child.stdout.on('data', value => { log += value })
   child.stderr.on('data', value => { log += value })
@@ -100,7 +100,7 @@ async function command(args, label, success = true) {
 async function checkFootnoteLinks(page) {
   const links = await page.locator('.footnote-ref a,.footnote-backref').evaluateAll(anchors => anchors.map(anchor => {
     const url = new URL(anchor.href)
-    const id = decodeURIComponent(url.hash.slice(1))
+    const id = decodeURIComponent(url.hash.split('#').at(-1))
     const targets = document.querySelectorAll('#' + CSS.escape(id))
     const target = targets[0]
     return { href: anchor.getAttribute('href'), valid: url.pathname === location.pathname && targets.length === 1
@@ -109,6 +109,16 @@ async function checkFootnoteLinks(page) {
   }))
   assert.ok(links.length >= 4, 'expected multiple footnote calls and backlinks')
   assert.deepEqual(links.filter(link => !link.valid), [])
+}
+async function clickRepeatedFootnote(page) {
+  const source = page.locator('[data-source-slide="2"]')
+  const call = source.locator('.footnote-ref a').last()
+  await call.click()
+  const note = source.locator('.footnote-item').first()
+  assert.equal(decodeURIComponent(new URL(page.url()).hash.split('#').at(-1)), await note.getAttribute('id'))
+  await note.locator('.footnote-backref').last().click()
+  const callId = await call.evaluate(el => el.closest('[id]').id)
+  assert.equal(decodeURIComponent(new URL(page.url()).hash.split('#').at(-1)), callId)
 }
 try {
   const components = path.join(fixture, 'components')
@@ -193,6 +203,22 @@ fonts:
   const pdfPath = path.join(fixture, 'letter.pdf')
   await command(['export', entry, '--base', '/course/', '--paper', 'letter', '--output', pdfPath], 'edge-letter')
   const originalPDF = await readFile(pdfPath)
+  const teacherPDF = path.join(fixture, 'dist/notes-teacher.pdf')
+  await command(['export', entry, '--audience', 'teacher'], 'teacher-default-pdf', true, fixture)
+  const plainTeacher = await readFile(teacherPDF)
+  await command(['export', entry, '--audience', 'teacher', '--speaker-notes'], 'speaker-default-pdf', true, fixture)
+  assert.deepEqual(await readFile(teacherPDF), plainTeacher)
+  for (const speaker of [false, true]) {
+    const filename = speaker ? path.join(fixture, 'dist/notes-teacher-speaker-notes.pdf') : teacherPDF
+    const { stdout } = await promisify(execFile)('pdftotext', ['-layout', filename, '-'])
+    const label = 'Lecture notes · Teacher edition' + (speaker ? ' · With presenter notes' : '')
+    const pages = stdout.trimEnd().split('\f')
+    assert.ok(pages[0].includes(label))
+    assert.equal(pages[0].split(label).length - 1, 2, 'cover and first footer identify the edition')
+    for (const page of pages) assert.ok(page.trimEnd().split('\n').at(-1).includes(label))
+    assert.equal(stdout.includes('With presenter notes'), speaker)
+    assert.equal(stdout.includes('PRIVATE_PRESENTER_MARKER'), speaker)
+  }
   const require = createRequire(import.meta.url)
   const { PDFDocument } = createRequire(require.resolve('@slidev/cli/bin/slidev.mjs'))('pdf-lib')
   const pdf = await PDFDocument.load(originalPDF)
@@ -241,8 +267,14 @@ fonts:
     assert.match(await devPage.locator('main').innerText(), /PRIVATE_SOLUTION_MARKER/)
     assert.match(await devPage.locator('main').innerText(), /PRIVATE_FOOTNOTE_MARKER/)
     assert.doesNotMatch(await devPage.locator('main').innerText(), /PRIVATE_PRESENTER_MARKER/)
+    await devPage.locator('[data-notes-ready="true"]').waitFor()
+    await checkFootnoteLinks(devPage)
+    await clickRepeatedFootnote(devPage)
     await writeFile(entry, source.replace('Shared content remains readable.', 'UPDATED_SHARED_CONTENT'))
     await devPage.getByText('UPDATED_SHARED_CONTENT', { exact: true }).waitFor()
+    await devPage.locator('[data-notes-ready="true"]').waitFor()
+    await checkFootnoteLinks(devPage)
+    await clickRepeatedFootnote(devPage)
     await devPage.goto(`http://localhost:${devPort}/#/1`)
     await devPage.locator('#slide-content .slidev-page-1 .footnote-item').filter({ hasText: 'SLIDE_FOOTNOTE_MARKER' }).waitFor()
     const teacherLink = devPage.locator('#slide-content .slidev-page-1 footer a.beamer-nav-button')
@@ -274,6 +306,7 @@ fonts:
     await writeFile(entry, source)
     await devPage.goto(`http://localhost:${devPort}/?print=true&speakerNotes=true#/lecture-notes`)
     await devPage.locator('[data-notes-ready="true"]').waitFor()
+    await checkFootnoteLinks(devPage)
     assert.match(await devPage.locator('.notes-speaker').innerText(), /PRIVATE_PRESENTER_MARKER/)
     assert.match(await devPage.locator('.notes-reading-body').innerText(), /Expanded public explanation[\s\S]*PRIVATE_SOLUTION_MARKER/)
 

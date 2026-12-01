@@ -101,7 +101,7 @@ pnpm exec scholarly notes export slides.md --audience teacher --speaker-notes
 
 - Preview: port 3030, `/lecture-notes?print=true`; use `--port` to change it.
 - Static website: `dist/notes-site/`, with separate `slides/` and static `notes/` directories.
-- PDFs: `dist/notes-student.pdf` or `dist/notes-teacher.pdf`.
+- PDFs: `dist/notes-student.pdf` and `dist/notes-teacher.pdf`. Adding `--speaker-notes` writes `dist/notes-teacher-speaker-notes.pdf`.
 - All commands default to the student edition. Teacher-only blocks appear with `--audience teacher`; presenter comments require the additional `--speaker-notes` build/export flag.
 - `--output` changes the build directory or PDF path. `--base /course/` supports subpath deployment. `--paper letter` changes the PDF paper size.
 - Development hash routing uses `/?print=true#/lecture-notes`.

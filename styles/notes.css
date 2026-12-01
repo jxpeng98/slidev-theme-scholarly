@@ -30,6 +30,7 @@ html.scholarly-notes-mode body, html.scholarly-notes-mode #app { overflow: visib
 .notes-outline a span { font-variant-numeric: tabular-nums; color: var(--notes-muted); }
 .notes-outline p { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--notes-rule); color: var(--notes-muted); }
 .scholarly-notes main { min-width: 0; }
+.scholarly-notes :is(main,.footnote-item,.footnote-ref) { scroll-margin-top: 112px; }
 .notes-cover { border-bottom: 1px solid var(--notes-rule); padding-bottom: 28px; }
 .notes-cover h1 { font-size: 48px; line-height: 1.22; font-weight: 600; color: var(--notes-accent); margin: 0 0 18px; text-wrap: balance; }
 .notes-subtitle { font-size: 22px; margin: 0 0 24px; }

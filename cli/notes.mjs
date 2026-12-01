@@ -192,7 +192,7 @@ export async function runNotes(requested) {
   }
   if (options.command === 'build') return publishSite(entry, options)
   if (options.command !== 'export') throw new Error('Use notes dev, notes build or notes export.')
-  let output = options.output || `dist/notes-${options.audience}.pdf`
+  let output = options.output || `dist/notes-${options.audience}${options.speakerNotes ? '-speaker-notes' : ''}.pdf`
   if (!output.toLowerCase().endsWith('.pdf')) output += '.pdf'
   output = path.resolve(cwd, output)
   if (output === entry) throw new Error('PDF output must not replace the source file.')
@@ -216,7 +216,7 @@ export function printNotesHelp(cliName = 'scholarly') {
 
   dev     Preview slides and /lecture-notes from the same Markdown (port 3030)
   build   Publish separate slides/ and static notes/ in dist/notes-site
-  export  Export lecture notes to dist/notes-<audience>.pdf
+  export  Export lecture notes to dist/notes-<audience>[-speaker-notes].pdf
 
   --audience student|teacher   Default: student; filter reading blocks from the other edition before compiling
   --port number                Preview port (dev only)

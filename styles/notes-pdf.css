@@ -33,7 +33,7 @@ html, body { margin: 0 !important; padding: 0 !important; }
 .notes-section-number { margin-right: .5em; }
 .notes-section h2, .notes-subsection-heading, .notes-unit-heading, .notes-source h1, .notes-source h2, .notes-source h3, .notes-source h4, .theorem-header { break-after: avoid; break-inside: avoid; }
 .notes-source tr, .notes-source figure, .notes-source .katex-display, .notes-slide-frame { break-inside: avoid; }
-.notes-source table, .notes-source .theorem-box, .notes-source .slidev-katex-wrapper, .notes-source p:has(> .katex-display) { break-inside: avoid; }
+.notes-source .notes-pdf-keep-table, .notes-source .theorem-box, .notes-source .slidev-katex-wrapper, .notes-source p:has(> .katex-display) { break-inside: avoid; }
 .notes-source p:has(+ p > .katex-display), .notes-source p:has(+ table), .notes-source p:has(+ .slidev-katex-wrapper), .notes-source p:has(+ .theorem-box) { break-after: avoid; }
 .notes-break-before { break-before: page; }
 .notes-pdf-toc { margin: 4mm 0 5mm; padding-bottom: 3mm; border-bottom: .5pt solid var(--notes-rule); }

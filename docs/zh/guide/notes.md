@@ -98,6 +98,7 @@ pnpm exec scholarly notes export slides.md --audience teacher --speaker-notes
 | `build` | `dist/notes-site/`，包含独立的 `slides/` 和静态 `notes/` |
 | `export` | `dist/notes-student.pdf` |
 | `export --audience teacher` | `dist/notes-teacher.pdf` |
+| `export --audience teacher --speaker-notes` | `dist/notes-teacher-speaker-notes.pdf` |
 
 所有命令默认使用学生版。`--audience teacher` 选择讲师版，`--speaker-notes` 在讲师网站或 PDF 中附入演讲者备注。讲师专属 `Notes` 不需要这个附加参数。
 

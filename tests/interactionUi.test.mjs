@@ -40,11 +40,11 @@ test('outline navigation restores presentation focus after closing the panel', (
   assert.match(navigateToSlideBody, /await nav\.go\(slideNo\)[\s\S]*restorePresentationFocus\(\)/)
 })
 
-test('closing the outline panel after slide preview restores presentation focus', () => {
+test('dismissing the outline panel restores trigger focus', () => {
   const closePanelBody = extractConstFunctionBody(files.footerToc, 'closePanel')
   const togglePanelBody = extractConstFunctionBody(files.footerToc, 'togglePanel')
 
-  assert.match(closePanelBody, /await restorePresentationFocus\(\)/)
+  assert.match(closePanelBody, /triggerRef\.value\?\.focus\(/)
   assert.match(togglePanelBody, /if \(isOpen\.value\) \{[\s\S]*await closePanel\(\)[\s\S]*return/)
 })
 

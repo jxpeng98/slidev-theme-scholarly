@@ -5,6 +5,7 @@
   >
     <button
       type="button"
+      ref="triggerRef"
       class="beamer-nav-button beamer-nav-button-toc"
       :class="{ 'is-active': isOpen }"
       :aria-expanded="isOpen ? 'true' : 'false'"
@@ -30,6 +31,7 @@
       <button
         v-if="isOpen"
         type="button"
+        tabindex="-1"
         class="footer-toc-backdrop"
         :aria-label="labels.close"
         @click="closePanel()"
@@ -44,7 +46,8 @@
         class="footer-toc-panel"
         :aria-label="labels.title"
         role="dialog"
-        aria-modal="false"
+        aria-modal="true"
+        @keydown.tab="trapTab"
       >
         <div class="footer-toc-panel-header">
           <div class="footer-toc-panel-heading">
@@ -201,6 +204,7 @@ interface TocSectionGroup extends FooterTocSectionGroup {
 }
 
 const panelOpen = ref<boolean | null>(null)
+const triggerRef = ref<HTMLButtonElement | null>(null)
 const panelRef = ref<HTMLElement | null>(null)
 const previewVisible = ref(false)
 const previewTargetNo = ref<number | null>(null)
@@ -540,8 +544,10 @@ const closePanel = async (restoreFocus = true) => {
   previewAnchorEl.value = null
   previewAnchorRect.value = null
 
-  if (restoreFocus)
-    await restorePresentationFocus()
+  if (restoreFocus) {
+    await nextTick()
+    triggerRef.value?.focus({ preventScroll: true })
+  }
 }
 
 const scrollToPreviewNo = async (slideNo: number | null, block: ScrollLogicalPosition = 'center') => {
@@ -572,7 +578,26 @@ const togglePanel = async () => {
   }
 
   panelOpen.value = true
+}
+
+watch(panelRef, async (panel) => {
+  if (!panel?.getClientRects().length) return
   await scrollToActiveItem()
+  if (panel !== panelRef.value || !isOpen.value) return
+  const target = panelRef.value?.querySelector<HTMLButtonElement>(`[data-preview-no="${currentOutlineTargetNo.value}"]`)
+    ?? panelRef.value?.querySelector<HTMLButtonElement>('button')
+  target?.focus({ preventScroll: true })
+})
+
+function trapTab(event: KeyboardEvent) {
+  const buttons = panelRef.value?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')
+  if (!buttons?.length) return
+  const first = buttons[0], last = buttons[buttons.length - 1]
+  if (event.shiftKey ? document.activeElement === first : document.activeElement === last) {
+    event.preventDefault()
+    const target = event.shiftKey ? last : first
+    target.focus()
+  }
 }
 
 const navigateToSlide = async (slideNo: number) => {
