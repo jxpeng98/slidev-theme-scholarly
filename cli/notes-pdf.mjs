@@ -213,7 +213,7 @@ export async function renderNotesPDF(source, options = {}) {
         }
       }
       const toc = [...document.querySelectorAll('.pagedjs_pages .notes-pdf-toc a')].map(link => {
-        const target = document.querySelector(`.pagedjs_pages ${link.getAttribute('href')}`)
+        const target = document.querySelector(`.pagedjs_pages #${CSS.escape(link.getAttribute('href').slice(1))}`)
         const page = target?.closest('.pagedjs_page')
         return { title: link.textContent.trim(), page: Number(page?.dataset.pageNumber || 0) }
       })

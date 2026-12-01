@@ -57,7 +57,11 @@ Answer footnote.[^key]
 
 <Notes audience="student">STUDENT_READING_MARKER</Notes>
 
-<!-- PRIVATE_PRESENTER_MARKER -->
+<!--
+PRIVATE_PRESENTER_MARKER <sup class="footnote-ref"><a href="#fn1" id="fnref1">1</a></sup>
+
+<section class="footnotes"><ol><li id="fn1" class="footnote-item">PRIVATE_PRESENTER_FOOTNOTE <a href="#fnref1" class="footnote-backref">↩</a></li></ol></section>
+-->
 
 ---
 layout: quote
@@ -66,7 +70,9 @@ notes:
 ---
 # Preserved layout
 
-A quotation retains its original presentation layout.
+A quotation retains its original presentation layout.[^quote] Repeated citation.[^quote]
+
+[^quote]: QUOTATION_FOOTNOTE_MARKER
 
 <HandoutNotes>
 
@@ -90,6 +96,19 @@ async function command(args, label, success = true) {
   await writeFile(path.join(artifacts, `${label}.log`), log)
   assert.equal(code === 0, success, `${label}: ${log.slice(-2500)}`)
   return log
+}
+async function checkFootnoteLinks(page) {
+  const links = await page.locator('.footnote-ref a,.footnote-backref').evaluateAll(anchors => anchors.map(anchor => {
+    const url = new URL(anchor.href)
+    const id = decodeURIComponent(url.hash.slice(1))
+    const targets = document.querySelectorAll('#' + CSS.escape(id))
+    const target = targets[0]
+    return { href: anchor.getAttribute('href'), valid: url.pathname === location.pathname && targets.length === 1
+      && target.closest('.notes-source') === anchor.closest('.notes-source')
+      && target.closest('.notes-speaker') === anchor.closest('.notes-speaker') }
+  }))
+  assert.ok(links.length >= 4, 'expected multiple footnote calls and backlinks')
+  assert.deepEqual(links.filter(link => !link.valid), [])
 }
 try {
   const components = path.join(fixture, 'components')
@@ -131,6 +150,12 @@ fonts:
   await rm(components, { recursive: true })
   await writeFile(entry, source)
   const site = path.join(fixture, 'site')
+  await mkdir(site)
+  const sentinel = path.join(site, '.keep')
+  await writeFile(sentinel, 'unmanaged content')
+  assert.match(await command(['build', entry, '--output', site], 'unmanaged-output', false), /unmanaged directory/)
+  assert.equal(await readFile(sentinel, 'utf8'), 'unmanaged content')
+  await rm(sentinel)
   await command(['build', entry, '--base', '/course/', '--output', site], 'edge-build')
   server = await preview({ configFile: false, root, base: '/course/', build: { outDir: site }, preview: { host: '127.0.0.1', port: 0 } })
   const port = server.httpServer.address().port
@@ -138,11 +163,13 @@ fonts:
   const resourceErrors = []
   page.on('requestfailed', request => resourceErrors.push(request.url()))
   await page.goto(`http://127.0.0.1:${port}/course/notes/index.html`)
+  await checkFootnoteLinks(page)
   assert.equal(await page.locator('.notes-toolbar > a').innerText(), '← Back to slides')
   assert.equal(await page.locator('.scholarly-notes').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(250, 248, 245)')
   assert.match(await page.locator('[data-source-slide="1"] [data-notes-audience="all"]').innerText(), /Expanded public explanation/)
   await page.goto(`http://127.0.0.1:${port}/course/notes/section-2.html#fallback`)
   await page.locator('[data-notes-ready="true"]').waitFor()
+  await checkFootnoteLinks(page)
   assert.equal(await page.locator('.notes-unit').count(), 1)
   assert.equal(await page.locator('[data-source-slide="2"]').getAttribute('data-notes-render'), 'slide')
   assert.match(await page.locator('#handout-notes-2').innerText(), /Expanded fallback/)
@@ -252,7 +279,7 @@ fonts:
 
     const unified = source
       .replace('lang: en', 'lang: en\nthemeConfig:\n  presentationControls: true')
-      .replace('notes:\n  id: shared\n  section: First section', 'section: First section\nsubsection: Starting points\nnotes:\n  id: shared')
+      .replace('notes:\n  id: shared\n  section: First section', 'section: First section\nsubsection: Starting points\nnotes:\n  id: shared:unit')
       .replace('layout: quote\nnotes:', 'layout: quote\nsubsection: Worked example\nnotes:')
       .replace('notes: false', 'layout: section\nsection: Second section\nnotes: false')
       + `\n---\nlayout: default\nsubsection: Continuation\nnotes:\n  id: inherited\n---\n# Inherited content\n\nThis page inherits the omitted chapter boundary.\n\n---\nlayout: section\nappendix: true\nnotes: false\n---\n# First section\n\n---\nlayout: default\nsubsection: Appendix detail\nnotes:\n  id: appendix-detail\n---\n# Extended content\n\nThe appendix reuses a chapter title without merging it into the main text.\n`
@@ -277,7 +304,8 @@ fonts:
     const unifiedPage = await unifiedContext.newPage()
     try {
       await unifiedPage.goto(`${origin}notes/print.html`)
-      assert.deepEqual(await unifiedPage.locator('.notes-unit').evaluateAll(els => els.map(el => el.id)), ['shared', 'fallback', 'inherited', 'appendix-detail'])
+      await checkFootnoteLinks(unifiedPage)
+      assert.deepEqual(await unifiedPage.locator('.notes-unit').evaluateAll(els => els.map(el => el.id)), ['shared:unit', 'fallback', 'inherited', 'appendix-detail'])
       assert.equal(await unifiedPage.locator('.notes-outline a').count(), 7)
       assert.match(await unifiedPage.locator('main').innerText(), /PRIVATE_SOLUTION_MARKER/)
       assert.doesNotMatch(await unifiedPage.locator('main').innerText(), /PRIVATE_PRESENTER_MARKER|OMITTED_NOTES_UNIT/)
@@ -285,7 +313,7 @@ fonts:
       const links = await unifiedPage.locator('.notes-outline a').evaluateAll(els => els.map(el => el.href))
       for (const href of links) {
         await unifiedPage.goto(href)
-        const id = new URL(href).hash.slice(1)
+        const id = decodeURIComponent(new URL(href).hash.slice(1))
         assert.equal(await unifiedPage.locator(`[id="${id}"]`).count(), 1)
       }
       await unifiedPage.goto(`${origin}notes/section-3.html#appendix-detail`)
@@ -303,13 +331,21 @@ fonts:
       assert.equal(result.toc.length, 7, 'PDF includes chapters and subchapters with real page targets')
       assert.ok(result.toc.every(item => item.page >= 1 && item.page <= result.pages))
       assert.equal(result.footnotes, 3, 'teacher edition includes the authored solution footnote')
-      await writeFile(path.join(artifacts, 'unified-structure.pdf'), result.pdf)
+      const pdfFile = path.join(artifacts, 'unified-structure.pdf')
+      await writeFile(pdfFile, result.pdf)
+      const { stdout } = await promisify(execFile)('pdftotext', ['-layout', pdfFile, '-'])
+      const startingPoints = result.toc.find(item => item.title.includes('Starting points'))
+      assert.match(stdout, new RegExp(`Starting points[^\\S\\n]+${startingPoints.page}\\b`), 'PDF contents print the page number for a colon-containing target')
       await writeFile(path.join(artifacts, 'unified-structure.json'), JSON.stringify(result, (key, value) => key === 'pdf' ? undefined : value, 2))
       await unifiedPage.screenshot({ path: path.join(artifacts, 'unified-structure.png'), fullPage: true })
       assert.equal(await readFile(entry, 'utf8'), unified)
     } finally { await unifiedContext.close() }
-    await command(['build', entry, '--audience', 'teacher', '--speaker-notes', '--output', unifiedSite], 'teacher-with-presenter-notes')
-    assert.match(await readFile(path.join(unifiedSite, 'notes/print.html'), 'utf8'), /PRIVATE_PRESENTER_MARKER/)
+    await command(['build', entry, '--audience', 'teacher', '--speaker-notes', '--base', '/course/', '--output', unifiedSite], 'teacher-with-presenter-notes')
+    const teacherPage = await browser.newPage()
+    await teacherPage.goto(`${origin}notes/print.html`)
+    assert.match(await teacherPage.locator('.notes-speaker .footnote-item').innerText(), /PRIVATE_PRESENTER_FOOTNOTE/)
+    await checkFootnoteLinks(teacherPage)
+    await teacherPage.close()
 
   } finally {
     await writeFile(path.join(artifacts, 'edge-dev.log'), devLog)

@@ -1,7 +1,7 @@
 import path from 'node:path'
 import { createRequire } from 'node:module'
 import { spawn } from 'node:child_process'
-import { stat, mkdir, mkdtemp, writeFile, rename, rm } from 'node:fs/promises'
+import { stat, lstat, mkdir, mkdtemp, readdir, rmdir, writeFile, rename, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { randomUUID } from 'node:crypto'
 import { loadExportRuntime } from './overflow.mjs'
@@ -78,10 +78,12 @@ async function buildSite(entry, out, requested) {
 /** Publish only to an empty directory or a previous Notes build; failed builds leave it intact. */
 async function publishSite(entry, requested) {
   const output = path.resolve(requested.cwd, requested.output || 'dist/notes-site')
-  const existing = await stat(output).catch(() => null)
-  if (existing && (!existing.isDirectory() || !await stat(path.join(output, '.scholarly-notes.json')).catch(() => null)))
-    throw new Error(`Refusing to replace an unmanaged directory: ${output}. Choose an empty output path.`)
   if (entry === output || entry.startsWith(output + path.sep)) throw new Error('Notes output must not contain its source file.')
+  const existing = await lstat(output).catch(error => { if (error.code !== 'ENOENT') throw error })
+  const contents = existing?.isDirectory() ? await readdir(output, { withFileTypes: true }) : []
+  const managed = contents.some(file => file.name === '.scholarly-notes.json' && file.isFile())
+  if (existing && !managed && (!existing.isDirectory() || contents.length))
+    throw new Error(`Refusing to replace an unmanaged directory: ${output}. Choose an empty output path.`)
   await mkdir(path.dirname(output), { recursive: true })
   const stage = await mkdtemp(path.join(path.dirname(output), '.notes-build-'))
   const backup = `${output}.previous-${randomUUID()}`
@@ -95,10 +97,17 @@ async function publishSite(entry, requested) {
       { SCHOLARLY_BUILD_TARGET: 'slides', SCHOLARLY_NOTES_LINKS: JSON.stringify(links) })
     await writeFile(path.join(stage, 'index.html'), '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=slides/"><title>Course notes</title></head><body><a href="notes/">Read course notes</a> · <a href="slides/">Slides</a></body></html>')
     await writeFile(path.join(stage, '.scholarly-notes.json'), JSON.stringify({ audience: requested.audience, version: 2, format: 'split-static' }))
-    if (existing) await rename(output, backup)
+    if (managed) await rename(output, backup)
+    // Windows cannot rename over an empty directory. rmdir refuses newly added contents.
+    else if (existing && process.platform === 'win32') await rmdir(output)
     try { await rename(stage, output) }
-    catch (error) { if (existing) await rename(backup, output); throw error }
-    if (existing) await rm(backup, { recursive: true, force: true })
+    catch (error) {
+      if (managed) await rename(backup, output)
+      else if (existing && process.platform === 'win32')
+        await mkdir(output).catch(err => { if (err.code !== 'EEXIST') throw err })
+      throw error
+    }
+    if (managed) await rm(backup, { recursive: true, force: true })
     console.log(`[notes] Built ${output}; static reading pages: ${base}notes/; presentation: ${base}slides/.`)
     return { output }
   } finally { await rm(stage, { recursive: true, force: true }) }

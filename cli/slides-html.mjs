@@ -93,7 +93,7 @@ export async function exportSlidesHtml(entry, requested = {}) {
       if (requested.wait ?? 300) await page.waitForTimeout(requested.wait ?? 300)
       if (await slide.locator('iframe,video,audio,input,select,textarea').count()) throw new Error(`Slide ${no} contains media or form controls. Provide a static alternative for offline HTML, or use scholarly build.`)
       if (!requested.skipOverflowCheck) for (const finding of await slide.evaluate(findContentOverflows)) findings.push({ slide: no, ...finding })
-      const text = await slide.evaluate(element => {
+      const { text, heading } = await slide.evaluate(element => {
         const replacements = [...element.querySelectorAll('.katex')].map(math => {
           const original = math.closest('.katex-display') || math
           const tex = math.querySelector('annotation[encoding="application/x-tex"]')?.textContent
@@ -105,10 +105,9 @@ export async function exportSlidesHtml(entry, requested = {}) {
         }).filter(Boolean)
         const text = element.innerText
         for (const { original, replacement } of replacements) replacement.replaceWith(original)
-        return text
+        return { text, heading: element.querySelector('h1,h2')?.textContent.trim() }
       })
-      const heading = await slide.locator('h1,h2').first().textContent().catch(() => '')
-      captured.push({ no, title: heading?.trim() || `Slide ${no}`, text, width, height, png: (await frame.screenshot({ type: 'png', animations: 'disabled' })).toString('base64') })
+      captured.push({ no, title: heading || `Slide ${no}`, text, width, height, png: (await frame.screenshot({ type: 'png', animations: 'disabled' })).toString('base64') })
     }
     if (errors.length) throw new Error(`HTML export failed to render: ${[...new Set(errors)].join('; ')}`)
     if (!requested.skipOverflowCheck) printOverflowReport({ slidesChecked: captured.length, findings })
