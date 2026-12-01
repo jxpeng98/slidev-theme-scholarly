@@ -6,6 +6,25 @@ import { chromium } from 'playwright-chromium'
 import { preview } from 'vite'
 import { createServer, resolveOptions } from '@slidev/cli'
 
+async function checkReadingFlow(page, media) {
+  await page.emulateMedia({ media })
+  const bodies = await page.locator('.notes-flow .notes-reading-body').evaluateAll(elements =>
+    elements.map(element => {
+      const body = element.getBoundingClientRect()
+      const frame = element.closest('.slidev-page').getBoundingClientRect()
+      return { top: body.top, bottom: body.bottom, height: body.height, frameHeight: frame.height }
+    }))
+  const label = `Live notes at ${page.viewportSize().width}px (${media})`
+  assert.ok(bodies.length >= 2, `${label}: expected adjacent reading bodies`)
+  for (const [index, body] of bodies.entries()) {
+    assert.ok(body.height > 0 && body.frameHeight + 1 >= body.height,
+      `${label}: frame ${index + 1} is ${body.frameHeight}px for a ${body.height}px body`)
+    if (index > 0)
+      assert.ok(body.top >= bodies[index - 1].bottom - 1, `${label}: bodies ${index} and ${index + 1} overlap`)
+  }
+  console.log(`${label}: ${bodies.length} bodies fit their frames without overlap`)
+}
+
 const output = path.resolve('artifacts/classroom')
 await mkdir(output, { recursive: true })
 const servers = []
@@ -53,6 +72,15 @@ try {
     await page.locator('.notes-unit').first().waitFor()
     await page.waitForFunction(() => !document.querySelector('[data-notes-ready="false"]'))
     assert.doesNotMatch(await page.locator('.scholarly-notes').innerText(), /PRIVATE_/)
+    if (name === 'dev') {
+      const desktop = page.viewportSize()
+      await checkReadingFlow(page, 'screen')
+      await page.setViewportSize({ width: 390, height: 844 })
+      await checkReadingFlow(page, 'screen')
+      await page.setViewportSize(desktop)
+      await checkReadingFlow(page, 'print')
+      await page.emulateMedia({ media: null })
+    }
     const back = page.locator('.notes-toolbar > a')
     await page.waitForFunction(href => document.querySelector('.notes-toolbar > a')?.href === href, before)
     await page.evaluate(() => scrollTo(0, 250))

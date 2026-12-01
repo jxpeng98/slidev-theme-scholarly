@@ -46,6 +46,8 @@ html.scholarly-notes-mode body, html.scholarly-notes-mode #app { overflow: visib
 .notes-unit-heading > a { font: 12px/1.6 var(--scholarly-font-sans, sans-serif); color: var(--notes-muted); }
 .notes-flow > .print-slide-container { width: auto !important; height: auto !important; overflow: visible; position: static; transform: none; break-after: auto; background: transparent; }
 .notes-flow .slidev-page { width: auto; height: auto; position: static; scale: none; user-select: text !important; }
+/* Let reflowed prose determine the height of Slidev's size-contained print page. */
+.notes-source > .notes-flow > .print-slide-container > .slidev-page { contain: none; }
 .notes-reading-body > h1:first-of-type { display: none; }
 .notes-reading-body :is(h1,h2,h3,h4,h5,h6), .notes-supplement :is(h1,h2,h3,h4,h5,h6) { font-family: inherit; line-height: 1.45; font-weight: 600; color: var(--notes-ink); margin: 1.6em 0 .6em; break-after: avoid; }
 .notes-reading-body :is(h1,h2), .notes-supplement :is(h1,h2) { font-size: 1.3em; }
