@@ -458,6 +458,7 @@
   "Lecture notes": "阅读讲义",
   "Preview lecture notes": "预览阅读讲义",
   "Build lecture notes website": "构建阅读讲义网站",
+  "Choose the output folder for the lecture notes website": "选择阅读讲义网站的输出文件夹",
   "Choose the slide file to export": "选择要导出的幻灯片文件",
   "Export Student HTML": "导出学生 HTML",
   "Offline final slides and text; no Notes or animations": "离线阅读最终画面与文本，不含讲义或动画",

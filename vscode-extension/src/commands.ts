@@ -858,6 +858,15 @@ async function runSlidesHtmlAction(): Promise<void> {
   await runCliArgs(['export', entry, '--format', 'html', '--output', output.fsPath], 'export student HTML');
 }
 
+// Mirrors the CLI defaults: teacher copies go to private/, which the course starters keep out of Git.
+function teachingOutput(command: 'build' | 'export' | 'handout', entry: string, audience: string, speakerNotes: boolean): string {
+  const edition = `${audience}${speakerNotes ? '-speaker-notes' : ''}`;
+  const teacher = audience === 'teacher';
+  if (command === 'build') return teacher ? `private/notes-site-${edition}` : 'dist/notes-site';
+  if (command === 'export') return `${teacher ? 'private' : 'dist'}/notes-${edition}.pdf`;
+  return `${teacher ? 'private/' : ''}${path.basename(entry, path.extname(entry))}-handout-${edition}.pdf`;
+}
+
 async function runTeachingAction(command: 'dev' | 'build' | 'export' | 'handout'): Promise<void> {
   const entry = await chooseSlideFile();
   if (!entry) return;
@@ -868,6 +877,16 @@ async function runTeachingAction(command: 'dev' | 'build' | 'export' | 'handout'
   if (!audience) return;
   const handout = command === 'handout';
   const args = [...(handout ? ['handout'] : ['notes', command]), entry, '--audience', audience.value];
+  let speakerNotes = false;
+  if (command !== 'dev' && audience.value === 'teacher') {
+    const speaker = await vscode.window.showQuickPick([
+      { label: t('Exclude presenter notes'), value: false },
+      { label: t('Include presenter notes'), value: true }
+    ], { placeHolder: t('Presenter notes in the teacher edition') });
+    if (!speaker) return;
+    speakerNotes = speaker.value;
+    if (speakerNotes) args.push('--speaker-notes');
+  }
   if (handout) {
     const paper = await vscode.window.showQuickPick([
       { label: 'A4', value: 'a4' }, { label: 'Letter', value: 'letter' }
@@ -875,20 +894,16 @@ async function runTeachingAction(command: 'dev' | 'build' | 'export' | 'handout'
     if (!paper) return;
     args.push('--paper', paper.value);
   }
-  if (command === 'export' || handout) {
-    const output = await vscode.window.showSaveDialog({
-      filters: { PDF: ['pdf'] }, saveLabel: handout ? t('Export handout PDF') : t('Export lecture notes PDF')
-    });
+  if (command !== 'dev') {
+    const suggested = teachingOutput(command, entry, audience.value, speakerNotes);
+    const output = command === 'build'
+      ? await vscode.window.showInputBox({ prompt: t('Choose the output folder for the lecture notes website'), value: suggested })
+      : (await vscode.window.showSaveDialog({
+        defaultUri: vscode.Uri.file(path.join(getPreferredWorkspaceCwd() || path.dirname(entry), suggested)),
+        filters: { PDF: ['pdf'] }, saveLabel: handout ? t('Export handout PDF') : t('Export lecture notes PDF')
+      }))?.fsPath;
     if (!output) return;
-    args.push('--output', output.fsPath);
-  }
-  if (command !== 'dev' && audience.value === 'teacher') {
-    const speaker = await vscode.window.showQuickPick([
-      { label: t('Exclude presenter notes'), value: false },
-      { label: t('Include presenter notes'), value: true }
-    ], { placeHolder: t('Presenter notes in the teacher edition') });
-    if (!speaker) return;
-    if (speaker.value) args.push('--speaker-notes');
+    args.push('--output', output);
   }
   await runCliArgs(args, handout ? 'handout' : `notes ${command}`);
 }
