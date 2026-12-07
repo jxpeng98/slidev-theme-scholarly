@@ -35,6 +35,13 @@ async function assertKeysNavigate(page, label) {
   await page.waitForURL(url => url.href === at)
 }
 
+// Outlast a smooth scroll so a late re-centring cannot slip between polls.
+async function assertStays(page, predicate, label) {
+  await page.waitForFunction(predicate)
+  await page.waitForTimeout(600)
+  assert.ok(await page.evaluate(predicate), `${label} did not hold`)
+}
+
 const output = path.resolve('artifacts/classroom')
 await mkdir(output, { recursive: true })
 const servers = []
@@ -91,16 +98,17 @@ try {
       await checkReadingFlow(page, 'print')
       await page.emulateMedia({ media: null })
     }
+    const atContent = () => {
+      const title = document.querySelector('.notes-cover h1').getBoundingClientRect()
+      const toolbar = document.querySelector('.notes-toolbar').getBoundingClientRect()
+      return title.top >= toolbar.bottom - 1 && title.bottom <= innerHeight && document.activeElement?.id === 'notes-content'
+    }
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 900 })
       for (const selector of ['.notes-skip', '.notes-end > a']) {
         await page.locator(selector).focus()
         await page.keyboard.press('Enter')
-        await page.waitForFunction(() => {
-          const title = document.querySelector('.notes-cover h1').getBoundingClientRect()
-          const toolbar = document.querySelector('.notes-toolbar').getBoundingClientRect()
-          return title.top >= toolbar.bottom - 1 && title.bottom <= innerHeight && document.activeElement?.id === 'notes-content'
-        })
+        await assertStays(page, atContent, `${name} ${selector} at ${width}px`)
       }
     }
     await page.setViewportSize({ width: 1440, height: 900 })
@@ -113,7 +121,7 @@ try {
     await page.waitForURL(before)
     await bar.waitFor()
     await bar.getByRole('link', { name: '阅读讲义', exact: true }).click()
-    await page.waitForFunction(() => Math.abs(scrollY - 250) < 10)
+    await assertStays(page, () => Math.abs(scrollY - 250) < 10, `${name} reading position`)
     await page.locator('.notes-toolbar > a').click()
     await bar.waitFor()
     const trigger = bar.locator('.beamer-nav-button-toc')

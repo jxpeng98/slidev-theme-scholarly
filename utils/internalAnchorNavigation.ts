@@ -802,6 +802,10 @@ export const resolvePendingInternalAnchorNavigation = async (route: RouteLocatio
     return
   }
 
+  // Notes scrolls to its own anchors; centring them here would undo skip links and restored positions.
+  if (route.name === 'scholarly-notes')
+    return
+
   const targetId = getInternalTargetId(route.hash)
   if (!targetId)
     return
