@@ -1,6 +1,6 @@
 # Slidev Theme Scholarly
 
-[Slidev Theme Scholarly](https://scholarly-docs.jxpeng.dev/zh/) 是一套用于论文报告、学位答辩、课程讲义和研究汇报的 Slidev 主题。用 Markdown 编写幻灯片，用布局和组件组织研究内容，再用 BibTeX 管理引用。主题附带命令行工具，也可以搭配 VS Code 插件使用。
+[Slidev Theme Scholarly](https://scholarly-docs.jxpeng.dev/zh/) 是一套用于论文报告、学位答辩、课程讲授和研究汇报的 Slidev 主题。用 Markdown 编写幻灯片，用布局和组件组织研究内容，再用 BibTeX 管理引用。主题附带命令行工具，也可以搭配 VS Code 插件使用。
 
 [![npm](https://img.shields.io/npm/v/slidev-theme-scholarly?label=npm&color=1F4E79)](https://www.npmjs.com/package/slidev-theme-scholarly)
 [![VS Code](https://img.shields.io/visual-studio-marketplace/v/jxpeng98.slidev-scholarly-snippets?label=VS%20Code&color=2E5A88)](https://marketplace.visualstudio.com/items?itemName=jxpeng98.slidev-scholarly-snippets)
@@ -12,7 +12,7 @@
 
 ## 主要功能
 
-- 适用于论文报告、答辩、课程讲义和研究汇报的模板与布局
+- 适用于论文报告、答辩、课程讲授和研究汇报的模板与布局
 - 展示定理、指标、证据、图片和论文摘要的组件
 - BibTeX 引用与参考文献页
 - 配色、字体和浅色/深色显示模式
@@ -96,9 +96,9 @@ pnpm run export
 
 CLI 导出前需要完成一次 Playwright 安装。导出结束后，终端会显示 PDF 路径。`pnpm run build` 会把静态网站写入 `dist/`，再将该目录部署到网站托管服务。详见[导出与部署](https://scholarly-docs.jxpeng.dev/zh/guide/quick-start#check-and-export)。
 
-为现有课件添加配套讲义时，在正文旁用 `<Notes>` 编写补充讲解，用 `pnpm add -D pagedjs` 安装 PDF 排版依赖，再运行 `pnpm exec scholarly notes export slides.md`。答案放在 `<Notes audience="teacher">` 中，用 `--audience teacher` 导出讲师副本；如需收录演讲者备注，再加 `--speaker-notes`。[Notes 指南](https://scholarly-docs.jxpeng.dev/zh/guide/notes)说明章节结构、页码对应关系和两版各自包含的内容。
+为现有课件添加阅读讲义时，在正文旁用 `<Notes>` 编写补充讲解，用 `pnpm add -D pagedjs` 安装 PDF 排版依赖，再运行 `pnpm exec sch notes export slides.md`。答案放在 `<Notes audience="teacher">` 中：`--audience teacher` 把讲师副本导出到 `private/`，`--speaker-notes` 再附入演讲者备注。需要每张幻灯片配一段讲解，或每页打印多张时，改用 `pnpm exec sch handout slides.md`。[阅读讲义指南](https://scholarly-docs.jxpeng.dev/zh/guide/notes)说明章节结构和页码对应关系，[幻灯片讲义指南](https://scholarly-docs.jxpeng.dev/zh/guide/handout)说明讲义选项。
 
-需要授课和分发讲义时，从[课程模板](https://scholarly-docs.jxpeng.dev/zh/guide/workflows/course-lecture)开始。中文选 `course-lecture-zh`，英文选 `course-lecture`。两种模板都可用 `pnpm run share` 将一份 `slides.md` 导出为离线幻灯片和配套阅读 PDF。
+需要授课和分发讲义时，从[课程模板](https://scholarly-docs.jxpeng.dev/zh/guide/workflows/course-lecture)开始。中文选 `course-lecture-zh`，英文选 `course-lecture`。两种模板都可用 `pnpm run share` 将一份 `slides.md` 导出为离线幻灯片和阅读讲义 PDF。
 
 ## 添加到已有 Slidev 项目
 
@@ -124,7 +124,7 @@ pnpm add -D slidev-theme-scholarly
 
 | 目标 | 阅读 |
 |---|---|
-| 准备论文报告、答辩、综述、结果报告或课程讲义 | [学术工作流](https://scholarly-docs.jxpeng.dev/zh/guide/workflows/) |
+| 准备论文报告、答辩、综述、结果报告或课程讲授 | [学术工作流](https://scholarly-docs.jxpeng.dev/zh/guide/workflows/) |
 | 选择整张幻灯片的结构 | [布局](https://scholarly-docs.jxpeng.dev/zh/layouts/) |
 | 添加定理、指标或证据 | [组件](https://scholarly-docs.jxpeng.dev/zh/components/) |
 | 添加 BibTeX 参考文献 | [引用](https://scholarly-docs.jxpeng.dev/zh/components/cite) |

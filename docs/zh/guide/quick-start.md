@@ -36,7 +36,7 @@ pnpm install
 
 CLI 会创建 `slides.md`、`package.json` 和 README；含引用的模板还会带上 `references.bib`。目标文件夹非空时，命令会停止，不会覆盖已有内容。
 
-想换一个起点，可以运行 `npx -y slidev-theme-scholarly template list`。[学术工作流](./workflows/)列出了论文报告、答辩、综述、结果报告和课程讲义的模板选择建议。
+想换一个起点，可以运行 `npx -y slidev-theme-scholarly template list`。[学术工作流](./workflows/)列出了论文报告、答辩、综述、结果报告和课程讲授的模板选择建议。
 
 ## 3. 预览并编写
 
@@ -132,9 +132,9 @@ pnpm run export
 
 终端会显示 PDF 路径。不方便安装浏览器时，也可以在基于 Chromium 的浏览器中打开 Slidev 的 **Export** 页面。PNG、PPTX、页码范围等选项见 [Slidev 导出文档](https://sli.dev/guide/exporting)。
 
-上课并分发配套材料时，使用[课程模板](./workflows/course-lecture)：编辑一份 `slides.md` 后，`pnpm run share` 会生成学生离线 Slides 和配套讲义 PDF。
+上课并分发配套材料时，使用[课程模板](./workflows/course-lecture)：编辑一份 `slides.md` 后，`pnpm run share` 会生成学生离线 Slides 和阅读讲义 PDF。
 
-需要笔记留白、讲师备注或每页多张幻灯片时，使用 [Handout 讲义模式](./handout)：`pnpm exec scholarly handout slides.md`。
+需要笔记留白、讲师备注或每页多张幻灯片时，使用[幻灯片讲义](./handout)：`pnpm exec scholarly handout slides.md`。
 
 ### 构建网站
 

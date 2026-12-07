@@ -197,7 +197,7 @@ Report bugs and feature requests on [GitHub](https://github.com/jxpeng98/slidev-
 
 ### Teaching outputs
 
-**Create project** sets the theme dependency to the version bundled in the extension’s template catalog. In **Scholarly CLI Actions**, choose lecture-notes preview, website or PDF, or export a handout. For handouts, select the edition and paper size. For any teacher PDF or lecture-notes website, choose whether to include presenter notes. The overflow check and exports use the CLI installed in the deck project.
+**Create project** sets the theme dependency to the version bundled in the extension’s template catalog. In **Scholarly CLI Actions**, choose lecture-notes preview, website or PDF, or export a handout. Each action asks for the edition. A teacher website or PDF then asks whether to include presenter notes, and a handout asks for the paper size. Last, choose a folder for the website or a file for the PDF; the suggestion matches the command line and puts teacher copies in `private/`. The overflow check and exports use the CLI installed in the deck project.
 
 ### Export Student HTML
 

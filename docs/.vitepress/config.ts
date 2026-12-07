@@ -102,7 +102,7 @@ const zhSidebar = [
           { text: '学位答辩', link: '/zh/guide/workflows/thesis-defense' },
           { text: '文献综述', link: '/zh/guide/workflows/literature-review' },
           { text: '结果报告', link: '/zh/guide/workflows/results-heavy' },
-          { text: '课程讲义', link: '/zh/guide/workflows/course-lecture' },
+          { text: '课程讲授', link: '/zh/guide/workflows/course-lecture' },
         ],
       },
       {

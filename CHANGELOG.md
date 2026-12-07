@@ -9,10 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Upgrade Slidev and all starter templates to 53.2.1. Node.js 22.22.0 or newer is required.
 - Generate handouts, lecture-notes websites and PDFs, and offline student slides from one deck. Both handouts and lecture notes include presenter comments only with `--audience teacher --speaker-notes`. Lecture-notes PDF export requires the optional `pagedjs` dependency.
+- Write teacher handouts, lecture-notes PDFs and websites to `private/` by default, adding `-speaker-notes` to the name when they include presenter comments. `notes build` refuses to replace a website of another edition, and `notes dev --open` opens the preview in a browser.
+- Number theorems, equations, tables and figures automatically and link to them with `<ScholarlyRef>`. `themeConfig.numbering: section` restarts the counters in each section.
+- Declare `section`, `subsection` and `appendix: true` in slide frontmatter to share one structure across the outline, footer, references and lecture notes. The `toc` layout builds its outline from it, with `depth` and `includeAppendix`, and `appendix-index` lists appendix sections. `themeConfig.pageNumbering: content` leaves structural slides out of the page count.
 - Keep the standard footer by default. Enable the teaching bar with `themeConfig.presentationControls: true`. Reference labels default to English when the deck omits `lang`.
 - Preserve project-defined `Notes` components. Use `HandoutNotes` for reading material in those decks.
-- Fix production navigation to numbered objects and appendix pagination. Slide exports warn and continue if the overflow preflight cannot run. Use `check-overflow --strict` for a blocking check.
-- Add English and Chinese course starters, project-local teaching actions in VS Code, and automated browser checks for teaching outputs.
+- Add `check-overflow` to find headings, formulas, tables and other content clipped by the slide or its footer. `export` runs it first and only warns, including when the check cannot run; use `check-overflow --strict` for a blocking check.
+- Fix production navigation to numbered objects and appendix pagination.
+- Add English and Chinese course starters, project-local teaching actions in VS Code, and automated browser checks for teaching outputs. VS Code now appends whole-slide layouts and paper summaries at the end of the file; components and citations still insert at the cursor.
 
 ## [1.5.0] - 2026-09-18
 

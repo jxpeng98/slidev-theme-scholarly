@@ -25,9 +25,9 @@ pnpm exec scholarly handout slides.md --layout compact --per-page 4
 pnpm exec scholarly handout slides.md --paper letter --range 1,3-8 --output teaching/notes.pdf
 ```
 
-Default filenames are `slides-handout-student.pdf` and `slides-handout-teacher.pdf`. As with standard export, install `@slidev/cli` and `playwright-chromium` in the presentation project, then run `pnpm exec playwright install chromium`.
+The student edition is saved as `slides-handout-student.pdf`. Teacher copies go to `private/`: `slides-handout-teacher.pdf`, or `slides-handout-teacher-speaker-notes.pdf` with presenter notes. Keep `private/` out of Git and out of anything you deploy; the course starters already ignore it. As with standard export, install `@slidev/cli` and `playwright-chromium` in the presentation project, then run `pnpm exec playwright install chromium`.
 
-Students receive the public prose in `Notes`, with no presenter notes. The teacher edition also includes teacher-only reading blocks. Add `--speaker-notes` to include Slidev’s trailing HTML comments. Compact output omits all notes. Teacher handouts require the `notes` layout. Each slide starts a new reading unit; long prose continues across paper pages.
+Students receive the public prose in `Notes`, with no presenter notes. The teacher edition also includes teacher-only reading blocks, each labelled **Teacher only**. Add `--speaker-notes` to include Slidev’s trailing HTML comments; the header then reads “Teacher edition · With presenter notes”. Compact output omits all notes. Teacher handouts require the `notes` layout. Each slide starts a new reading unit; long prose continues across paper pages.
 
 ```markdown
 ---

@@ -80,7 +80,7 @@ notes:
 
 只需分发 PDF 时，直接运行 `notes export`，不必先构建网站，也不用另建讲义项目。备课时用 `notes dev` 同时查看 Slides 和 Notes；需要在线阅读时再用 `notes build`。
 
-项目需要安装 Slidev 和本主题；静态 Notes 构建与 PDF 导出都使用 Playwright Chromium 在构建阶段渲染内容：
+项目需要安装 Slidev 和本主题；静态 Notes 构建与 PDF 导出都使用 Playwright Chromium 在构建阶段渲染内容，读者无需安装：
 
 ```bash
 pnpm add -D @slidev/cli slidev-theme-scholarly playwright-chromium pagedjs
@@ -94,13 +94,16 @@ pnpm exec scholarly notes export slides.md --audience teacher --speaker-notes
 
 | 命令 | 默认结果 |
 | --- | --- |
-| `dev` | 本机端口 3030，打开 `/lecture-notes?print=true` |
+| `dev` | 本机端口 3030，打开 `/lecture-notes?print=true`；加 `--open` 自动打开浏览器 |
 | `build` | `dist/notes-site/`，包含独立的 `slides/` 和静态 `notes/` |
+| `build --audience teacher` | `private/notes-site-teacher/` |
 | `export` | `dist/notes-student.pdf` |
-| `export --audience teacher` | `dist/notes-teacher.pdf` |
-| `export --audience teacher --speaker-notes` | `dist/notes-teacher-speaker-notes.pdf` |
+| `export --audience teacher` | `private/notes-teacher.pdf` |
+| `export --audience teacher --speaker-notes` | `private/notes-teacher-speaker-notes.pdf` |
 
-所有命令默认使用学生版。`--audience teacher` 选择讲师版，`--speaker-notes` 在讲师网站或 PDF 中附入演讲者备注。讲师专属 `Notes` 不需要这个附加参数。
+所有命令默认使用学生版。`--audience teacher` 选择讲师版，`--speaker-notes` 在讲师网站或 PDF 中附入演讲者备注，默认名称随之以 `-speaker-notes` 结尾。讲师专属 `Notes` 不需要这个附加参数，并标有“讲师专用”。讲师版默认写入 `private/`，请勿提交到 Git 或随网站部署；课程模板已将其忽略。
+
+`build` 只替换同一版次的旧构建。输出目录中已有另一版次的网站时，命令会停止，请改用其他 `--output`。
 
 ```bash
 pnpm exec scholarly notes dev slides.md --port 3031
@@ -137,7 +140,7 @@ Slides 在编译前移除全部 `<Notes>` 内容，并排除讲义阅读页面�
 
 增加讲解或答案后，讲义页码可能变化，但来源幻灯片编号和 `notes.id` 不随分页变化。
 
-VS Code 的 **Scholarly CLI Actions** 菜单提供预览讲义、构建讲义网站和导出讲义 PDF。它调用项目中已安装的 `scholarly`，不会为此下载另一个版本。先保存 Markdown，再选择版本与输出文件。
+VS Code 的 **Scholarly CLI Actions** 菜单提供预览讲义、构建讲义网站和导出讲义 PDF。它调用项目中已安装的 `scholarly`，不会为此下载另一个版本。它先保存 Markdown，再依次询问版次、是否附入演讲者备注和输出位置；建议的位置与命令行默认值相同。
 
 ## 打印
 

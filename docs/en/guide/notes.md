@@ -99,12 +99,26 @@ pnpm exec scholarly notes export slides.md
 pnpm exec scholarly notes export slides.md --audience teacher --speaker-notes
 ```
 
-- Preview: port 3030, `/lecture-notes?print=true`; use `--port` to change it.
-- Static website: `dist/notes-site/`, with separate `slides/` and static `notes/` directories.
-- PDFs: `dist/notes-student.pdf` and `dist/notes-teacher.pdf`. Adding `--speaker-notes` writes `dist/notes-teacher-speaker-notes.pdf`.
-- All commands default to the student edition. Teacher-only blocks appear with `--audience teacher`; presenter comments require the additional `--speaker-notes` build/export flag.
-- `--output` changes the build directory or PDF path. `--base /course/` supports subpath deployment. `--paper letter` changes the PDF paper size.
-- Development hash routing uses `/?print=true#/lecture-notes`.
+| Command | Default result |
+| --- | --- |
+| `dev` | Port 3030, opening `/lecture-notes?print=true`; add `--open` to launch a browser |
+| `build` | `dist/notes-site/`, with separate `slides/` and static `notes/` directories |
+| `build --audience teacher` | `private/notes-site-teacher/` |
+| `export` | `dist/notes-student.pdf` |
+| `export --audience teacher` | `private/notes-teacher.pdf` |
+| `export --audience teacher --speaker-notes` | `private/notes-teacher-speaker-notes.pdf` |
+
+All commands default to the student edition. `--audience teacher` selects the teacher edition, and `--speaker-notes` adds presenter comments to a teacher website or PDF; default names then end in `-speaker-notes`. Teacher-only `Notes` need no extra flag and are labelled **Teacher only**. Teacher editions go to `private/` by default. Keep that folder out of Git and out of anything you deploy; the course starters already ignore it.
+
+`build` only replaces an earlier build of the same edition. If the output folder holds a site for another edition, the command stops; choose another `--output`.
+
+```bash
+pnpm exec scholarly notes dev slides.md --port 3031
+pnpm exec scholarly notes build slides.md --base /course/ --output dist/course-notes
+pnpm exec scholarly notes export slides.md --paper letter --output teaching/notes.pdf
+```
+
+Development hash routing uses `/?print=true#/lecture-notes`. The published folder looks like this:
 
 ```text
 dist/notes-site/
@@ -121,7 +135,19 @@ The presentation build removes all Notes blocks before compilation and excludes 
 
 Development uses `/lecture-notes`. After publication the reader is under `notes/`, alongside the presentation under `slides/`. Slidev’s presenter view uses `/presenter/1` and native comments use `/notes` inside the presentation.
 
-The VS Code **Scholarly CLI Actions** menu provides **Preview lecture notes**, **Build lecture notes website** and **Export lecture notes PDF**. It uses the project's installed `scholarly` command, saving the active Markdown before prompting for an edition and output.
+The website links each slide to its notes and back. The PDF marks each source as “Slide N” rather than keeping temporary server addresses; links within the document and to external references still work.
+
+When you compare the two PDFs, keep three page numbers apart:
+
+| Page number | Meaning |
+| --- | --- |
+| “Slide N” in the notes | Page N of the slides PDF, counting the cover and section dividers |
+| Slide footer | The theme’s content-page count; the main matter and the appendix can be numbered separately |
+| Notes contents and footer | The printed page of the notes; each edition is paginated separately |
+
+Adding explanations or answers can move notes pages, but the source slide number and `notes.id` stay the same.
+
+The VS Code **Scholarly CLI Actions** menu provides **Preview lecture notes**, **Build lecture notes website** and **Export lecture notes PDF**. It uses the project's installed `scholarly` command and does not download another version. It saves the active Markdown, then asks for the edition, whether to include presenter notes, and the output location; the suggested location matches the command line.
 
 ## Printing
 

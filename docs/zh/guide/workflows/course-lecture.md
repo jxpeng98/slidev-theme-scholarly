@@ -1,8 +1,8 @@
 ---
-title: 课程讲义工作流
+title: 课程讲授工作流
 ---
 
-# 课程讲义工作流
+# 课程讲授工作流
 
 中文使用 `course-lecture-zh`，英文使用 `course-lecture`。以中文模板为例：三页中文演示用两个班的通过率解释加权平均。只需编辑 `slides.md`。课堂正文同时进入幻灯片和讲义；`<Notes>` 写课后讲解，`<Notes audience="teacher">` 写讲师答案。VS Code 的 Deck Builder 也提供「课堂演示与阅读讲义（中文）」模板。
 

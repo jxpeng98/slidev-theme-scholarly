@@ -25,9 +25,9 @@ pnpm exec scholarly handout slides.md --layout compact --per-page 4
 pnpm exec scholarly handout slides.md --paper letter --range 1,3-8 --output teaching/notes.pdf
 ```
 
-默认文件名为 `slides-handout-student.pdf` 或 `slides-handout-teacher.pdf`。与普通导出相同，需要项目中安装 `@slidev/cli` 和 `playwright-chromium`，并运行 `pnpm exec playwright install chromium`。
+学生版保存为 `slides-handout-student.pdf`。讲师版保存在 `private/`：普通讲师版为 `slides-handout-teacher.pdf`，含演讲者备注的为 `slides-handout-teacher-speaker-notes.pdf`。请勿把 `private/` 提交到 Git 或随网站部署；课程模板已将其忽略。与普通导出相同，需要项目中安装 `@slidev/cli` 和 `playwright-chromium`，并运行 `pnpm exec playwright install chromium`。
 
-学生版显示 `Notes` 中的公开正文，不渲染演讲者备注。讲师版还包含标记为讲师专用的正文。加上 `--speaker-notes` 才会附入 Slidev 页尾 HTML 注释中的演讲者备注。紧凑版省略所有 notes，讲师版只支持 `notes` 布局。每张幻灯片开始一个新的阅读单元，长正文会自然续页。
+学生版显示 `Notes` 中的公开正文，不渲染演讲者备注。讲师版还包含讲师专用的正文，每段都标有“讲师专用”。加上 `--speaker-notes` 才会附入 Slidev 页尾 HTML 注释中的演讲者备注，页眉随之显示“讲师版 · 含演讲者备注”。紧凑版省略所有 notes，讲师版只支持 `notes` 布局。每张幻灯片开始一个新的阅读单元，长正文会自然续页。
 
 ```markdown
 ---
