@@ -8,9 +8,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const packagePath = path.join(root, 'package.json')
 const packageJson = JSON.parse(fs.readFileSync(packagePath, 'utf8'))
 const failures = []
-// After removing standalone Notes: 176505 packed / 845290 unpacked, before the bilingual template.
-const MAX_PACKED_BYTES = 179_000
-const MAX_UNPACKED_BYTES = 855_000
+// 1.6.0 after the release review: 180553 packed / 859463 unpacked, leaving about 2.5% for release fixes.
+const MAX_PACKED_BYTES = 185_000
+const MAX_UNPACKED_BYTES = 880_000
 
 function expect(condition, message) {
   if (!condition)

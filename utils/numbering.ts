@@ -33,7 +33,7 @@ export const getReferenceLabel = (kind: NumberedKind, lang = 'en'): string =>
 
 export { getSlideContent as getNumberingContent, getSlideFrontmatter as getNumberingFrontmatter } from './documentStructure.ts'
 
-// ponytail: scan literal source only; generated Vue targets need explicit numbers and links.
+// Scan literal source only; generated Vue targets need explicit numbers and links.
 // Use the Vue template AST if expression-aware numbering becomes a requirement.
 export function stripNumberingCode(source: string, notesAlias = true): string {
   let fence = ''
