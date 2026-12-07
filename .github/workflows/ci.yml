@@ -94,6 +94,7 @@ jobs:
   features:
     name: Teaching outputs
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
     env:
@@ -118,3 +119,12 @@ jobs:
 
       - name: Verify teaching outputs
         run: pnpm run check:features
+
+      - name: Upload teaching outputs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: teaching-outputs
+          path: artifacts/
+          if-no-files-found: ignore
+          retention-days: 7
