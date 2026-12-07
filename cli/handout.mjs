@@ -49,7 +49,8 @@ export async function exportHandout(entry, requested = {}) {
     }
     await measureStyle.evaluate(el => el.remove())
     printOverflowReport({ slidesChecked: expected.length, findings })
-    let output = requested.output || `${path.basename(entry, path.extname(entry))}-handout-${settings.audience}.pdf`
+    // Teacher copies default to private/, which the course starters keep out of Git and deployments.
+    let output = requested.output || `${settings.audience === 'teacher' ? 'private/' : ''}${path.basename(entry, path.extname(entry))}-handout-${settings.audience}${settings.speakerNotes ? '-speaker-notes' : ''}.pdf`
     if (!output.toLowerCase().endsWith('.pdf')) output += '.pdf'
     output = path.resolve(cwd, output)
     // Render before writing: a failed export must not replace an existing handout.
@@ -74,7 +75,8 @@ export function printHandoutHelp(cliName = 'scholarly') {
   --paper a4|letter           Paper size (default: a4)
   --per-page 2|4|6            Slides per compact page (default: 4)
   --range 1,3-5               Physical slide numbers; handout: false pages are omitted
-  --output path.pdf          Default: <entry>-handout-<audience>.pdf
+  --output path.pdf          Default: <entry>-handout-student.pdf; teacher copies go to
+                             private/<entry>-handout-teacher[-speaker-notes].pdf
   --wait ms                  Extra render delay (default: 300)
   --timeout ms               Browser timeout (default: 30000)
   --executable-path path     Chromium executable

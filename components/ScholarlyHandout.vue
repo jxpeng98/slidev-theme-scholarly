@@ -25,6 +25,9 @@ const labels = chinese
 const pages = computed(() => slides.value.filter(slide => range.includes(slide.no) && slide.meta.slide.frontmatter.handout !== false))
 const compact = options.layout === 'compact'
 const teacher = options.audience === 'teacher'
+const edition = options.speakerNotes
+  ? (chinese ? '讲师版 · 含演讲者备注' : 'Teacher edition · With presenter notes')
+  : teacher ? labels.teacher : labels.student
 provide('scholarly-handout-notes', !compact)
 provide('scholarly-notes-audience', options.audience)
 const paperWidth = options.paper === 'letter' ? 215.9 : 210
@@ -66,7 +69,7 @@ const print = () => window.print()
 <template>
   <main id="scholarly-handout" :class="{ 'is-compact': compact, 'is-teacher': teacher }" :style="style" :data-audience="options.audience">
     <nav class="handout-toolbar" :aria-label="labels.handout">
-      <span>{{ labels.handout }} · {{ teacher ? labels.teacher : labels.student }}</span>
+      <span>{{ labels.handout }} · {{ edition }}</span>
       <button type="button" :disabled="!!error || !pages.length" @click="print">{{ labels.print }}</button>
     </nav>
     <p v-if="error" class="handout-error" role="alert">{{ error }}</p>
@@ -75,7 +78,7 @@ const print = () => window.print()
       <section v-for="(group, index) in groups" :key="index" class="handout-sheet">
         <header class="handout-heading">
           <span class="handout-document-title">{{ configs.title }}</span>
-          <span>{{ teacher ? labels.teacher : labels.student }}<template v-if="compact"> · {{ index + 1 }} / {{ groups.length }}</template></span>
+          <span>{{ edition }}<template v-if="compact"> · {{ index + 1 }} / {{ groups.length }}</template></span>
         </header>
         <div class="handout-rows">
           <article v-for="slide in group" :key="slide.no" :data-handout-slide="slide.no" class="handout-row">
@@ -186,6 +189,8 @@ html.scholarly-handout-mode, html.scholarly-handout-mode body, html.scholarly-ha
 .handout-public-notes :is(h1, h2) { font-size: 15pt; }
 .handout-public-notes :is(h3, h4) { font-size: 12pt; }
 .handout-public-notes > :first-child { margin-top: 0; }
+.handout-public-notes[data-notes-label] { border-left: 1.5pt solid var(--handout-rule); padding-left: 4mm; }
+.handout-public-notes[data-notes-label]::before { content: attr(data-notes-label); display: block; margin-bottom: 1.5mm; font: 600 8.5pt/1.4 var(--scholarly-font-sans, sans-serif); color: var(--handout-muted); }
 .handout-public-notes :is(p, ul, ol, blockquote, pre, table) { margin: 0 0 3mm; }
 .handout-public-notes :is(ul, ol) { padding-left: 1.3em; }
 .handout-public-notes ul { list-style: disc; }

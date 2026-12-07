@@ -39,6 +39,7 @@ const speakerNotes = options.audience === 'teacher' && query.get('speakerNotes')
 const edition = speakerNotes
   ? (chinese ? '讲师版 · 含演讲者备注' : 'Teacher edition · With presenter notes')
   : options.audience === 'teacher' ? labels.teacher : labels.student
+const slideCount = computed(() => chinese ? `共 ${pages.value.length} 张幻灯片` : `${pages.value.length} slide${pages.value.length === 1 ? '' : 's'}`)
 provide('scholarly-notes-audience', options.audience)
 const title = (page: any) => page.title || titles.value[page.no] || getSlideTitle(page.slide)
 const sectionTitle = (section: any) => section.title || title(section.pages[0])
@@ -129,7 +130,7 @@ function closeOutline() { if (outline.value && matchMedia('(max-width:760px)').m
 </script>
 
 <template>
-  <div ref="root" class="scholarly-notes" @click="followHashAnchor" :data-notes-ready="ready" :data-audience="options.audience">
+  <div ref="root" class="scholarly-notes" :lang="configs.lang || 'en'" @click="followHashAnchor" :data-notes-ready="ready" :data-audience="options.audience">
     <a class="notes-skip" :href="anchorHref('notes-content')">{{ labels.skip }}</a>
     <header class="notes-toolbar">
       <a :href="slideHref(1)">← {{ labels.back }}</a>
@@ -147,7 +148,7 @@ function closeOutline() { if (outline.value && matchMedia('(max-width:760px)').m
             </li></ol>
           </li></ol>
         </details>
-        <p>{{ edition }}<br>{{ pages.length }} {{ labels.slide }}</p>
+        <p>{{ edition }}<br>{{ slideCount }}</p>
       </aside>
       <main id="notes-content" tabindex="-1">
         <header class="notes-cover">

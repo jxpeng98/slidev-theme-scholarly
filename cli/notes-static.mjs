@@ -11,12 +11,22 @@ document.querySelector('.notes-toolbar button')?.addEventListener('click',()=>{i
 addEventListener('load',async()=>{await document.fonts.ready;await Promise.all([...document.images].map(image=>image.decode().catch(()=>{})));(${initNotesNavigation.toString()})()});
 if(new URLSearchParams(location.search).get('print')==='1')addEventListener('load',async()=>{await document.fonts.ready;await Promise.all([...document.images].map(image=>image.decode().catch(()=>{})));window.print()});`
 
+export const escapeHtml = text => String(text).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char])
+
 export async function writeStaticNotes(page, renderedDir, output, { notesBase, slidesBase, hashRouter }) {
   const snapshot = await page.evaluate(({ slidesBase, hashRouter }) => {
     const root = document.querySelector('.scholarly-notes').cloneNode(true)
     const title = root.querySelector('.notes-cover h1').textContent.trim()
-    const chinese = document.documentElement.lang.startsWith('zh') || root.textContent.includes('课程讲义')
+    const lang = document.documentElement.lang || root.lang || 'en'
+    const chinese = (root.lang || lang).startsWith('zh')
     const sections = [...root.querySelectorAll('.notes-section')]
+    // The section number is a separate span; keep a space between it and the title.
+    const sectionLabel = section => {
+      const heading = section.querySelector('h2').cloneNode(true)
+      const number = heading.querySelector('.notes-section-number')
+      number?.remove()
+      return [number?.textContent.trim(), heading.textContent.trim()].filter(Boolean).join(' ')
+    }
     const filenames = sections.map((_, i) => i ? `section-${i + 1}.html` : 'index.html')
     const idPages = Object.fromEntries([...root.querySelectorAll('[id]')].map(el =>
       [el.id, filenames[sections.indexOf(el.closest('.notes-section'))] || null]))
@@ -52,14 +62,16 @@ export async function writeStaticNotes(page, renderedDir, output, { notesBase, s
       const copy = root.cloneNode(true)
       if (!full) {
         copy.querySelectorAll('.notes-section').forEach((el, i) => { if (i !== index) el.remove() })
-        if (index) copy.querySelector('.notes-introduction')?.remove()
+        // Later chapters open at their own heading instead of repeating the cover.
+        if (index) for (const el of copy.querySelectorAll('.notes-introduction,.notes-cover')) el.remove()
         if (index < sections.length - 1) copy.querySelector('.notes-end p')?.remove()
+        copy.querySelectorAll('.notes-outline details > ol > li')[index]?.querySelector(':scope > a')?.setAttribute('aria-current', 'page')
         const nav = document.createElement('nav')
         nav.className = 'notes-page-navigation'
         nav.setAttribute('aria-label', chinese ? '章节导航' : 'Chapter navigation')
         for (const [i, label] of [[index - 1, chinese ? '上一节' : 'Previous'], [index + 1, chinese ? '下一节' : 'Next']]) {
           if (!filenames[i]) continue
-          const a = document.createElement('a'); a.href = filenames[i]; a.textContent = label + ' · ' + sections[i].querySelector('h2').textContent.trim(); nav.append(a)
+          const a = document.createElement('a'); a.href = filenames[i]; a.textContent = `${label} · ${sectionLabel(sections[i])}`; nav.append(a)
         }
         copy.querySelector('main').append(nav)
       }
@@ -76,16 +88,16 @@ export async function writeStaticNotes(page, renderedDir, output, { notesBase, s
           if (no) el.setAttribute('href', slideLink(no))
         }
       })
-      return { filename, body: copy.outerHTML }
+      return { filename, title: full ? title : `${sectionLabel(sections[index])} · ${title}`, body: copy.outerHTML }
     })
-    return { title, lang: document.documentElement.lang || (chinese ? 'zh-CN' : 'en'), variables: root.style.cssText, styles, documents, sourceLinks }
+    return { title, lang, variables: root.style.cssText, styles, documents, sourceLinks }
   }, { slidesBase, hashRouter })
   await mkdir(output, { recursive: true })
-  // Retain stylesheet/font/image paths, but publish no Slidev modules, source maps or app HTML.
-  await cp(renderedDir, output, { recursive: true, filter: file => !/\.(?:[cm]?js|map|html?)$/i.test(file) && !file.endsWith('.scholarly-notes.json') })
-  const escape = text => text.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char])
-  const extraStyle = '.notes-page-navigation{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px;margin-top:36px;padding-top:24px;border-top:1px solid var(--notes-rule);font-size:15px}@media print{.notes-page-navigation{display:none}}'
+  // Retain stylesheet/font/image paths, but publish no Slidev modules, source maps, app HTML or SPA rewrites.
+  await cp(renderedDir, output, { recursive: true, filter: file => !/\.(?:[cm]?js|map|html?)$/i.test(file) && !/(?:^|[\\/])(?:\.scholarly-notes\.json|_redirects)$/.test(file) })
+  const extraStyle = '.notes-page-navigation{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px;margin-top:36px;padding-top:24px;border-top:1px solid var(--notes-rule);font-size:15px}@media print{.notes-page-navigation{display:none}}.notes-outline a[aria-current="page"]{color:var(--notes-accent);font-weight:600}'
   for (const document of snapshot.documents) await writeFile(path.join(output, document.filename), `<!doctype html>
-<html lang="${escape(snapshot.lang)}" class="scholarly-notes-mode" style="${escape(snapshot.variables)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(snapshot.title)}</title>${snapshot.styles}<style>${extraStyle}</style></head><body><div id="app">${document.body}</div><script>${readerScript}</script></body></html>`)
-  return Object.fromEntries(Object.entries(snapshot.sourceLinks).map(([id, href]) => [id, `${notesBase}${href}`]))
+<html lang="${escapeHtml(snapshot.lang)}" class="scholarly-notes-mode" style="${escapeHtml(snapshot.variables)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(document.title)}</title>${snapshot.styles}<style>${extraStyle}</style></head><body><div id="app">${document.body}</div><script>${readerScript}</script></body></html>`)
+  const links = Object.fromEntries(Object.entries(snapshot.sourceLinks).map(([id, href]) => [id, `${notesBase}${href}`]))
+  return { links, lang: snapshot.lang, title: snapshot.title }
 }

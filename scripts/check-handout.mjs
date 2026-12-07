@@ -58,6 +58,7 @@ try {
       assert.ok(await page.locator('.handout-public-notes .katex').count() > 0, 'public notes compile mathematics')
       assert.match(await page.locator('.handout-public-notes .scholarly-ref').textContent(), /1.1/)
       assert.equal(await page.locator('.handout-writing-lines').count(), audience === 'student' ? 6 : 0)
+      assert.equal((await page.locator('.handout-toolbar span').innerText()).includes(chinese ? '含演讲者备注' : 'With presenter notes'), speakerNotes)
       if (speakerNotes) {
         assert.match(body, /TEACHER_ONLY/)
         assert.match(body, /LONG_NOTES_END/)

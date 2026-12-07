@@ -76,6 +76,8 @@ html.scholarly-notes-mode body, html.scholarly-notes-mode #app { overflow: visib
 .notes-flow .theorem-type { color: var(--notes-ink); }
 .notes-flow .equation-block { font-size: inherit; }
 .notes-speaker { margin-top: 1.6em; padding-top: .8em; border-top: 1px dashed var(--notes-rule); font-size: .94em; }
+.scholarly-notes .handout-public-notes[data-notes-label] { border-left: 2px solid var(--notes-rule); padding-left: 1em; }
+.scholarly-notes .handout-public-notes[data-notes-label]::before { content: attr(data-notes-label); display: block; margin-bottom: .4em; font: 600 12px/1.6 var(--scholarly-font-sans, sans-serif); letter-spacing: .02em; color: var(--notes-accent); }
 .notes-speaker h4 { font-weight: 600; margin-bottom: .6em; }
 .notes-slide-frame { height: var(--notes-slide-height); break-inside: avoid; }
 .notes-slide-frame > .print-slide-container { zoom: var(--notes-slide-scale); break-after: auto; }
