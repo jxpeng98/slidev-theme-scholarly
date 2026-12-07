@@ -25,6 +25,16 @@ async function checkReadingFlow(page, media) {
   console.log(`${label}: ${bodies.length} bodies fit their frames without overlap`)
 }
 
+// Slidev ignores its shortcuts while a button or link keeps focus, so clickers would stop working.
+async function assertKeysNavigate(page, label) {
+  assert.ok(await page.evaluate(() => !['BUTTON', 'A'].includes(document.activeElement?.tagName)), `${label}: focus stayed on a control`)
+  const at = page.url()
+  await page.keyboard.press('PageDown')
+  await page.waitForURL(url => url.href !== at)
+  await page.keyboard.press('PageUp')
+  await page.waitForURL(url => url.href === at)
+}
+
 const output = path.resolve('artifacts/classroom')
 await mkdir(output, { recursive: true })
 const servers = []
@@ -123,7 +133,27 @@ try {
       await panel.waitFor({ state: 'hidden' })
       assert.ok(await trigger.evaluate(el => el === document.activeElement))
     }
+    // Run after the Notes checks so pointer interactions do not shift their dev-server timing.
     await page.setViewportSize({ width: 1440, height: 900 })
+    await bar.getByRole('button', { name: '全屏', exact: true }).click()
+    await page.waitForFunction(() => !!document.fullscreenElement)
+    await bar.getByRole('button', { name: '退出全屏', exact: true }).click()
+    await page.waitForFunction(() => !document.fullscreenElement)
+    await assertKeysNavigate(page, 'fullscreen clicked')
+    await bar.getByRole('button', { name: '更多', exact: true }).click()
+    await page.keyboard.press('Escape')
+    await assertKeysNavigate(page, 'More clicked, then Escape')
+    for (const [label, dismiss] of [
+      ['close button', () => panel.locator('.footer-toc-panel-close').click()],
+      ['backdrop', () => page.locator('.footer-toc-backdrop').click({ position: { x: 8, y: 8 } })],
+      ['Escape', () => page.keyboard.press('Escape')],
+    ]) {
+      await trigger.click()
+      await panel.waitFor()
+      await dismiss()
+      await panel.waitFor({ state: 'hidden' })
+      await assertKeysNavigate(page, `contents opened with the mouse, closed by ${label}`)
+    }
     if (!process.env.SCHOLARLY_SKIP_CAPTURE) {
       await page.screenshot({ path: path.join(output, `${name}-desktop.png`) })
       await page.setViewportSize({ width: 390, height: 844 })

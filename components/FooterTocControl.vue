@@ -34,7 +34,7 @@
         tabindex="-1"
         class="footer-toc-backdrop"
         :aria-label="labels.close"
-        @click="closePanel()"
+        @click="dismissPanel"
       />
     </Transition>
 
@@ -59,7 +59,7 @@
               type="button"
               class="footer-toc-panel-close"
               :aria-label="labels.close"
-              @click="closePanel()"
+              @click="dismissPanel"
             >
               <svg
                 class="footer-toc-panel-close-icon"
@@ -538,17 +538,23 @@ watch(previewEnabled, async (enabled) => {
     await syncPreviewToTargetNo(fallbackPreviewTargetNo.value)
 })
 
-const closePanel = async (restoreFocus = true) => {
+const closePanel = async (focus: 'trigger' | 'slide' | 'none') => {
   panelOpen.value = false
   previewVisible.value = false
   previewAnchorEl.value = null
   previewAnchorRect.value = null
 
-  if (restoreFocus) {
+  if (focus === 'slide')
+    await restorePresentationFocus()
+  else if (focus === 'trigger') {
     await nextTick()
     triggerRef.value?.focus({ preventScroll: true })
   }
 }
+
+// Slidev ignores its shortcuts while a button has focus: only a keyboard round trip returns to the trigger.
+let openedFromKeyboard = false
+const dismissPanel = (event?: MouseEvent) => closePanel(openedFromKeyboard && !event?.detail ? 'trigger' : 'slide')
 
 const scrollToPreviewNo = async (slideNo: number | null, block: ScrollLogicalPosition = 'center') => {
   await nextTick()
@@ -571,12 +577,13 @@ const scrollToActiveItem = async () => {
   await scrollToPreviewNo(currentOutlineTargetNo.value, 'center')
 }
 
-const togglePanel = async () => {
+const togglePanel = async (event?: MouseEvent) => {
   if (isOpen.value) {
-    await closePanel()
+    await dismissPanel(event)
     return
   }
 
+  openedFromKeyboard = !event?.detail
   panelOpen.value = true
 }
 
@@ -605,7 +612,7 @@ const navigateToSlide = async (slideNo: number) => {
     return
 
   await nav.go(slideNo)
-  await closePanel(false)
+  await closePanel('none')
   await restorePresentationFocus()
 }
 
@@ -678,7 +685,7 @@ const handleHoverModeChange = () => {
 }
 
 const handleEscape = (event: KeyboardEvent) => {
-  if (event.key === 'Escape' && isOpen.value) { event.preventDefault(); void closePanel() }
+  if (event.key === 'Escape' && isOpen.value) { event.preventDefault(); void dismissPanel() }
 }
 
 onMounted(() => {

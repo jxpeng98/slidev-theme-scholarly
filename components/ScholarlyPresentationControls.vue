@@ -22,8 +22,9 @@ const full = ref(false)
 const error = ref('')
 const moreButton = ref<HTMLButtonElement>()
 const notesLink = computed(() => getNotesLink(nav.currentFrontmatter.value, nav.currentSlideNo.value))
+// Slidev ignores its shortcuts while a button has focus. The contents panel manages its own focus.
 function releasePointerFocus(event: MouseEvent) {
-  if (event.detail && (event.target as HTMLElement).closest('.scholarly-presentation-steps')) (document.activeElement as HTMLElement)?.blur()
+  if (event.detail && !(event.target as HTMLElement).closest('.footer-toc-control')) (document.activeElement as HTMLElement)?.blur()
 }
 function openNotes() { rememberSlide(notesLink.value, location.href, nav.currentSlideNo.value) }
 function syncFullscreen() { full.value = !!document.fullscreenElement }
@@ -34,9 +35,11 @@ async function fullscreen() {
     else await document.documentElement.requestFullscreen()
   } catch { error.value = labels.denied }
 }
-async function toggleAdvanced() {
+let advancedFromKeyboard = false
+async function toggleAdvanced(event: MouseEvent) {
   advanced.value = !advanced.value
-  if (advanced.value) {
+  advancedFromKeyboard = !event.detail
+  if (advanced.value && advancedFromKeyboard) {
     await nextTick()
     document.querySelector<HTMLButtonElement>('#slide-container > div > nav button')?.focus()
   }
@@ -44,7 +47,8 @@ async function toggleAdvanced() {
 function escape(event: KeyboardEvent) {
   if (event.key !== 'Escape' || !advanced.value) return
   advanced.value = false
-  moreButton.value?.focus()
+  if (advancedFromKeyboard) moreButton.value?.focus()
+  else (document.activeElement as HTMLElement)?.blur()
 }
 watch(() => nav.currentRoute.value.path, () => { advanced.value = false; error.value = '' })
 onMounted(() => { syncFullscreen(); document.addEventListener('fullscreenchange', syncFullscreen); document.addEventListener('keydown', escape) })
@@ -77,6 +81,8 @@ onUnmounted(() => {
 /* Keep controls outside the scaled slide canvas, including on small screens. */
 html:has(.scholarly-presentation-bar) #page-root { padding-bottom: calc(61px + env(safe-area-inset-bottom)); }
 html:has(.scholarly-presentation-bar) #slide-container { height: 100% !important; min-height: 0; }
+/* The bar shows the page number while it is on screen; print and export keep the footer's. */
+html:has(.scholarly-presentation-bar) .beamer-footer-page { visibility: hidden; }
 /* Slidev's public global layer supplies our bar; its native bar remains available under More. */
 html:has(.scholarly-presentation-bar:not(.is-advanced)) #slide-container > div:has(> nav) { display: none; }
 html:has(.scholarly-presentation-bar.is-advanced) #slide-container > div:has(> nav) { opacity: 1 !important; z-index: 60; }

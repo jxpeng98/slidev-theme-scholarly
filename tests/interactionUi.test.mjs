@@ -40,12 +40,14 @@ test('outline navigation restores presentation focus after closing the panel', (
   assert.match(navigateToSlideBody, /await nav\.go\(slideNo\)[\s\S]*restorePresentationFocus\(\)/)
 })
 
-test('dismissing the outline panel restores trigger focus', () => {
+test('dismissing the outline panel returns keyboard users to the trigger and others to the slide', () => {
   const closePanelBody = extractConstFunctionBody(files.footerToc, 'closePanel')
   const togglePanelBody = extractConstFunctionBody(files.footerToc, 'togglePanel')
 
   assert.match(closePanelBody, /triggerRef\.value\?\.focus\(/)
-  assert.match(togglePanelBody, /if \(isOpen\.value\) \{[\s\S]*await closePanel\(\)[\s\S]*return/)
+  assert.match(closePanelBody, /restorePresentationFocus\(\)/)
+  assert.match(files.footerToc, /const dismissPanel = \(event\?: MouseEvent\) => closePanel\(openedFromKeyboard && !event\?\.detail \? 'trigger' : 'slide'\)/)
+  assert.match(togglePanelBody, /if \(isOpen\.value\) \{[\s\S]*await dismissPanel\(event\)[\s\S]*return[\s\S]*openedFromKeyboard = !event\?\.detail/)
 })
 
 test('outline collapse control uses an icon-only toggle with accessible state', () => {
