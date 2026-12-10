@@ -4,11 +4,11 @@ title: ContributionList
 
 # ContributionList
 
-`ContributionList` breaks a paper's contributions into numbered claims and can attach evidence to each one.
+`ContributionList` breaks a paper's contributions into numbered claims and can attach evidence to each one. Use it on paper overview and contribution summary slides.
 
 ![ContributionList example](/images/components/contribution-list.png)
 
-## Basic Usage
+## Basic usage
 
 ```markdown
 <ContributionList title="Main Contributions" :items="[
@@ -25,8 +25,8 @@ title: ContributionList
 | `title` | `string` | - | Section title |
 | `label` | `string` | `'Contributions'` | Small label above the title |
 | `items` | `ContributionItem[]` | `[]` | Contribution items |
-| `ordered` | `boolean` | `true` | Render numeric markers |
+| `ordered` | `boolean` | `true` | Shows numeric markers |
 | `variant` | `string` | `'primary'` | `primary`, `success`, `warning`, `danger`, or `info` |
-| `compact` | `boolean` | `false` | Reduce spacing |
+| `compact` | `boolean` | `false` | Reduces spacing |
 
-`ContributionItem` supports `title`, `description`, and `evidence`.
+Each `ContributionItem` accepts `title`, `description` and `evidence`.

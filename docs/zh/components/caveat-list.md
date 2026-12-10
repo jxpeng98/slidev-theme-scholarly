@@ -4,7 +4,7 @@ title: CaveatList
 
 # CaveatList
 
-`CaveatList` 把研究局限和对应的应对方式放在一起，适合结果页、答辩页，以及其他需要说明结论边界的页面。
+`CaveatList` 把研究局限和对应的应对方式放在一起，适合结果页、答辩页，以及其他需要说明结论适用边界的页面。
 
 ![CaveatList 示例](/images/components/caveat-list.png)
 
@@ -23,9 +23,9 @@ title: CaveatList
 |------|------|--------|------|
 | `title` | `string` | - | 区块标题 |
 | `label` | `string` | `'Caveats'` | 标题上方的小标签 |
-| `items` | `CaveatItem[]` | `[]` | 局限性条目 |
+| `items` | `CaveatItem[]` | `[]` | 局限条目 |
 | `mitigationLabel` | `string` | `'Mitigation'` | 应对方式前的标签 |
 | `variant` | `string` | `'warning'` | `primary`、`success`、`warning`、`danger` 或 `info` |
 | `compact` | `boolean` | `false` | 使用紧凑间距 |
 
-`CaveatItem` 支持 `title`、`description` 和 `mitigation`。
+每个 `CaveatItem` 可包含 `title`、`description` 和 `mitigation`。

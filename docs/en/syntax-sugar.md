@@ -4,7 +4,7 @@ title: Syntax Sugar
 
 # Syntax Sugar
 
-Syntax sugar lets you call components with Markdown directives instead of repeating full Vue tags.
+Syntax sugar lets you write several common components as Markdown directives instead of full Vue tags, which keeps slide source short and readable.
 
 ## Overview
 
@@ -24,7 +24,9 @@ Content here
 :::
 ```
 
-## Available Syntax
+Props go inside the braces. A directive that wraps content ends with `:::` on its own line. `steps` and `keywords` take no content, so their directives fit on one line.
+
+## Available syntax
 
 ### Block
 
@@ -78,7 +80,7 @@ Citation context
 
 ### Columns
 
-Use `+++` to separate columns:
+Use `+++` on its own line to separate columns:
 
 ```markdown
 :::columns{columns="2" gap="2rem"}
@@ -88,7 +90,7 @@ Content for column 2
 :::
 ```
 
-## Complete Example
+## Complete example
 
 ```markdown
 ---
@@ -121,7 +123,6 @@ For any $\epsilon > 0$, the algorithm converges in $O(1/\epsilon^2)$ steps.
 
 ## Notes
 
-- The theme processes these directives at build time.
-- Each directive accepts the same props as its component.
-- Use Vue binding syntax such as `:prop` for arrays and objects.
-- Saving `slides.md` refreshes directive content. Restart Slidev after changing theme dependencies or configuration if the change is not picked up.
+- The theme converts each directive into its component tag before Slidev renders the slide.
+- Each directive accepts the same props as its component. Use Vue binding syntax such as `:prop` for arrays and objects.
+- Saving `slides.md` refreshes directive content. If a change to theme dependencies or configuration is not picked up, restart Slidev.

@@ -1,6 +1,6 @@
 ---
 title: Lecture notes
-description: Author slides and reading explanations in one Markdown source, then preview, build and export lecture notes.
+description: Write slides and reading explanations in one Markdown source, then preview, build and export lecture notes.
 ---
 
 # Lecture notes <Badge type="warning" text="Experimental" />
@@ -9,7 +9,7 @@ description: Author slides and reading explanations in one Markdown source, then
 Lecture notes are experimental and their stability is not guaranteed. Commands, options and output may change in any minor release. Check generated files before you distribute them.
 :::
 
-Keep your course material in `slides.md`. Write the classroom content as ordinary slide prose, and put longer explanations, derivations and exercises in `<Notes>`. Export combines them into a continuous reading document. You supply the explanations and answers; the tool handles assembly and typesetting.
+Lecture notes are a continuous reading document built from the same `slides.md` as your presentation. Write the classroom content as ordinary slide prose, and put longer explanations, derivations and exercises in `<Notes>`; the export combines both into one document. You supply the explanations and answers, and the tool handles assembly and typesetting.
 
 | Output | What the reader gets |
 | --- | --- |
@@ -19,11 +19,9 @@ Keep your course material in `slides.md`. Write the classroom content as ordinar
 
 ## Authoring
 
-`<Notes>` and `<HandoutNotes>` are interchangeable; both spellings remain supported. Slidev's trailing `<!-- presenter notes -->` comments still serve as presenter notes, and its native `/notes` page remains available. During development, the reading page uses `/lecture-notes`. Reading content does not become presenter notes.
+Write reading material in `<Notes>`. `<HandoutNotes>` is the same component, so either name works. If the deck provides its own `components/Notes` component, `<Notes>` renders that component instead; use `<HandoutNotes>` for lecture notes in that deck.
 
-Use Slidev’s native `/notes-edit` in a local authoring session to edit presenter comments. The reader preview follows the selected edition.
-
-If the deck provides its own `components/Notes` component, `<Notes>` renders that component. Use `<HandoutNotes>` for lecture notes in that deck.
+Reading material never becomes presenter notes. Slidev reads presenter notes from the trailing HTML comment of each slide, and its native `/notes` page works as usual. To edit presenter notes in a local authoring session, use Slidev's native `/notes-edit` page.
 
 ```markdown
 ---
@@ -68,30 +66,30 @@ Write the teacher's answer here.
 <!-- Optional Slidev presenter notes. -->
 ```
 
-The body appears in both outputs. `Notes` is hidden on slides and accepts a literal `audience="all"` (default), `student` or `teacher`. Dynamic audience bindings are rejected by the Notes build.
+Ordinary slide prose appears in both the slides and the notes, while `Notes` blocks are hidden on the slides. Each edition is filtered from the source before compilation, so `audience` must be a literal `all` (default), `student` or `teacher`; dynamic bindings are rejected.
 
 | Frontmatter | Behavior |
 | --- | --- |
-| `section`, `subsection`, `layout: section` | Shared Slides/Notes structure, inherited by following pages; declare each boundary once |
-| `notes.section` | Per-slide reading chapter override; repeat on each intended page, keeping the group consecutive; preserves legacy grouping and suppresses inherited subchapters for that page |
-| `notes.id` | Stable anchor; defaults to existing `lessonId`, then `slide-N` |
-| `notes.title` | Override the reading unit's title |
-| `notes: false` | Omit the slide from Notes only |
-| `notes.breakBefore: true` | Explicit page break before this unit |
+| `section`, `subsection`, `layout: section` | Chapter structure shared by the slides and the notes. Following slides inherit it, so declare each boundary once |
+| `notes.section` | Reading-only chapter that overrides the shared structure for this slide. Repeat it on every slide of that chapter, and keep those slides consecutive. The slide does not show inherited subchapters |
+| `notes.id` | Stable anchor; defaults to the slide's `lessonId` if it has one, otherwise `slide-N` |
+| `notes.title` | Overrides the title of the reading unit |
+| `notes: false` | Omits the slide from the notes only |
+| `notes.breakBefore: true` | Starts a new page before this unit; otherwise the notes flow on without page breaks between slides |
 
 IDs must be unique, start with a letter and contain only letters, digits, underscores, colons or hyphens. The `notes-` prefix is reserved.
 
-The reading outline, headings and PDF contents use the shared chapter/subchapter numbers, including appendix letters. A divider with `notes: false` still establishes the chapter or subchapter for later pages. `hideInToc` controls the Slides outline, not inclusion in Notes. Decks without chapter metadata retain their original per-slide reading units.
+The reading outline, headings and PDF contents use the shared chapter and subchapter numbers, including appendix letters. A divider slide with `notes: false` still starts its chapter or subchapter for the slides that follow. `hideInToc` controls only the slide outline, not what the notes include. A deck without chapter metadata is organized slide by slide.
 
-Unit IDs and source slide numbers are independent of chapter numbers. Rebuilding regenerates reciprocal links; chapter filenames follow output order, so deploy the complete output directory after regrouping. Existing explicit `notes.section` groups retain their filename and anchor rules.
+The `default` and `two-cols` layouts reflow into prose, reading the left column before the right. Other layouts keep the original slide followed by its notes, so content generated by layout props is not lost. To reflow a custom layout, make it inject `scholarly-notes-reading`, render `.notes-reading-body` in reading mode, and set `notes.render: flow`. Setting the option alone does not convert a layout.
 
-The `default` and `two-cols` layouts reflow into prose (left column, then right). Other layouts preserve the original slide followed by expanded notes, retaining content generated by layout props. A custom layout can inject `scholarly-notes-reading`, render `.notes-reading-body` in reading mode and opt in with `notes.render: flow`. Setting the option alone does not convert a layout.
+For complete examples, see `examples/unified-course/`, a course with 18 slides, 11 reading units, chapters, subchapters and an appendix; its README includes student and teacher export commands and a page correspondence table. `examples/academic-notes/slides.md` is a 13-slide, 7-section Chinese lecture for checking columns, equations, theorems and long tables.
 
 ## Preview, build and export
 
-To distribute a PDF, run `notes export` directly. You do not need to build a website or create a separate Notes project. Use `notes dev` while preparing the lecture, and `notes build` when you want an online reader.
+To distribute a PDF, run `notes export` directly. You do not need to build a website or create a separate Notes project. Use `notes dev` to preview the slides and notes together while you prepare the lecture, and `notes build` when you want an online reader.
 
-Static Notes builds and PDF exports both use Playwright Chromium at build time. Readers do not need it.
+The project needs Slidev, this theme and Playwright Chromium; PDF export also needs `pagedjs`. Website builds and PDF exports use Chromium only at build time, so readers do not need it:
 
 ```bash
 pnpm add -D @slidev/cli slidev-theme-scholarly playwright-chromium pagedjs
@@ -105,16 +103,16 @@ pnpm exec scholarly notes export slides.md --audience teacher --speaker-notes
 
 | Command | Default result |
 | --- | --- |
-| `dev` | Port 3030, opening `/lecture-notes?print=true`; add `--open` to launch a browser |
+| `dev` | Port 3030; the reading page is `/lecture-notes?print=true`, or `/?print=true#/lecture-notes` with hash routing. Add `--open` to open the preview in a browser |
 | `build` | `dist/notes-site/`, with separate `slides/` and static `notes/` directories |
 | `build --audience teacher` | `private/notes-site-teacher/` |
 | `export` | `dist/notes-student.pdf` |
 | `export --audience teacher` | `private/notes-teacher.pdf` |
 | `export --audience teacher --speaker-notes` | `private/notes-teacher-speaker-notes.pdf` |
 
-All commands default to the student edition. `--audience teacher` selects the teacher edition, and `--speaker-notes` adds presenter comments to a teacher website or PDF; default names then end in `-speaker-notes`. Teacher-only `Notes` need no extra flag and are labelled **Teacher only**. Teacher editions go to `private/` by default. Keep that folder out of Git and out of anything you deploy; the course starters already ignore it.
+All commands default to the student edition. `--audience teacher` selects the teacher edition, and `--speaker-notes` adds presenter notes to a teacher website or PDF; default names then end in `-speaker-notes`. Teacher-only `Notes` need no extra flag and are labelled **Teacher only**. Teacher editions go to `private/` by default. Keep that folder out of Git and out of anything you deploy; the course templates already ignore it.
 
-`build` only replaces an earlier build of the same edition. If the output folder holds a site for another edition, the command stops; choose another `--output`.
+Other options set the preview port, the base path, the output location and the paper size:
 
 ```bash
 pnpm exec scholarly notes dev slides.md --port 3031
@@ -122,7 +120,13 @@ pnpm exec scholarly notes build slides.md --base /course/ --output dist/course-n
 pnpm exec scholarly notes export slides.md --paper letter --output teaching/notes.pdf
 ```
 
-Development hash routing uses `/?print=true#/lecture-notes`. The published folder looks like this:
+`build` only replaces an earlier build of the same edition. If the output folder holds a site for another edition, or files that `notes build` did not create, the command stops; choose another `--output`.
+
+In VS Code, the CLI Actions menu (`Slidev Scholarly: Open CLI Actions`) provides **Preview lecture notes**, **Build lecture notes website** and **Export lecture notes PDF**. These actions use the project's installed `scholarly` command and do not download another version. Each one saves the active Markdown file and asks for the slide file and the edition. For a teacher website or PDF, it also asks whether to include presenter notes. A build or export then asks for the output location and suggests the same default as the command line.
+
+## Publishing the website
+
+`notes build` writes the presentation and the reading pages into one folder:
 
 ```text
 dist/notes-site/
@@ -135,13 +139,15 @@ dist/notes-site/
 
 At build time, Slidev renders the reading content and saves it as HTML/CSS. Readers load one chapter at a time, without Vue, Slidev or the full deck. A small inline script handles printing and slide scaling; ordinary prose and chapter links also work with JavaScript disabled.
 
-The presentation build removes all Notes blocks before compilation and excludes reading routes. This combined publication uses Slidev's native hash routing so ordinary static servers need no subdirectory SPA rewrites. Source router settings remain unchanged. Serve the directory over HTTP; the presentation cannot run directly from `file://`. `--base` applies to both outputs.
+The presentation in `slides/` is compiled without any Notes blocks or reading pages. It uses Slidev's native hash routing, so ordinary static servers need no rewrite rules for subdirectories; the router settings in your source stay unchanged. `--base` applies to both directories. Serve the folder over HTTP, because the presentation cannot run directly from `file://`. Slidev's presenter view (`/presenter/1`) and presenter notes page (`/notes`) are part of the presentation.
 
-Development uses `/lecture-notes`. After publication the reader is under `notes/`, alongside the presentation under `slides/`. Slidev’s presenter view uses `/presenter/1` and native comments use `/notes` inside the presentation.
+The website links each slide to its reading unit and back. Chapter files are named in output order, so deploy the complete folder again after you regroup chapters. Unit IDs and source slide numbers do not depend on chapter numbers, and each build regenerates the links between slides and notes.
 
-The website links each slide to its notes and back. The PDF marks each source as “Slide N” rather than keeping temporary server addresses; links within the document and to external references still work.
+## Printing
 
-When you compare the two PDFs, keep three page numbers apart:
+`notes export` uses A4 by default; add `--paper letter` for Letter paper. The PDF includes a contents list with printed page numbers, chapter headers that follow the reading outline, and Markdown footnotes at the bottom of the page. Each reading unit names its source as “Slide N” instead of keeping a temporary server address; links within the document and to external references still work.
+
+When you compare the notes PDF with the slides PDF, keep three page numbers apart:
 
 | Page number | Meaning |
 | --- | --- |
@@ -149,29 +155,21 @@ When you compare the two PDFs, keep three page numbers apart:
 | Slide footer | The theme’s content-page count; the main matter and the appendix can be numbered separately |
 | Notes contents and footer | The printed page of the notes; each edition is paginated separately |
 
-Adding explanations or answers can move notes pages, but the source slide number and `notes.id` stay the same.
+Adding explanations or answers can move content to other notes pages, but the source slide number and `notes.id` stay the same.
 
-The VS Code **Scholarly CLI Actions** menu provides **Preview lecture notes**, **Build lecture notes website** and **Export lecture notes PDF**. It uses the project's installed `scholarly` command and does not download another version. It saves the active Markdown, then asks for the edition, whether to include presenter notes, and the output location; the suggested location matches the command line.
+Fonts affect pagination. For consistent results across machines, include fonts that you are allowed to distribute, and make sure external fonts and images are reachable during export.
 
-## Printing
+## Check what you share
 
-Run `notes export` for A4 or use `--paper letter`. Install the optional `pagedjs` dependency for this PDF. The contents lists printed page numbers, chapter headers follow the reading outline, and Markdown footnotes appear at the page bottom. “Slide N” refers to the original physical slide. Reflowing paragraphs or adding teacher answers can change the PDF pages while preserving that source reference.
+Student builds remove teacher-only `<Notes>` blocks before compilation and exclude presenter notes, so changing URL parameters cannot reveal them. Put private answers in `<Notes audience="teacher">`: the filter does not protect text in ordinary shared prose, custom components or files in `public/`, which may still be published.
 
-### Check what you share
+A regular `slidev build` produces only the presentation website and removes all Notes blocks. Slidev's `--without-notes` setting controls whether its native presenter notes are published.
 
-Student builds remove teacher-only `<Notes>` blocks before compilation and exclude presenter notes. Changing URL parameters cannot reveal content that has been removed. Put private answers in `<Notes audience="teacher">`: the filter does not protect text in ordinary shared prose, custom components or files in `public/`, which may still be published.
-
-A regular `slidev build` produces the presentation website and removes all Notes blocks. It does not generate a reading website. Slidev’s `--without-notes` setting still controls whether native presenter notes are published.
-
-Fonts can affect pagination. For consistent results across machines, include fonts that you are allowed to distribute, and make sure external fonts and images are reachable during export.
-
-Static Notes retain text, math, images, SVG and readable canvas snapshots, but do not run Vue interactions. Replace iframes, audio/video and forms with static content before building; otherwise the build fails. Rewrite click-revealed content so readers can see it directly. Custom components may need adaptation.
-
-See `examples/unified-course/` for a complete course with 18 Slides, 11 reading units, chapters, subchapters and an appendix. Its README includes student and teacher export commands and a page correspondence table. `examples/academic-notes/slides.md` provides a 13-slide, 7-section Chinese lecture for checking columns, equations, theorems and long tables.
+Reading outputs keep text, math, images, SVG and readable canvas snapshots, but Vue interactions do not run. Replace iframes, audio, video and forms with static content before you build or export; otherwise the command fails. Rewrite click-revealed content so readers can see it directly. Custom components may need adaptation.
 
 ## Single-window teaching and student HTML
 
-The default footer links to the current reading unit when a reader is available. Enable `themeConfig.presentationControls: true` for the teaching bar. Both editions link to their own reader. “Back to slides” restores the slide and click step in the same tab.
+When a reader is available, the default footer links to the reading unit for the current slide. Set `themeConfig.presentationControls: true` to use the teaching bar instead. Each edition links to its own reader. When you open the notes from the teaching bar, “Back to slides” returns to the same slide and click step in the same tab.
 
 ```sh
 # Teach from one source, with student Notes by default
@@ -182,8 +180,8 @@ scholarly notes build slides.md
 scholarly export slides.md --format html --output slides.html
 ```
 
-**Single-file HTML is an offline reader**: high-resolution final slide images, expandable text alternatives, navigation, contents, fullscreen and printing. It contains no Notes, teacher answers or presenter comments, and needs no external fonts or images. Image text is not selectable; use “Text version”. Formula text is not a substitute for complete mathematical accessibility. File size grows with slide count and image complexity.
+The single HTML file is an offline reader. It contains high-resolution images of each slide's final state, expandable text versions, navigation, a contents list, fullscreen and printing. It contains no Notes, teacher answers or presenter notes, and needs no external fonts or images. Text in the slide images is not selectable, so readers use “Text version” instead. The formula text there does not provide complete mathematical accessibility. File size grows with slide count and image complexity.
 
-Animations, Vue interaction and links within slide images do not run. Video, audio, iframes and forms require a static alternative or the exporter fails. Use `scholarly build` for a live website with these interactions. Authors need `@slidev/cli`, `playwright-chromium` and Chromium installed in the project; readers need only a browser.
+Animations, Vue interactions and links within slide images do not run. Video, audio, iframes and forms need a static alternative, or the export fails. Use `scholarly build` for a live website with these interactions. Authors need `@slidev/cli`, `playwright-chromium` and Chromium installed in the project; readers need only a browser.
 
-The VS Code Scholarly CLI menu includes “Export Student HTML”. See `examples/classroom/slides.md` for the three-slide demo.
+In VS Code, the CLI Actions menu also provides “Export Student HTML”. See `examples/classroom/slides.md` for the three-slide demo.

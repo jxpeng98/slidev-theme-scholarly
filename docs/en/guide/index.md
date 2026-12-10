@@ -19,6 +19,12 @@ New to Scholarly? Follow [Quick start](./quick-start). Use this page when you ne
 
 The [Academic Workflows](./workflows/) guide covers [paper talks](./workflows/paper-talk), [thesis defenses](./workflows/thesis-defense), [literature reviews](./workflows/literature-review), [results talks](./workflows/results-heavy), and [course lectures](./workflows/course-lecture).
 
+## Teaching and output
+
+- [Sections and appendices](./document-structure): sections, subsections, the automatic outline, appendices, and page counts.
+- [Handout](./handout) (experimental): each slide with its reading notes, or several slides per sheet.
+- [Lecture notes](./notes) (experimental): a continuous reading website or PDF made from the same slides.
+
 ## Layout reference
 
 [Layouts](../layouts/) arrange a whole slide:
@@ -38,6 +44,7 @@ The [Academic Workflows](./workflows/) guide covers [paper talks](./workflows/pa
 - Evidence: [EvidenceBlock](../components/evidence-block), [EquationBlock](../components/equation-block), [DatasetCard](../components/dataset-card).
 - Research context: [PaperCard](../components/paper-card), [ContributionList](../components/contribution-list), [CaveatList](../components/caveat-list).
 - Sources: [Citations, footnotes, and anchors](../components/cite).
+- Numbering: [Numbering and cross references](../components/scholarly-ref).
 - Palette samples: [ThemePreview](../components/theme-preview).
 
 For shorter component syntax, see [Markdown directives](../syntax-sugar). For imported values, see [Data-Driven Slides](./data-driven).

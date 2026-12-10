@@ -21,9 +21,13 @@ After [setting up the repository](./contributing), run an example from its root:
 pnpm run dev -- examples/example-academic.md
 ```
 
-Repository decks use `theme: ../`. When copying a deck into your own project, change it to `theme: scholarly` and copy its bibliography, images, and imported data files as well. Check their paths relative to the new deck. Replace repository helper imports such as `../utils/data` with `slidev-theme-scholarly/utils/data`. To generate a self-contained starter instead, use [Quick start](./guide/quick-start).
+Repository decks use `theme: ../`. To copy a deck into your own project, change this to `theme: scholarly` and copy its bibliography, images, and imported data files along with it, checking their paths relative to the new deck. Replace repository helper imports such as `../utils/data` with `slidev-theme-scholarly/utils/data`.
 
-## Minimal Complete Example
+To generate a self-contained starter project instead, follow [Quick start](./guide/quick-start).
+
+## Minimal complete example
+
+This short deck has a cover slide, a section divider and one component:
 
 ```markdown
 ---

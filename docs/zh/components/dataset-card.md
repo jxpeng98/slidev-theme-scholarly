@@ -4,7 +4,7 @@ title: DatasetCard
 
 # DatasetCard
 
-`DatasetCard` 集中说明数据集的任务、规模、划分、来源和许可，适合实验设置或数据来源页。
+`DatasetCard` 在一张卡片中集中说明数据集的任务、规模、划分、来源和许可，适合实验设置或数据来源页。
 
 ![DatasetCard 示例](/images/components/dataset-card.png)
 
@@ -23,14 +23,6 @@ title: DatasetCard
 />
 ```
 
-## 带说明内容
-
-```markdown
-<DatasetCard name="RobustBench-Shift" task="分布偏移" samples="8.4k" split="5 折">
-所有样本沿用主基准数据集的预处理流程。
-</DatasetCard>
-```
-
 ## 属性
 
 | 属性 | 类型 | 默认值 | 说明 |
@@ -46,3 +38,13 @@ title: DatasetCard
 | `license` | `string` | - | 许可或访问限制 |
 | `variant` | `string` | `'primary'` | `primary`、`success`、`warning`、`danger` 或 `info` |
 | `compact` | `boolean` | `false` | 使用紧凑间距 |
+
+## 带正文内容
+
+标签之间的文字显示在样本数、特征数和划分信息下方：
+
+```markdown
+<DatasetCard name="RobustBench-Shift" task="分布偏移" samples="8.4k" split="5 折">
+所有样本沿用主基准数据集的预处理流程。
+</DatasetCard>
+```

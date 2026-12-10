@@ -4,7 +4,7 @@ title: EquationBlock
 
 # EquationBlock
 
-`EquationBlock` 为需要交代上下文的公式补充标题、编号和说明。
+`EquationBlock` 为独立公式加上标题、标签、编号和说明，适合需要交代上下文的公式。
 
 ![EquationBlock 示例](/images/components/equation-block.png)
 
@@ -20,7 +20,20 @@ $$
 </EquationBlock>
 ```
 
+## 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+|------|------|--------|------|
+| `title` | `string` | - | 公式标题 |
+| `label` | `string` | `'Equation'` | 标题前的小标签 |
+| `caption` | `string` | - | 公式下方说明 |
+| `reference` | `string \| number` | - | 公式编号或引用文字 |
+| `numbered` | `boolean` | `true` | 是否给引用标记加括号 |
+| `compact` | `boolean` | `false` | 使用更紧凑的间距 |
+
 ## 非编号引用
+
+设置 `:numbered="false"` 后，引用文字按原样显示，不加括号：
 
 ```markdown
 <EquationBlock label="更新" title="路由分数" reference="附录 A" :numbered="false">
@@ -32,17 +45,6 @@ $$
 </EquationBlock>
 ```
 
-## 属性
-
-| 属性 | 类型 | 默认值 | 说明 |
-|------|------|--------|------|
-| `title` | `string` | - | 公式标题 |
-| `label` | `string` | `'Equation'` | 标题前的小标签 |
-| `caption` | `string` | - | 公式下方说明 |
-| `reference` | `string \| number` | - | 公式编号或引用标记 |
-| `numbered` | `boolean` | `true` | 是否将引用数字包在括号中 |
-| `compact` | `boolean` | `false` | 使用更紧凑的间距 |
-
 ## 交叉引用
 
-添加唯一 `id` 后，可通过 [ScholarlyRef](./scholarly-ref) 引用此对象。该指南说明了编号范围、手写编号和兼容性。
+添加唯一的 `id` 后，可以通过 [ScholarlyRef](./scholarly-ref) 引用这个公式。该页面说明了编号范围、手动编号和使用限制。

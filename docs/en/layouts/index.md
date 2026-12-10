@@ -5,7 +5,7 @@ description: Choose a page structure for each part of an academic presentation.
 
 # Layouts
 
-A layout controls the structure of an entire slide. Scholarly includes 34 layouts, grouped by the job they do.
+A layout sets the structure of an entire slide. Scholarly includes 34 layouts in four groups, each suited to one kind of task. Choose the layout that matches the slide's main job, then add components only for content the layout does not already provide.
 
 ## Choose by task
 
@@ -18,7 +18,7 @@ A layout controls the structure of an entire slide. Scholarly includes 34 layout
 
 ## Use a layout
 
-Set `layout` in the frontmatter for that slide:
+Set `layout` in the slide's frontmatter, and put the layout's options in the same block:
 
 ```markdown
 ---
@@ -30,8 +30,4 @@ caption: Validation accuracy across three datasets
 # Main result
 ```
 
-Options belong in the same frontmatter block. Each reference page lists the supported options and shows the rendered layout.
-
-## A useful rule
-
-Choose the layout that matches the slide's main job. Add components only for content the layout does not already provide.
+Each group page lists the options of its layouts and shows how they render.

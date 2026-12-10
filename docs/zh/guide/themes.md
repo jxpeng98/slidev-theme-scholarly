@@ -4,7 +4,7 @@ title: 色彩与字体主题
 
 # 色彩与字体主题
 
-配色和字体可以分别选择。在 `slides.md` 的第一个 YAML 块中设置：
+色彩主题决定配色，字体主题决定字体，两者可以分别选择。在 headmatter（`slides.md` 的第一个 YAML 块）中设置：
 
 ```yaml
 ---
@@ -15,7 +15,7 @@ themeConfig:
 ---
 ```
 
-默认组合是 `classic-blue` 配色与 `classic` 字体。Oxford、Cambridge 等名称用于标识本主题的预设，并非高校官方模板。
+未设置时，演示使用 `classic-blue` 配色与 `classic` 字体。Oxford、Cambridge 等名称只用于标识本主题的预设，并非高校官方模板。
 
 ## 色彩主题
 
@@ -31,11 +31,11 @@ themeConfig:
 | <span id="单色专业"></span>`monochrome` | `#2d3748` | `#718096` | `#ffffff` |
 | <span id="高对比度-无障碍"></span>`high-contrast` | `#000000` | `#0066cc` | `#ffffff` |
 
-上表列出配色基础值，页面实际颜色还受正文和界面明暗模式影响。包括 `high-contrast` 在内，都应结合最终背景检查图表、链接和文字。
+上表为配色的基础值；页面上的实际颜色还受正文和界面明暗模式影响。即使使用 `high-contrast`，也应对照最终背景检查图表、链接和文字。
 
 ## 字体主题
 
-每种预设定义一组字体候选，浏览器会使用首个可用字体，因此不同电脑上的效果可能不同。选择预设不会安装其中的全部字体；导出前请确认所需字体可用。
+每种预设定义一组衬线字体和无衬线字体候选，浏览器会使用候选中第一个可用的字体，因此不同电脑上的效果可能不同。预设不会安装候选字体；导出前请确认所需字体可用。
 
 | `fontTheme` | 正文字体类型 | 衬线字体优先候选 | 无衬线字体优先候选 |
 |---|---|---|---|
@@ -50,22 +50,22 @@ themeConfig:
 
 ## 组合主题
 
-CLI 还提供四种配色与字体组合：`classic`、`oxford`、`cambridge` 和 `modern`。
+CLI 还提供四种预设，每种都搭配一套色彩主题和字体主题：`classic`、`oxford`、`cambridge` 和 `modern`。
 
 ```bash
 pnpm exec sch theme preset list
 pnpm exec sch theme preset apply oxford --file slides.md
 ```
 
-分别选择配色和字体时，可按本页开头的示例编辑 `themeConfig`，或运行 `pnpm exec sch theme apply oxford-burgundy --font traditional --file slides.md`。
+要分别设置配色和字体，可按本页开头的示例编辑 `themeConfig`，或运行 `pnpm exec sch theme apply oxford-burgundy --font traditional --file slides.md`。
 
 ## 各区域的明暗模式
 
-`colorTheme` 决定配色，`contentMode`、`chromeMode` 和 `sectionMode` 分别控制正文、页眉与放映控件、章节页。常用组合和单个章节页的设置见[主题模式与对比度](./theme-mode-contrast)。
+`colorTheme` 决定配色；`contentMode`、`chromeMode` 和 `sectionMode` 分别决定正文、页眉与放映控件、章节页使用浅色还是深色。常用组合和单个章节页的设置见[主题模式与对比度](./theme-mode-contrast)。
 
 ## 自定义颜色
 
-将 `themeColors` 放在顶层，与 `themeConfig` 并列：
+要单独调整某些颜色，在顶层加入 `themeColors`，与 `themeConfig` 并列：
 
 ```yaml
 ---
@@ -78,11 +78,11 @@ themeColors:
 ---
 ```
 
-支持的字段包括 `primary`、`primaryLight`、`accent`、`bgWarm`、`textPrimary`、`headerBg`、`footerLeftBg`、`footerCenterBg` 和 `footerRightBg`。它们会覆盖文档根节点和 body 上的配色变量。修改后请在实际使用的明暗模式下检查前景与背景的组合。
+支持的字段包括 `primary`、`primaryLight`、`accent`、`bgWarm`、`textPrimary`、`headerBg`、`footerLeftBg`、`footerCenterBg` 和 `footerRightBg`。它们会覆盖文档根节点和 body 上的配色 CSS 变量。修改后，请在实际使用的明暗模式下检查文字与背景的搭配。
 
 ## 主题预览
 
-每组依次展示封面、章节、正文和引语页面。预览对应一组固定配置；实际效果还受明暗模式和已安装字体影响。
+每组依次展示对应配色下的封面、章节、正文和引语页面。预览使用一组固定配置；实际效果还受明暗模式和已安装字体影响。
 
 <div class="theme-gallery">
   <div class="theme-section">
@@ -193,7 +193,7 @@ themeColors:
 | 暖棕褐色 | `pnpm run dev -- examples/example-sepia.md` |
 | 高对比度 | `pnpm run dev -- examples/example-high-contrast.md` |
 
-`examples/` 下的示例文档使用 `theme: ../`，这样可以直接在本仓库中运行 Slidev。通过 npm 安装主题时，请改用 `theme: scholarly`。
+`examples/` 下的示例使用 `theme: ../`，以便直接在本仓库中运行。要配合从 npm 安装的主题使用，请改为 `theme: scholarly`。
 
-主题实现和预览图重新生成方法请参阅
+修改主题或重新生成这些预览图，请参阅
 [贡献指南](../contributing#theme-and-preview-changes)。

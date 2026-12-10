@@ -94,11 +94,13 @@ pnpm exec playwright install chromium
 pnpm run export
 ```
 
-CLI 导出前需要完成一次 Playwright 安装。导出结束后，终端会显示 PDF 路径。`pnpm run build` 会把静态网站写入 `dist/`，再将该目录部署到网站托管服务。详见[导出与部署](https://scholarly-docs.jxpeng.dev/zh/guide/quick-start#check-and-export)。
+CLI 导出所需的 Playwright 只需安装一次。导出结束后，终端会显示 PDF 路径。要以网站形式发布幻灯片，运行 `pnpm run build`，再把生成的 `dist/` 目录部署到网站托管服务。详见[导出与部署](https://scholarly-docs.jxpeng.dev/zh/guide/quick-start#check-and-export)。
 
-幻灯片讲义和阅读讲义仍是实验性功能，命令、选项和输出可能在任何次版本中调整。为现有课件添加阅读讲义时，在正文旁用 `<Notes>` 编写补充讲解，用 `pnpm add -D pagedjs` 安装 PDF 排版依赖，再运行 `pnpm exec sch notes export slides.md`。答案放在 `<Notes audience="teacher">` 中：`--audience teacher` 把讲师副本导出到 `private/`，`--speaker-notes` 再附入演讲者备注。需要每张幻灯片配一段讲解，或每页打印多张时，改用 `pnpm exec sch handout slides.md`。[阅读讲义指南](https://scholarly-docs.jxpeng.dev/zh/guide/notes)说明章节结构和页码对应关系，[幻灯片讲义指南](https://scholarly-docs.jxpeng.dev/zh/guide/handout)说明讲义选项。
+幻灯片讲义和阅读讲义仍是实验性功能，命令、选项和输出可能在任何次版本中调整。演示用于授课时，从[课程讲授工作流](https://scholarly-docs.jxpeng.dev/zh/guide/workflows/course-lecture)开始：中文选 `course-lecture-zh`，英文选 `course-lecture`。两种模板都可用 `pnpm run share` 将一份 `slides.md` 导出为离线幻灯片和阅读讲义 PDF。
 
-需要授课和分发讲义时，从[课程模板](https://scholarly-docs.jxpeng.dev/zh/guide/workflows/course-lecture)开始。中文选 `course-lecture-zh`，英文选 `course-lecture`。两种模板都可用 `pnpm run share` 将一份 `slides.md` 导出为离线幻灯片和阅读讲义 PDF。
+为现有课件导出阅读讲义 PDF 时，在正文旁用 `<Notes>` 编写讲解，先用 `pnpm add -D pagedjs` 安装一次 PDF 排版依赖，再运行 `pnpm exec sch notes export slides.md`。不公开的答案放在 `<Notes audience="teacher">` 中：`--audience teacher` 把讲师版导出到 `private/`，`--speaker-notes` 再附入演讲者备注。[阅读讲义指南](https://scholarly-docs.jxpeng.dev/zh/guide/notes)说明章节结构和页码对应关系。
+
+需要每张幻灯片配一段讲解时，改用 `pnpm exec sch handout slides.md`。每页打印多张幻灯片的紧凑版和其他讲义选项见[幻灯片讲义指南](https://scholarly-docs.jxpeng.dev/zh/guide/handout)。
 
 ## 添加到已有 Slidev 项目
 
@@ -106,13 +108,13 @@ CLI 导出前需要完成一次 Playwright 安装。导出结束后，终端会�
 pnpm add -D slidev-theme-scholarly
 ```
 
-在 `slides.md` 的第一个 YAML 配置块中设置 `theme: scholarly`，继续使用原项目的预览和构建命令。引用还需要 BibTeX 文件，具体步骤见[引用配置](https://scholarly-docs.jxpeng.dev/zh/components/cite)。Scholarly 会自行加载引用支持，无需额外创建 `vite.config.ts`。
+在 `slides.md` 的第一个 YAML 配置块中设置 `theme: scholarly`，继续使用原项目的预览和构建命令。引用需要 BibTeX 文件；Scholarly 会自行加载引用支持，无需额外创建 `vite.config.ts`。具体步骤见[引用配置](https://scholarly-docs.jxpeng.dev/zh/components/cite)。
 
 ## 在 VS Code 中使用
 
 安装 [Slidev Scholarly for VS Code](https://marketplace.visualstudio.com/items?itemName=jxpeng98.slidev-scholarly-snippets) 后，打开一个 Markdown 文件，再在右侧 Secondary Side Bar 中打开 **Slidev Scholarly**。
 
-从侧边栏选择模板可创建完整项目；Deck Builder 用于整理大纲并生成 Markdown，也可以向已有文件追加页面。常用命令面板操作包括：
+从侧边栏选择模板可创建完整项目，也可以在 Deck Builder 中整理大纲并生成 Markdown。扩充已有文件时，可从 Deck Builder 追加页面，或从侧边栏插入布局和组件。常用命令面板操作包括：
 
 - `Slidev Scholarly: Create Presentation`
 - `Slidev Scholarly: Open Deck Builder`

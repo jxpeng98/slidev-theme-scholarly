@@ -2,9 +2,9 @@
 title: Steps
 ---
 
-# Steps 组件
+# Steps
 
-`Steps` 按顺序展示流程，并可突出当前步骤。
+`Steps` 以编号顺序展示流程，并可突出当前步骤。
 
 ## 基本用法
 
@@ -16,11 +16,18 @@ title: Steps
 ]" />
 ```
 
-也可以写成 Markdown 指令：
+Markdown 指令写在一行内，属性与组件相同：
 
 ```markdown
 :::steps{:steps='[{"title":"步骤 1","description":"说明"}]' :activeStep="1"}:::
 ```
+
+## 属性
+
+| 属性 | 类型 | 默认值 | 描述 |
+|------|------|--------|------|
+| `steps` | `Array<{title: string, description?: string}>` | `[]` | 步骤对象数组 |
+| `activeStep` | `number` | - | 需要突出显示的步骤，从 1 开始计数；不设置则不突出任何步骤 |
 
 ## 示例
 
@@ -45,10 +52,3 @@ title: Steps
   { title: '结论' }
 ]" />
 ```
-
-## 属性
-
-| 属性 | 类型 | 默认值 | 描述 |
-|------|------|--------|------|
-| `steps` | `Array<{title: string, description?: string}>` | `[]` | 步骤对象数组 |
-| `activeStep` | `number` | - | 当前激活的步骤（从 1 开始）。不传表示无 |

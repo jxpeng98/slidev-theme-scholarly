@@ -2,17 +2,17 @@
 title: Highlight
 ---
 
-# Highlight Component
+# Highlight
 
-`Highlight` draws attention to a phrase or number inside a sentence. Do not use it for full paragraphs.
+`Highlight` draws attention to a phrase or number inside a sentence. It is not meant for whole paragraphs.
 
-## Basic Usage
+## Basic usage
 
 ```markdown
 This is <Highlight>important text</Highlight> in your slide.
 ```
 
-The Markdown directive is equivalent:
+The Markdown directive creates the same highlight on a line of its own:
 
 ```markdown
 :::highlight{type="warning"}
@@ -20,9 +20,16 @@ Important text to highlight
 :::
 ```
 
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `type` | `string` | `'primary'` | Highlight type: `primary`, `success`, `warning`, `danger`, `info` |
+| `color` | `string` | - | Legacy alias of `type`: `yellow`, `green`, `blue`, `pink`, `purple` |
+
 ## Examples
 
-### Different Types
+### Different types
 
 ```markdown
 <Highlight type="primary">Primary highlight</Highlight>
@@ -36,7 +43,7 @@ Important text to highlight
 <Highlight type="info">Info highlight</Highlight>
 ```
 
-### In Context
+### In context
 
 ```markdown
 Our method achieves <Highlight type="success">94.7% accuracy</Highlight>, 
@@ -44,23 +51,16 @@ which is <Highlight type="warning">significantly better</Highlight> than
 the baseline.
 ```
 
-### Legacy `color` Alias
+## Legacy `color` alias
 
-`color` is supported for backwards compatibility and maps to `type`:
+Each `color` value maps to a type:
 
-- `yellow` -> `warning`
-- `green` -> `success`
-- `blue` -> `info`
-- `pink` -> `danger`
-- `purple` -> `primary`
+- `yellow` → `warning`
+- `green` → `success`
+- `blue` → `info`
+- `pink` → `danger`
+- `purple` → `primary`
 
 ```markdown
 <Highlight color="yellow">Yellow highlight</Highlight>
 ```
-
-## Props
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `type` | `string` | `'primary'` | Highlight type: `primary`, `success`, `warning`, `danger`, `info` |
-| `color` | `string` | - | Legacy alias of `type`: `yellow`, `green`, `blue`, `pink`, `purple` |

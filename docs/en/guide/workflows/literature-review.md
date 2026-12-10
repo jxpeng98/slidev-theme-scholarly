@@ -44,6 +44,6 @@ visible well before export.
 ## Theme mode and contrast
 
 Literature reviews often contain many citations. Prefer `contentMode: light` with
-`chromeMode: match`, avoid dark backgrounds behind long quote blocks, and use
-muted Highlight variants sparingly. See
+`chromeMode: match`, avoid dark backgrounds behind long quote blocks, and keep
+Highlight to short phrases. See
 [theme mode and contrast](../theme-mode-contrast).

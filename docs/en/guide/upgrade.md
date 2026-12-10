@@ -5,24 +5,23 @@ description: Update Slidev and Scholarly, migrate older settings, and verify an 
 
 # Upgrade Notes
 
-Upgrade the presentation project's dependencies, then check its rendered output. Updating the VS Code extension alone does not update the theme or Slidev installed in that project.
-
-## Upgrading to 1.6.0
-
-Decks that omit `lang` now display theorem and cross-reference labels in English. Set `lang: zh` or `lang: zh-CN` in the deck frontmatter to keep Chinese labels.
-
-- Upgrade Node.js to 22.22.0 or later before installing Slidev 53.2.1.
-- The footer is shown by default. Set `themeConfig.presentationControls: true` to use the teaching bar.
-- In a deck with its own `components/Notes`, keep using that component and write reading material in `<HandoutNotes>`. Slidev presenter notes still use a trailing HTML comment.
-- Handouts and lecture notes are experimental and their stability is not guaranteed. Their commands, options and output may change in any minor release; check generated files before you distribute them.
-- Both handouts and lecture notes require `--audience teacher --speaker-notes` to include those comments. Install `pagedjs` in the deck project for lecture-notes PDF export.
-- If the overflow preflight cannot run, normal slide export warns and continues. Run `scholarly check-overflow slides.md --strict` to enforce it separately.
+Use this page when you move an existing deck to a newer version of Scholarly or Slidev. Upgrade the presentation project's dependencies, then check its rendered output. Updating the VS Code extension alone does not update the theme or Slidev installed in the project.
 
 ## Before updating
 
 Save or commit the deck, `package.json`, and lockfile together so you can restore a working version. Read the [theme releases](https://github.com/jxpeng98/slidev-theme-scholarly/releases) and [changelog](https://github.com/jxpeng98/slidev-theme-scholarly/blob/main/CHANGELOG.md) for the versions you are moving between.
 
-This repository and its starter templates use Slidev **53.2.1**. Use Node.js 24 LTS and pnpm 10 for the documented workflow; see [environment setup](./quick-start#_1-prepare-the-environment). The installed package and your lockfile determine the versions in an existing project.
+This repository and its starter templates use Slidev **53.2.1**. The documented workflow uses Node.js 24 LTS and pnpm 10; see [environment setup](./quick-start#_1-prepare-the-environment). In an existing project, the installed packages and the lockfile determine the versions.
+
+## Upgrading to 1.6.0
+
+- Upgrade Node.js to 22.22.0 or later before installing Slidev 53.2.1.
+- Decks that omit `lang` show theorem and cross-reference labels in English instead of Chinese. To keep Chinese labels, set `lang: zh` or `lang: zh-CN` in the deck frontmatter.
+- The footer is shown by default. To use the teaching bar, set `themeConfig.presentationControls: true`.
+- A deck with its own `components/Notes` keeps using that component; write reading material in `<HandoutNotes>`. Slidev presenter notes still use a trailing HTML comment.
+- Handouts and lecture notes are experimental and their stability is not guaranteed. Their commands, options and output may change in any minor release; check generated files before you distribute them.
+- Handouts and lecture notes include presenter notes only with `--audience teacher --speaker-notes`. Lecture-notes PDF export also needs `pagedjs` installed in the deck project.
+- Slide export first checks for overflow. If that check cannot run, export warns and continues. To enforce the check, run `scholarly check-overflow slides.md --strict` separately.
 
 ## Update the project
 
@@ -35,28 +34,28 @@ pnpm exec sch doctor
 pnpm run dev
 ```
 
-The theme installs its matching Slidev client and type dependencies. If your project also declares `@slidev/client` or `@slidev/types` directly, align those with the CLI version. Keep using your existing package manager and review the lockfile changes.
+The theme installs its matching Slidev client and type dependencies. If your project also declares `@slidev/client` or `@slidev/types` directly, align them with the CLI version. Keep using your existing package manager and review the lockfile changes.
 
 ## Check older settings
 
 | Older configuration | Current guidance |
 |---|---|
-| `themeConfig.colorMode` | Still supported. Use `contentMode` and `chromeMode` explicitly for new decks; see [mode migration](./theme-mode-contrast#legacy-decks-and-precedence). |
-| `outlineSidebar`, `outlineSidebarOpen` | Still supported inside `themeConfig`. Prefer `outlineToc`, `outlineTocOpen`. |
+| `themeConfig.colorMode` | Still supported. For new decks, set `contentMode` and `chromeMode` explicitly; see [mode migration](./theme-mode-contrast#legacy-decks-and-precedence). |
+| `outlineSidebar`, `outlineSidebarOpen` | Still supported inside `themeConfig`. Prefer `outlineToc` and `outlineTocOpen`. |
 | `src` on a `figure` slide | Use `image`; Slidev reserves `src` for importing slide files. |
 | `title: false` on a first-page `toc` | Keep `title` as the presentation name and use `heading: false`; see [TOC](../layouts/structure#toc). |
-| Project-level citation plugin setup | Scholarly now loads citation hooks from the theme. Remove duplicate citation registration while keeping unrelated Vite plugins. |
+| Project-level citation plugin setup | Scholarly loads citation support from the theme. Remove the duplicate citation registration, but keep unrelated Vite plugins. |
 
-These notes describe current compatibility behavior. Check the release notes for any additional migration required by the version you install.
+These notes describe the compatibility behavior of the current release. Check the release notes for any further migration that the version you install requires.
 
 ## Verify before sharing
 
-1. Open the deck and inspect cover, section, dense result, and reference slides.
+1. Open the deck and inspect the cover, section, dense result, and reference slides.
 2. Check images, equations, citations, footnotes, and internal links.
 3. Export a PDF and build the static site using [the quick-start export steps](./quick-start#check-and-export).
-4. Compare the output with the saved version, especially if fonts, aspect ratio, or light/dark modes changed.
+4. Compare the output with the saved version, especially if fonts, aspect ratio, or light and dark modes changed.
 
-If the upgrade breaks the deck, restore the saved `package.json` and lockfile together, reinstall dependencies, and return to the working version while you investigate.
+If the upgrade breaks the deck, restore the saved `package.json` and lockfile together, reinstall the dependencies, and return to the working version while you investigate.
 
 ## Test a prerelease
 

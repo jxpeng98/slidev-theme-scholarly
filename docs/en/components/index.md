@@ -5,9 +5,7 @@ description: Add structured research content inside a Scholarly slide.
 
 # Components
 
-Components add structured content inside a layout. Use them when ordinary Markdown is not enough.
-
-[Numbering and cross references](./scholarly-ref) connect theorems, equations, tables, and figures.
+Components add structured research content, such as formal statements, results and sources, inside a slide layout. Use them when plain Markdown cannot express the structure you need.
 
 ## Choose by content
 
@@ -21,9 +19,11 @@ Components add structured content inside a layout. Use them when ordinary Markdo
 | Page composition | [Columns](./columns), [Keywords](./keywords), [ThemePreview](./theme-preview) |
 | Reading notes paired with slides (experimental) | [Notes](../guide/handout#writing-notes-to-accompany-slides) |
 
+Theorems, equations, tables and figures can be numbered and referenced from other slides; see [Numbering and cross references](./scholarly-ref).
+
 ## Use a component
 
-Components can wrap Markdown content:
+A component can wrap Markdown content. Leave a blank line after the opening tag and before the closing tag so that Slidev parses the Markdown inside:
 
 ```markdown
 <Theorem type="theorem" title="Pythagorean theorem">
@@ -33,12 +33,12 @@ For a right triangle, $a^2 + b^2 = c^2$.
 </Theorem>
 ```
 
-Or accept data through props:
+It can also take its data through props:
 
 ```markdown
 <MetricCard label="Accuracy" value="94.7" unit="%" />
 ```
 
-Open a component page for its props and complete examples. For shorter authoring syntax, see [syntax sugar](../syntax-sugar).
+Each component page lists its props and gives complete examples. Several components can also be written as shorter Markdown directives; see [syntax sugar](../syntax-sugar).
 
-Blank lines around Markdown inside component tags allow Slidev to parse it correctly. Labels such as `Paper` and `Evidence` default to English; use each component's `label` or other text props when you need another language. The research names and numbers in examples are illustrative.
+Default labels such as `Paper` and `Evidence` are in English. For another language, set the component's `label` or other text props. The research names and numbers in the examples are illustrative.

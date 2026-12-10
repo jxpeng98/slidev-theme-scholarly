@@ -4,7 +4,7 @@ title: 结构布局
 
 # 结构布局
 
-这些布局负责演示的整体结构，包括封面、章节页、目录和结束页。
+结构布局用于开场、分隔章节和收尾。本组还包含普通页面使用的通用布局：`default`、`center`、`auto-center` 和 `auto-size`。章节边界、自动附录索引和只统计内容页的页码规则，见[章节、附录与页码](../guide/document-structure)。
 
 ## cover - 标题页 {#cover}
 
@@ -29,14 +29,13 @@ footerMiddle: 2025 年会议名称
 **显示内容：**
 
 - 居中的大标题
-- 作者、单位和邮箱
-- 作者、会议、页码和放映导航组成的页脚
+- 作者及其单位和邮箱
+- 由作者、会议、页码和放映导航组成的页脚
 
 **属性：**
 
 - `authors`：`{ name, institution?, email? }` 数组；未设置时使用全局 `authors`
-- `footerLeft`：页脚左侧文字
-- `footerMiddle`：页脚中间文字
+- `footerLeft`、`footerMiddle`：页脚左侧和中间的文字。页脚只从 headmatter 读取这两个字段，因此需要写在第一张幻灯片中，设置后对整份演示生效。
 
 ---
 
@@ -62,7 +61,7 @@ subtitle: 可选的副标题
 
 **显示内容：**
 
-- 可选的标题和副标题
+- 可选的页眉，包含标题和副标题
 - 页面正文
 - 带页码和放映导航的页脚
 
@@ -92,7 +91,7 @@ layout: intro
 **显示内容：**
 
 - 大字号文本，默认左对齐
-- 无页眉（为标题留出更多空间）
+- 无页眉，为标题留出更多空间
 - 底部的页脚
 
 **属性：**
@@ -133,9 +132,9 @@ sectionMode: dark  # dark、light、match 或 inverse（可选，默认：dark�
 | `match` | 跟随全局 `contentMode` |
 | `inverse` | 使用与全局 `contentMode` 相反的模式 |
 
-**全局与单页配置：**
+**全局与单页设置：**
 
-可以在文件开头的 headmatter 中设置全局默认值：
+在 headmatter 中为所有章节页设置默认值：
 
 ```yaml
 ---
@@ -146,7 +145,7 @@ themeConfig:
 ---
 ```
 
-然后在特定幻灯片上覆盖：
+在特定幻灯片上覆盖：
 
 ```yaml
 ---
@@ -161,7 +160,7 @@ sectionMode: inverse  # 覆盖全局设置
 
 ## toc - 目录（Table of Contents） {#toc}
 
-**适合：** 自动生成目录或大纲
+**适合：** 目录或议程页，内容根据 `layout: section` 幻灯片自动生成
 
 ![目录布局示例](/images/layouts/toc.png)
 
@@ -176,22 +175,20 @@ highlightCurrent: true # 可选，默认：true
 
 **显示内容：**
 
-- 标题（默认会根据 `lang` 显示 `Outline` 或 `目录`）
-- 自动汇总所有 `layout: section` 的章节页（可点击跳转）
+- 标题：默认根据 `lang` 显示 `Outline` 或 `目录`
+- 各 `layout: section` 幻灯片对应的章节，点击可跳转
 
 **属性：**
 
 | 属性 | 类型 | 默认值 | 描述 |
 |------|------|--------|------|
-| `title` | `string \| false` | `目录` | 标题文本，设为 `false` 可隐藏 |
+| `title` | `string \| false` | `Outline` / `目录` | 标题文本，设为 `false` 可隐藏 |
 | `heading` | `string \| false` | - | 优先于 `title`，单独设置可见的目录标题 |
 | `showNumbers` | `boolean` | `true` | 是否显示序号圆点 |
 | `highlightCurrent` | `boolean` | `true` | 是否高亮当前章节 |
-| `sections` | `string[]` | - | 手动指定章节标题（覆盖自动提取） |
+| `sections` | `string[]` | - | 手动指定要显示的章节标题，代替自动提取的列表 |
 
-目录作为第一页时，`title` 保留为演示名称，用 `heading: false` 隐藏目录标题，
-或用 `heading: 目录` 单独命名。Deck Builder 会自动转换首页的隐藏标题设置。
-后续页面仍支持原有的 `title: false` 写法。
+目录作为第一页时，其 `title` 同时也是演示名称。此时保留 `title`，改用 `heading` 设置目录标题：`heading: false` 隐藏目录标题，`heading: 目录` 单独命名。Deck Builder 会自动这样转换首页的隐藏标题设置。在其他页面上，也可以用 `title: false` 隐藏标题。
 
 ---
 
@@ -220,7 +217,7 @@ layout: center
 
 ## auto-center - 自动调整内容 {#auto-center}
 
-**适合：** 需要根据内容自动调整字号的页面
+**适合：** 长度不固定、需要居中并自动调整字号的内容
 
 ![自动居中布局示例](/images/layouts/auto-center.png)
 
@@ -238,7 +235,7 @@ subtitle: 副标题
 
 **显示内容：**
 
-- 根据内容长度自动调整字体大小
+- 根据内容长度自动调整字号
 - 内容垂直居中
 - 在居中块内保持文本左对齐
 
@@ -273,17 +270,16 @@ maxFontSize: 30
 
 **显示内容：**
 
-- 保留默认布局的页眉和页脚
-- 根据可用空间自动调整正文
-- 正文保持自上而下展开，不做垂直居中
-- 可通过 `minFontSize` 和 `maxFontSize` 限制字号范围
+- 默认布局的页眉和页脚
+- 按可用宽度和高度自动调整正文
+- 内容默认顶部对齐，不做垂直居中
 
 **属性：**
 
 - `title`、`subtitle`：可选页眉内容
 - `density`：`auto`、`compact`、`normal` 或 `relaxed`
 - `minFontSize`、`maxFontSize`：字号上下限，单位为像素
-- `autoSizeGrow`：稀疏内容是否允许放大，或只在需要时缩小
+- `autoSizeGrow`：内容稀疏时是否允许放大；关闭后只在需要时缩小
 - `autoSizeAlign`：`top` 或 `center`
 - `autoSizePadding`：`compact` 或 `normal`
 
@@ -309,11 +305,10 @@ qrcodeLabel: 扫码获取论文
 ```
 
 **属性：**
-- `thankYou`：自定义感谢文本（默认："谢谢！"）
+
+- `thankYou`：结束语（默认 "Thank You!"；`lang` 为 `zh` 时为 "谢谢！"）
 - `subtitle`：副标题文本
 - `email`：联系邮箱
-- `website`：项目/个人网站
+- `website`：项目或个人网站
 - `qrcode`：二维码图片 URL
 - `qrcodeLabel`：二维码标签
-
-[章节、附录与页码](../guide/document-structure)说明了语义边界、自动附录索引和只统计内容页的规则。

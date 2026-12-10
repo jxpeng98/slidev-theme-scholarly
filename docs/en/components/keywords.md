@@ -2,25 +2,32 @@
 title: Keywords
 ---
 
-# Keywords Component
+# Keywords
 
 `Keywords` turns research topics or key concepts into a short set of tags.
 
-## Basic Usage
+## Basic usage
 
 ```markdown
 <Keywords :keywords="['Machine Learning', 'Deep Learning', 'Neural Networks']" />
 ```
 
-The Markdown directive is equivalent:
+The equivalent Markdown directive fits on one line:
 
 ```markdown
 :::keywords{:keywords='["Machine Learning", "Deep Learning"]' color="blue"}:::
 ```
 
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `keywords` | `string[]` | `[]` | Array of keyword strings (alias: `items`) |
+| `color` | `string` | `'primary'` | Tag color: `primary`, `blue`, `green`, `purple`, `gray` |
+
 ## Examples
 
-### Research Keywords
+### Research keywords
 
 ```markdown
 <Keywords 
@@ -29,7 +36,7 @@ The Markdown directive is equivalent:
 />
 ```
 
-### Topic Tags
+### Topic tags
 
 ```markdown
 <Keywords 
@@ -37,10 +44,3 @@ The Markdown directive is equivalent:
   color="green" 
 />
 ```
-
-## Props
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `keywords` | `string[]` | `[]` | Array of keyword strings (alias: `items`) |
-| `color` | `string` | `'primary'` | Color theme: `primary`, `blue`, `green`, `purple`, `gray` |
