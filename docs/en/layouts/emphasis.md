@@ -117,5 +117,5 @@ How can we improve model accuracy while reducing computational cost?
 
 **Props:**
 
-- `color`: `primary`, `blue`, `green`, `amber`, `red`, `purple` (default: `blue`)
+- `color`: `primary`, `blue`, `green`, `amber`, `red`, `purple` (default: `primary`)
 - `icon`: Any emoji or text (default: none)
