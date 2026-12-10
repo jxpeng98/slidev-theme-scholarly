@@ -19,7 +19,7 @@ description: 在 Scholarly 幻灯片中加入结构化研究内容。
 | 方法和数据 | [EquationBlock](./equation-block)、[DatasetCard](./dataset-card)、[Steps](./steps) |
 | 贡献和局限 | [ContributionList](./contribution-list)、[CaveatList](./caveat-list) |
 | 页面组织 | [Columns](./columns)、[Keywords](./keywords)、[ThemePreview](./theme-preview) |
-| 与 slides 配套的讲义正文 | [Notes](../guide/handout) |
+| 与 slides 配套的讲义正文（实验性） | [Notes](../guide/handout) |
 
 ## 使用组件
 

@@ -2,6 +2,8 @@
 
 Prepare your lesson in `slides.md`. Write the classroom material in the slide body, longer explanations in `<Notes>`, and private solutions in `<Notes audience="teacher">`.
 
+Lecture notes and handouts are experimental. Their commands, options and output may change in any minor release of `slidev-theme-scholarly`.
+
 Use `section` and `subsection` for the structure shared by slides and lecture notes. Following slides inherit these headings. Set `notes.id` for a stable link, or `notes.section` to give a reading unit a different heading.
 
 ```bash

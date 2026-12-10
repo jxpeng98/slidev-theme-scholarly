@@ -3,7 +3,11 @@ title: Lecture notes
 description: Author slides and reading explanations in one Markdown source, then preview, build and export lecture notes.
 ---
 
-# Lecture notes
+# Lecture notes <Badge type="warning" text="Experimental" />
+
+::: warning Experimental
+Lecture notes are experimental and their stability is not guaranteed. Commands, options and output may change in any minor release. Check generated files before you distribute them.
+:::
 
 Keep your course material in `slides.md`. Write the classroom content as ordinary slide prose, and put longer explanations, derivations and exercises in `<Notes>`. Export combines them into a continuous reading document. You supply the explanations and answers; the tool handles assembly and typesetting.
 

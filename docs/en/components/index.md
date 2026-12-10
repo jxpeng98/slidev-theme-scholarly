@@ -19,7 +19,7 @@ Components add structured content inside a layout. Use them when ordinary Markdo
 | Methods and data | [EquationBlock](./equation-block), [DatasetCard](./dataset-card), [Steps](./steps) |
 | Contributions and limits | [ContributionList](./contribution-list), [CaveatList](./caveat-list) |
 | Page composition | [Columns](./columns), [Keywords](./keywords), [ThemePreview](./theme-preview) |
-| Reading notes paired with slides | [Notes](../guide/handout#writing-notes-to-accompany-slides) |
+| Reading notes paired with slides (experimental) | [Notes](../guide/handout#writing-notes-to-accompany-slides) |
 
 ## Use a component
 

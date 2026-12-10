@@ -14,6 +14,7 @@ Decks that omit `lang` now display theorem and cross-reference labels in English
 - Upgrade Node.js to 22.22.0 or later before installing Slidev 53.2.1.
 - The footer is shown by default. Set `themeConfig.presentationControls: true` to use the teaching bar.
 - In a deck with its own `components/Notes`, keep using that component and write reading material in `<HandoutNotes>`. Slidev presenter notes still use a trailing HTML comment.
+- Handouts and lecture notes are experimental and their stability is not guaranteed. Their commands, options and output may change in any minor release; check generated files before you distribute them.
 - Both handouts and lecture notes require `--audience teacher --speaker-notes` to include those comments. Install `pagedjs` in the deck project for lecture-notes PDF export.
 - If the overflow preflight cannot run, normal slide export warns and continues. Run `scholarly check-overflow slides.md --strict` to enforce it separately.
 

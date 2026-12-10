@@ -132,9 +132,9 @@ pnpm run export
 
 The terminal prints the PDF path. If installing a browser is inconvenient, use Slidev's **Export** page in a Chromium-based browser. See [Slidev exporting](https://sli.dev/guide/exporting) for PNG, PPTX, ranges, and export options.
 
-To teach and distribute a matching reading PDF, use the [course template](./workflows/course-lecture). After editing `slides.md`, `pnpm run share` generates offline slides and the student lecture-notes PDF.
+To teach and distribute a matching reading PDF, use the [course template](./workflows/course-lecture). After editing `slides.md`, `pnpm run share` generates offline slides and the student lecture-notes PDF. Lecture notes are experimental.
 
-For student writing space, presenter notes or multiple slides per paper page, use [Handout mode](./handout): `pnpm exec scholarly handout slides.md`.
+For student writing space, presenter notes or multiple slides per paper page, use the experimental [Handout mode](./handout): `pnpm exec scholarly handout slides.md`.
 
 ### Build a website
 

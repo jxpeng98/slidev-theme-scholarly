@@ -132,9 +132,9 @@ pnpm run export
 
 终端会显示 PDF 路径。不方便安装浏览器时，也可以在基于 Chromium 的浏览器中打开 Slidev 的 **Export** 页面。PNG、PPTX、页码范围等选项见 [Slidev 导出文档](https://sli.dev/guide/exporting)。
 
-上课并分发配套材料时，使用[课程模板](./workflows/course-lecture)：编辑一份 `slides.md` 后，`pnpm run share` 会生成学生离线 Slides 和阅读讲义 PDF。
+上课并分发配套材料时，使用[课程模板](./workflows/course-lecture)：编辑一份 `slides.md` 后，`pnpm run share` 会生成学生离线 Slides 和阅读讲义 PDF。阅读讲义仍是实验性功能。
 
-需要笔记留白、讲师备注或每页多张幻灯片时，使用[幻灯片讲义](./handout)：`pnpm exec scholarly handout slides.md`。
+需要笔记留白、讲师备注或每页多张幻灯片时，使用实验性的[幻灯片讲义](./handout)：`pnpm exec scholarly handout slides.md`。
 
 ### 构建网站
 

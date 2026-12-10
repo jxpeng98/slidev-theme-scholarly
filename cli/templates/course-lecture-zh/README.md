@@ -2,6 +2,8 @@
 
 在 `slides.md` 中备课。普通正文用于课堂演示，`<Notes>` 写供课后阅读的解释；`<Notes audience="teacher">` 写讲师答案。
 
+阅读讲义和幻灯片讲义仍是实验性功能，命令、选项和输出可能在 `slidev-theme-scholarly` 的任何次版本中调整。
+
 用顶层 `section`／`subsection` 声明章节，后续页面自动继承，Slides 与讲义共用这一结构。`notes.id` 保持页面对应关系；只有讲义需要不同分组时才使用 `notes.section`。
 
 ```bash

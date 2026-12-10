@@ -3,7 +3,11 @@ title: Handout
 description: Export student, teacher and compact handouts from one Markdown source.
 ---
 
-# Handout
+# Handout <Badge type="warning" text="Experimental" />
+
+::: warning Experimental
+Handouts are experimental and their stability is not guaranteed. Commands, options and output may change in any minor release. Check generated files before you distribute them.
+:::
 
 For a continuous reading PDF made from the same slides and their explanations, use [Lecture notes](./notes).
 

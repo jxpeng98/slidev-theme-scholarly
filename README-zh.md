@@ -96,7 +96,7 @@ pnpm run export
 
 CLI 导出前需要完成一次 Playwright 安装。导出结束后，终端会显示 PDF 路径。`pnpm run build` 会把静态网站写入 `dist/`，再将该目录部署到网站托管服务。详见[导出与部署](https://scholarly-docs.jxpeng.dev/zh/guide/quick-start#check-and-export)。
 
-为现有课件添加阅读讲义时，在正文旁用 `<Notes>` 编写补充讲解，用 `pnpm add -D pagedjs` 安装 PDF 排版依赖，再运行 `pnpm exec sch notes export slides.md`。答案放在 `<Notes audience="teacher">` 中：`--audience teacher` 把讲师副本导出到 `private/`，`--speaker-notes` 再附入演讲者备注。需要每张幻灯片配一段讲解，或每页打印多张时，改用 `pnpm exec sch handout slides.md`。[阅读讲义指南](https://scholarly-docs.jxpeng.dev/zh/guide/notes)说明章节结构和页码对应关系，[幻灯片讲义指南](https://scholarly-docs.jxpeng.dev/zh/guide/handout)说明讲义选项。
+幻灯片讲义和阅读讲义仍是实验性功能，命令、选项和输出可能在任何次版本中调整。为现有课件添加阅读讲义时，在正文旁用 `<Notes>` 编写补充讲解，用 `pnpm add -D pagedjs` 安装 PDF 排版依赖，再运行 `pnpm exec sch notes export slides.md`。答案放在 `<Notes audience="teacher">` 中：`--audience teacher` 把讲师副本导出到 `private/`，`--speaker-notes` 再附入演讲者备注。需要每张幻灯片配一段讲解，或每页打印多张时，改用 `pnpm exec sch handout slides.md`。[阅读讲义指南](https://scholarly-docs.jxpeng.dev/zh/guide/notes)说明章节结构和页码对应关系，[幻灯片讲义指南](https://scholarly-docs.jxpeng.dev/zh/guide/handout)说明讲义选项。
 
 需要授课和分发讲义时，从[课程模板](https://scholarly-docs.jxpeng.dev/zh/guide/workflows/course-lecture)开始。中文选 `course-lecture-zh`，英文选 `course-lecture`。两种模板都可用 `pnpm run share` 将一份 `slides.md` 导出为离线幻灯片和阅读讲义 PDF。
 

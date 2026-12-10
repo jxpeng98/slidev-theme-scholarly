@@ -235,6 +235,8 @@ export async function runNotes(requested) {
 export function printNotesHelp(cliName = 'scholarly') {
   console.log(`Usage: ${cliName} notes <dev|build|export> [slides.md] [options]
 
+Experimental: commands, options and output may change in any minor release.
+
   dev     Preview slides and /lecture-notes from the same Markdown (port 3030)
   build   Publish separate slides/ and static notes/ in dist/notes-site
   export  Export lecture notes to dist/notes-student.pdf

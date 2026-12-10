@@ -4,6 +4,10 @@ title: Course Lecture Workflow
 
 # Course Lecture Workflow
 
+::: warning Experimental
+This workflow relies on lecture notes and handouts, which are experimental and may change in any minor release.
+:::
+
 The `course-lecture` template includes a three-slide English lesson on combining pass rates. Choose `course-lecture-zh` for the Chinese version. Edit `slides.md`: ordinary prose appears in both outputs, `<Notes>` holds the reading explanation, and `<Notes audience="teacher">` holds the answer. The same Course Lecture template is available in the VS Code Deck Builder.
 
 Top-level `section` and `subsection` metadata organize both Slides and Notes and are inherited by following pages. Use `notes.section` only for a reading-specific override. Sharing the student files does not require a website build.

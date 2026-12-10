@@ -69,6 +69,8 @@ export async function exportHandout(entry, requested = {}) {
 export function printHandoutHelp(cliName = 'scholarly') {
   console.log(`Usage: ${cliName} handout [entry.md] [options]
 
+Experimental: commands, options and output may change in any minor release.
+
   --audience student|teacher   Select the edition (default: student)
   --speaker-notes              Include presenter notes in the teacher edition
   --layout notes|compact      One large slide with reading notes, or a compact grid (default: notes)

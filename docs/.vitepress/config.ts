@@ -21,8 +21,8 @@ const enSidebar = [
         text: 'Teaching and output',
         items: [
           { text: 'Sections & appendices', link: '/en/guide/document-structure' },
-          { text: 'Handout', link: '/en/guide/handout' },
-          { text: 'Lecture notes', link: '/en/guide/notes' },
+          { text: 'Handout (experimental)', link: '/en/guide/handout' },
+          { text: 'Lecture notes (experimental)', link: '/en/guide/notes' },
         ],
       },
       { text: 'Upgrade notes', link: '/en/guide/upgrade' },
@@ -109,8 +109,8 @@ const zhSidebar = [
         text: '教学与输出',
         items: [
           { text: '章节与附录', link: '/zh/guide/document-structure' },
-          { text: '幻灯片讲义', link: '/zh/guide/handout' },
-          { text: '阅读讲义', link: '/zh/guide/notes' },
+          { text: '幻灯片讲义（实验性）', link: '/zh/guide/handout' },
+          { text: '阅读讲义（实验性）', link: '/zh/guide/notes' },
         ],
       },
       { text: '升级说明', link: '/zh/guide/upgrade' },
