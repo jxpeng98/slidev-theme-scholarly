@@ -54,7 +54,12 @@ function setupScholarlyCitationMarkdown(md: any, options: Record<string, unknown
   })
 }
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+  define: {
+    __SCHOLARLY_NOTES_EDITION__: JSON.stringify(process.env.SCHOLARLY_NOTES_EDITION || ''),
+    __SCHOLARLY_SLIDES_ONLY__: JSON.stringify(process.env.SCHOLARLY_BUILD_TARGET === 'slides' || (command === 'build' && !process.env.SCHOLARLY_NOTES_EDITION)),
+    __SCHOLARLY_NOTES_LINKS__: process.env.SCHOLARLY_NOTES_LINKS || '{}',
+  },
   slidev: {
     markdown: {
       // Slidev has used both hook names across releases.
@@ -66,4 +71,4 @@ export default defineConfig({
       },
     },
   },
-})
+}))

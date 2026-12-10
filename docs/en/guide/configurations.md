@@ -77,6 +77,10 @@ themeConfig:
 | Option | Purpose | Default |
 | --- | --- | --- |
 | `fontTheme` | Font preset id | `classic` |
+| `presentationControls` | Show the teaching bar with navigation, contents and lecture notes | `false` |
+| `numbering` | Number academic objects across the document or restart in each section (`section`) | `document` |
+| `pageNumbering` | Count all slides or omit structural slides from the displayed count (`content`) | `all` |
+| `notes` | Optional lecture-notes metadata (experimental): `title`, `subtitle`, `introduction`, `conclusion`. See [per-slide settings](./notes). | Unset |
 | `beamerNav` | Footer navigation buttons in play mode | `true` |
 | `outlineToc` | Footer TOC button and outline panel | `false` |
 | `outlineTocOpen` | Open the outline panel on load | `false` |

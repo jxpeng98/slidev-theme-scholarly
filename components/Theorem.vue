@@ -1,5 +1,5 @@
 <template>
-  <div :class="['theorem-box', `theorem-${type}`, { 'theorem-compact': compact }]">
+  <div :id="id" :class="['theorem-box', `theorem-${type}`, { 'theorem-compact': compact }]">
     <div v-if="showHeader" class="theorem-header">
       <span class="theorem-type">{{ typeLabel }}</span>
       <span v-if="displayNumber" class="theorem-number">{{ displayNumber }}</span>
@@ -13,11 +13,12 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useSlideContext } from '@slidev/client'
-import { getOccurrenceIndex, lookupTheoremNumber } from '../utils/theorem'
-import type { TheoremType } from '../utils/theorem'
+import { formatReferenceNumber } from '../utils/numbering'
+import { numberingLanguage, theoremNumberFormat, useNumberedReference } from '../utils/useNumberedReference'
 
 interface Props {
+  /** Stable cross-reference target */
+  id?: string
   type?: 'theorem' | 'lemma' | 'proposition' | 'corollary' | 'definition' | 'example' | 'remark' | 'proof' | 'note' | 'claim'
   number?: string | number
   title?: string
@@ -35,102 +36,20 @@ const props = withDefaults(defineProps<Props>(), {
   showHeader: true,
 })
 
-// Get slide context for language config
-const { $page, $slidev } = useSlideContext()
-
-// Type labels in different languages
-const typeLabels: Record<string, Record<string, string>> = {
-  zh: {
-    theorem: '定理',
-    lemma: '引理',
-    proposition: '命题',
-    corollary: '推论',
-    definition: '定义',
-    example: '例',
-    remark: '注',
-    proof: '证明',
-    note: '注意',
-    claim: '断言'
-  },
-  en: {
-    theorem: 'Theorem',
-    lemma: 'Lemma',
-    proposition: 'Proposition',
-    corollary: 'Corollary',
-    definition: 'Definition',
-    example: 'Example',
-    remark: 'Remark',
-    proof: 'Proof',
-    note: 'Note',
-    claim: 'Claim'
-  }
-}
-
 // Title wrapper based on language
 const titleWrappers: Record<string, { left: string; right: string }> = {
   zh: { left: '（', right: '）' },
   en: { left: ' (', right: ')' }
 }
 
-// Get current language from slidev config
-const currentLang = computed(() => {
-  const slidevConfigs = $slidev?.configs as any
-  return slidevConfigs?.lang || slidevConfigs?.language || 'zh'
-})
-
-// Get numbering format from config
-const numberFormat = computed(() => {
-  const slidevConfigs = $slidev?.configs as any
-  return slidevConfigs?.theoremNumberFormat || '{number}'
-})
-
 // Get title wrapper based on language
 const titleWrapper = computed(() => {
-  const lang = currentLang.value
+  const lang = numberingLanguage.value.split('-')[0]
   return titleWrappers[lang] || titleWrappers['en']
 })
 
-// Get type label based on language
-const typeLabel = computed(() => {
-  const lang = currentLang.value
-  const labels = typeLabels[lang] || typeLabels['zh']
-  return labels[props.type] || labels['theorem']
-})
-
-const typeKey = props.type as TheoremType
-const noNumberTypes: TheoremType[] = ['proof', 'note']
-const slideNoForTheorem = Number($page?.value ?? 1) || 1
-const occurrenceIndex = typeof window !== 'undefined'
-  && props.autoNumber
-  && props.number === undefined
-  && !noNumberTypes.includes(typeKey)
-  ? getOccurrenceIndex(slideNoForTheorem, typeKey)
-  : -1
-
-const allSlides = computed(() => (($slidev?.nav as any)?.slides || []))
-
-// Calculate display number with format
-const displayNumber = computed(() => {
-  // If number is explicitly provided, use it
-  if (props.number !== undefined && props.number !== null) {
-    return formatNumber(props.number.toString())
-  }
-  
-  // If autoNumber is enabled, use assigned number
-  if (props.autoNumber && occurrenceIndex >= 0) {
-    const assignedNumber = lookupTheoremNumber(allSlides.value, slideNoForTheorem, typeKey, occurrenceIndex)
-    if (assignedNumber > 0)
-      return formatNumber(assignedNumber.toString())
-  }
-  
-  return ''
-})
-
-// Format number according to config
-function formatNumber(num: string): string {
-  const format = numberFormat.value
-  return format.replace('{number}', num)
-}
+const { number, label: typeLabel } = useNumberedReference(props.type, props)
+const displayNumber = computed(() => formatReferenceNumber(props.type, number.value, theoremNumberFormat.value))
 </script>
 
 <style scoped>

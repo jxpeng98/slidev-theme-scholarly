@@ -8,8 +8,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const packagePath = path.join(root, 'package.json')
 const packageJson = JSON.parse(fs.readFileSync(packagePath, 'utf8'))
 const failures = []
-const MAX_PACKED_BYTES = 150_000
-const MAX_UNPACKED_BYTES = 750_000
+// 1.6.0 after the release review: 180553 packed / 859463 unpacked, leaving about 2.5% for release fixes.
+const MAX_PACKED_BYTES = 185_000
+const MAX_UNPACKED_BYTES = 880_000
 
 function expect(condition, message) {
   if (!condition)
@@ -41,6 +42,9 @@ for (const [subpath, conditions] of Object.entries(packageJson.exports || {})) {
   for (const [condition, target] of Object.entries(conditions || {}))
     checkTarget(`exports.${subpath}.${condition}`, target)
 }
+
+expect(!packageJson.dependencies?.pagedjs && packageJson.peerDependencies?.pagedjs && packageJson.peerDependenciesMeta?.pagedjs?.optional, 'pagedjs must be an optional peer for PDF export')
+expect(packageJson.files.includes('global-bottom.vue'), 'the presentation global layer must ship with the theme')
 
 const binTargets = new Set(Object.values(packageJson.bin || {}))
 expect(binTargets.size === 1, 'scholarly, sch, and sts should remain aliases of one CLI entry')

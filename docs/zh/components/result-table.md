@@ -41,3 +41,7 @@ title: ResultTable
 
 列对象支持 `key`、可选的 `label`、`align`（`left`、`center` 或 `right`），
 以及可选的 `format(value, row)` 函数。
+
+## 交叉引用
+
+添加唯一 `id` 后，可通过 [ScholarlyRef](./scholarly-ref) 引用此对象。该指南说明了编号范围、手写编号和兼容性。

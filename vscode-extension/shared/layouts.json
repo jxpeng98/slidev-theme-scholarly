@@ -150,6 +150,30 @@
                     "type": "number | string | { body?: number | string; base?: number | string; default?: number | string; h1?: number | string; h2?: number | string; h3?: number | string }",
                     "required": false,
                     "description": "Sets an explicit body size and optional heading sizes; numeric values are interpreted as pixels."
+                },
+                {
+                    "name": "section",
+                    "type": "string",
+                    "required": false,
+                    "description": "Starts a named section when the value changes; inherited by following slides."
+                },
+                {
+                    "name": "subsection",
+                    "type": "string",
+                    "required": false,
+                    "description": "Starts a named subsection; use with the section layout for a subsection divider."
+                },
+                {
+                    "name": "appendix",
+                    "type": "boolean",
+                    "required": false,
+                    "description": "True starts the appendix at this slide and applies to all following slides."
+                },
+                {
+                    "name": "countInPagination",
+                    "type": "boolean",
+                    "required": false,
+                    "description": "Overrides whether this slide is counted in Scholarly footer page totals."
                 }
             ],
             "slots": [
@@ -247,6 +271,30 @@
                     "type": "number | string | { body?: number | string; base?: number | string; default?: number | string; h1?: number | string; h2?: number | string; h3?: number | string }",
                     "required": false,
                     "description": "Sets an explicit body size and optional heading sizes for the centered section content."
+                },
+                {
+                    "name": "section",
+                    "type": "string",
+                    "required": false,
+                    "description": "Starts a named section when the value changes; inherited by following slides."
+                },
+                {
+                    "name": "subsection",
+                    "type": "string",
+                    "required": false,
+                    "description": "Starts a named subsection; use with the section layout for a subsection divider."
+                },
+                {
+                    "name": "appendix",
+                    "type": "boolean",
+                    "required": false,
+                    "description": "True starts the appendix at this slide and applies to all following slides."
+                },
+                {
+                    "name": "countInPagination",
+                    "type": "boolean",
+                    "required": false,
+                    "description": "Overrides whether this slide is counted in Scholarly footer page totals."
                 }
             ],
             "slots": [
@@ -506,6 +554,20 @@
                     "type": "number | string | { body?: number | string; base?: number | string; default?: number | string; h1?: number | string; h2?: number | string; h3?: number | string }",
                     "required": false,
                     "description": "Sets an explicit body size and optional heading sizes; numeric values are interpreted as pixels."
+                },
+                {
+                    "name": "depth",
+                    "type": "number",
+                    "default": "2",
+                    "required": false,
+                    "description": "Maximum automatic outline depth: 1 for sections or 2 for subsections."
+                },
+                {
+                    "name": "includeAppendix",
+                    "type": "boolean",
+                    "default": "false",
+                    "required": false,
+                    "description": "Includes appendix sections in the automatic outline."
                 }
             ],
             "slots": [
@@ -928,6 +990,24 @@
                     "type": "{ h1?: number | string; h2?: number | string; h3?: number | string }",
                     "required": false,
                     "description": "Overrides per-slide heading sizes in the description content."
+                },
+                {
+                    "name": "id",
+                    "type": "string",
+                    "required": false,
+                    "description": "Unique literal target for ScholarlyRef. Enables numbering for equations, tables, and figures."
+                },
+                {
+                    "name": "autoNumber",
+                    "type": "boolean",
+                    "required": false,
+                    "description": "Set false to disable automatic numbering for this target."
+                },
+                {
+                    "name": "number",
+                    "type": "string | number",
+                    "required": false,
+                    "description": "Manual number, taking precedence without consuming an automatic number."
                 }
             ],
             "slots": [
@@ -1926,13 +2006,25 @@
                     "type": "Array<{ label?: string; title: string; description?: string; page?: string | number }>",
                     "required": false,
                     "default": "[]",
-                    "description": "Defines appendix entries; an empty or omitted array displays the built-in example entries."
+                    "description": "Manual appendix entries. Omit to collect appendix sections or titled slides automatically; an empty array keeps the index empty."
                 },
                 {
                     "name": "fontsize",
                     "type": "{ h1?: number | string; h2?: number | string; h3?: number | string }",
                     "required": false,
                     "description": "Overrides per-slide heading sizes; numeric values are interpreted as pixels."
+                },
+                {
+                    "name": "appendix",
+                    "type": "boolean",
+                    "required": false,
+                    "description": "True starts the appendix at this slide and applies to all following slides."
+                },
+                {
+                    "name": "countInPagination",
+                    "type": "boolean",
+                    "required": false,
+                    "description": "Overrides whether this slide is counted in Scholarly footer page totals."
                 }
             ],
             "slots": [
@@ -2368,7 +2460,8 @@
         "PaperCard",
         "ContributionList",
         "CaveatList",
-        "ResultTable"
+        "ResultTable",
+        "ScholarlyRef"
     ],
     "componentGroups": [
         {
@@ -2411,7 +2504,8 @@
             "label": "Citations",
             "description": "Academic source markers and notes",
             "items": [
-                "Cite"
+                "Cite",
+                "ScholarlyRef"
             ]
         },
         {
@@ -2494,6 +2588,12 @@
                     "required": false,
                     "default": "true",
                     "description": "Shows the localized type, number, and title header; disable it for a content-only box."
+                },
+                {
+                    "name": "id",
+                    "type": "string",
+                    "required": false,
+                    "description": "Unique literal target for ScholarlyRef. Enables numbering for equations, tables, and figures."
                 }
             ],
             "slots": [
@@ -3142,6 +3242,18 @@
                     "required": false,
                     "default": "false",
                     "description": "Reduces outer margins and internal padding."
+                },
+                {
+                    "name": "id",
+                    "type": "string",
+                    "required": false,
+                    "description": "Unique literal target for ScholarlyRef. Enables numbering for equations, tables, and figures."
+                },
+                {
+                    "name": "autoNumber",
+                    "type": "boolean",
+                    "required": false,
+                    "description": "Set false to disable automatic numbering for this target."
                 }
             ],
             "slots": [
@@ -3549,9 +3661,57 @@
                     "type": "string | number",
                     "required": false,
                     "description": "Highlights a column by its key or zero-based column index."
+                },
+                {
+                    "name": "id",
+                    "type": "string",
+                    "required": false,
+                    "description": "Unique literal target for ScholarlyRef. Enables numbering for equations, tables, and figures."
+                },
+                {
+                    "name": "autoNumber",
+                    "type": "boolean",
+                    "required": false,
+                    "description": "Set false to disable automatic numbering for this target."
+                },
+                {
+                    "name": "number",
+                    "type": "string | number",
+                    "required": false,
+                    "description": "Manual number, taking precedence without consuming an automatic number."
                 }
             ],
             "slots": []
+        },
+        "ScholarlyRef": {
+            "label": "ScholarlyRef",
+            "category": "citations",
+            "summary": "A cross reference to a numbered theorem, equation, table, or figure.",
+            "useFor": "Linking academic objects with labels that follow source order.",
+            "features": [
+                "Forward references",
+                "Automatic localized labels",
+                "Cross-slide navigation and return"
+            ],
+            "aliases": [
+                "cross-reference",
+                "reference",
+                "ref"
+            ],
+            "config": [
+                {
+                    "name": "target",
+                    "type": "string",
+                    "required": true,
+                    "description": "The unique literal ID of a Theorem, EquationBlock, ResultTable, or figure layout."
+                }
+            ],
+            "slots": [
+                {
+                    "name": "default",
+                    "description": "Optional custom link text replacing the generated label."
+                }
+            ]
         }
     }
 }

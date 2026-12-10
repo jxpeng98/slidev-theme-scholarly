@@ -7,6 +7,8 @@ description: Add structured research content inside a Scholarly slide.
 
 Components add structured content inside a layout. Use them when ordinary Markdown is not enough.
 
+[Numbering and cross references](./scholarly-ref) connect theorems, equations, tables, and figures.
+
 ## Choose by content
 
 | Content | Components |
@@ -17,6 +19,7 @@ Components add structured content inside a layout. Use them when ordinary Markdo
 | Methods and data | [EquationBlock](./equation-block), [DatasetCard](./dataset-card), [Steps](./steps) |
 | Contributions and limits | [ContributionList](./contribution-list), [CaveatList](./caveat-list) |
 | Page composition | [Columns](./columns), [Keywords](./keywords), [ThemePreview](./theme-preview) |
+| Reading notes paired with slides (experimental) | [Notes](../guide/handout#writing-notes-to-accompany-slides) |
 
 ## Use a component
 

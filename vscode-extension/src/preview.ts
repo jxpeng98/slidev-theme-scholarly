@@ -307,6 +307,9 @@ export class PreviewViewProvider implements vscode.WebviewViewProvider {
     body { padding: 14px; }
     h1 { margin: 0; font-size: 16px; line-height: 1.3; }
     h2 { margin: 0 0 7px; font-size: 12px; letter-spacing: 0.01em; }
+    summary { padding: 8px 0; cursor: pointer; font-size: 12px; font-weight: 600; }
+    summary:focus-visible { outline: 2px solid var(--sch-focus); outline-offset: 2px; }
+    h1, p, .config-meta { overflow-wrap: anywhere; }
     .subheading { margin-top: 10px; }
     p { margin: 0; }
     .hero { margin-bottom: 12px; }
@@ -354,10 +357,8 @@ export class PreviewViewProvider implements vscode.WebviewViewProvider {
     .config-item {
       display: grid;
       gap: 5px;
-      padding: 9px 10px;
-      border: 1px solid var(--sch-border);
-      border-radius: var(--sch-radius-md);
-      background: var(--sch-card);
+      padding: 9px 0;
+      border-bottom: 1px solid var(--sch-border);
     }
     .config-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
     .config-name { color: var(--sch-link); font-weight: 600; }
@@ -440,9 +441,9 @@ export class PreviewViewProvider implements vscode.WebviewViewProvider {
     ${previewNote ? `<p class="preview-note">${escapeHtml(previewNote)}</p>` : ''}
   </section>
   ${paletteHtml}
+  ${snippetHtml}
   ${guidanceHtml}
   ${configurationHtml}
-  ${snippetHtml}
 </body>
 </html>`;
   }
@@ -505,13 +506,13 @@ function renderConfiguration(details: PreviewDetails | undefined, kind: PreviewK
     ? `<ul class="slot-list">${slots.map(slot => `<li><code>${escapeHtml(slot.name)}</code><span class="slot-description">${escapeHtml(slot.description)}</span></li>`).join('')}</ul>`
     : `<p class="config-empty">${t('No content slots.')}</p>`;
 
-  return `<section class="section" aria-labelledby="configuration-heading">
-    <h2 id="configuration-heading">${configTitle}</h2>
+  return `<details class="section" aria-labelledby="configuration-heading">
+    <summary id="configuration-heading">${configTitle}</summary>
     ${scopeNote}
     ${configBody}
     <h2 id="slots-heading" class="subheading">${t('Content slots')}</h2>
     ${slotsBody}
-  </section>`;
+  </details>`;
 }
 
 function renderConfigItem(item: CatalogConfigEntry): string {

@@ -1,6 +1,6 @@
 <template>
-  <figure :class="['scholarly-equation-block', { 'equation-compact': compact }]">
-    <figcaption v-if="title || label || reference" class="equation-header">
+  <figure :id="id" :class="['scholarly-equation-block', { 'equation-compact': compact }]">
+    <figcaption v-if="title || label || displayReference" class="equation-header">
       <div class="equation-heading">
         <span v-if="label" class="equation-label">{{ label }}</span>
         <span v-if="title" class="equation-title">{{ title }}</span>
@@ -20,8 +20,12 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useNumberedReference } from '../utils/useNumberedReference'
 
 interface Props {
+  /** Stable target; enables automatic numbering unless disabled */
+  id?: string
+  autoNumber?: boolean
   /** Optional equation title */
   title?: string
   /** Small label before the title, for example "Objective" */
@@ -38,16 +42,22 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), {
   label: 'Equation',
+  autoNumber: undefined,
   caption: undefined,
   reference: undefined,
   numbered: true,
   compact: false,
 })
 
+const { number } = useNumberedReference('equation', {
+  get id() { return props.id },
+  get autoNumber() { return props.autoNumber },
+  get number() { return props.reference },
+})
 const displayReference = computed(() => {
-  if (props.reference === undefined || props.reference === null || props.reference === '')
+  if (!number.value)
     return ''
-  const value = String(props.reference)
+  const value = number.value
   if (!props.numbered || value.startsWith('(') || value.endsWith(')'))
     return value
   return `(${value})`

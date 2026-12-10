@@ -62,7 +62,7 @@ const { $slidev } = useSlideContext()
 const thankYouText = computed(() => {
   if (props.thankYou) return props.thankYou
   const lang = ($slidev?.configs as any)?.lang || 'en'
-  return lang === 'zh' ? '谢谢！' : 'Thank You!'
+  return lang.toLowerCase().startsWith('zh') ? '谢谢！' : 'Thank You!'
 })
 </script>
 

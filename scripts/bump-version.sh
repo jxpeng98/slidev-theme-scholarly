@@ -112,12 +112,11 @@ node -e "
 "
 echo "  ✓  package.json: ${OLD_ROOT_VERSION} → ${NEW_VERSION}"
 
-SYNC_ARGS=()
 if [[ -n "$VSCODE_PRERELEASE_VERSION" ]]; then
-  SYNC_ARGS+=(--vscode-prerelease-version "$VSCODE_PRERELEASE_VERSION")
+  set -- --vscode-prerelease-version "$VSCODE_PRERELEASE_VERSION"
 fi
 
-node "${ROOT_DIR}/scripts/sync-version.mjs" "${SYNC_ARGS[@]}"
+node "${ROOT_DIR}/scripts/sync-version.mjs" "$@"
 
 echo ""
 echo "[bump-version] Updated to ${NEW_VERSION}"
@@ -127,7 +126,6 @@ if [[ "$NEW_VERSION" == *-* && -z "$VSCODE_PRERELEASE_VERSION" ]]; then
   echo "  Optional VS Code prerelease mapping:"
   echo "    pnpm version:sync -- --vscode-prerelease-version <x.y.z>"
 fi
-echo "  git add package.json docs/package.json vscode-extension/package.json"
-echo "  git commit -m 'chore: bump version to ${NEW_VERSION}'"
-echo "  git tag v${NEW_VERSION}"
-echo "  git push origin main --tags"
+echo "  pnpm run release:commit"
+echo "  pnpm run tag"
+echo "  pnpm run tag:push"

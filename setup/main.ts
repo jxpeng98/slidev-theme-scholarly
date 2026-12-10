@@ -3,6 +3,7 @@ import { configs } from '@slidev/client'
 import { slides } from '#slidev/slides'
 import { watch } from 'vue'
 import type { RouteLocationNormalized } from 'vue-router'
+import HandoutNotes from '../components/HandoutNotes.vue'
 import Theorem from '../components/Theorem.vue'
 import Block from '../components/Block.vue'
 import Columns from '../components/Columns.vue'
@@ -19,6 +20,8 @@ import {
 import { resolveScholarlyModes } from '../utils/themeModes'
 import { hasVerticalOverflow, isVerticalScrollOverflowMode } from '../utils/scrollArea'
 import { invalidateTheoremNumberMap, resetOccurrenceTracker } from '../utils/theorem'
+
+declare const __SCHOLARLY_NOTES_ALIAS__: boolean
 
 const DEFAULT_FONT_SIZE = '1rem'
 type FontsizeConfig =
@@ -385,7 +388,7 @@ const setFootnoteLayoutState = (element: Element, enabled: boolean) => {
 }
 
 const hasDirectFootnotes = (element: Element) => {
-  return Array.from(element.children).some((child) => child.classList.contains('footnotes'))
+  return Array.from(element.children).some(child => child.matches('.footnotes:not([hidden])'))
 }
 
 const syncFootnoteLayoutState = () => {
@@ -393,6 +396,19 @@ const syncFootnoteLayoutState = () => {
     return
 
   document.querySelectorAll<HTMLElement>(FOOTNOTE_SCOPE_SELECTOR).forEach((root) => {
+    // In combined previews Markdown puts definitions at the slide's end even when their Notes slot isn't rendered.
+    const scope = root.closest('.notes-unit,.handout-row') || root
+    for (const group of root.querySelectorAll<HTMLElement>('.footnotes')) {
+      const items = Array.from(group.querySelectorAll<HTMLElement>('.footnote-item[id]'))
+      if (!items.length) continue
+      const targets = new Set(Array.from(scope.querySelectorAll('.footnote-ref a[href]'), a => a.getAttribute('href')?.split('#').at(-1)))
+      for (const item of items) item.hidden = !!item.querySelector('.footnote-backref') && !targets.has(item.id)
+      // Hidden list items don't advance the browser's numbering; visible marks still use the original ordinal.
+      if (items.some(item => item.hidden)) items.forEach((item, i) => item.setAttribute('value', String(i + 1)))
+      group.hidden = items.every(item => item.hidden)
+      const rule = group.previousElementSibling
+      if (rule instanceof HTMLElement && rule.classList.contains('footnotes-sep')) rule.hidden = group.hidden
+    }
     root.querySelectorAll<HTMLElement>(FOOTNOTE_LAYOUT_CONTENT_SELECTOR).forEach((container) => {
       setFootnoteLayoutState(container, hasDirectFootnotes(container))
     })
@@ -430,7 +446,7 @@ const observeFootnoteLayout = () => {
   const globalWindow = window as FootnotePopoverWindow
   globalWindow.__scholarlyFootnoteLayoutCleanup?.()
 
-  const scope = document.querySelector<HTMLElement>(FOOTNOTE_SCOPE_SELECTOR) ?? document.body
+  const scope = document.getElementById('slide-content') ?? document.body
 
   if (typeof MutationObserver !== 'undefined') {
     footnoteLayoutObserver = new MutationObserver((mutations) => {
@@ -915,6 +931,7 @@ const setupDarkModeSync = (config: ThemeConfig | null | undefined) => {
 
 export default defineAppSetup(({ app, router }) => {
   // Register components globally
+  if (__SCHOLARLY_NOTES_ALIAS__) app.component('Notes', HandoutNotes)
   app.component('Theorem', Theorem)
   app.component('Block', Block)
   app.component('Columns', Columns)

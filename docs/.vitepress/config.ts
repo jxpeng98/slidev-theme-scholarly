@@ -17,6 +17,14 @@ const enSidebar = [
           { text: 'Course lecture', link: '/en/guide/workflows/course-lecture' },
         ],
       },
+      {
+        text: 'Teaching and output',
+        items: [
+          { text: 'Sections & appendices', link: '/en/guide/document-structure' },
+          { text: 'Handout (experimental)', link: '/en/guide/handout' },
+          { text: 'Lecture notes (experimental)', link: '/en/guide/notes' },
+        ],
+      },
       { text: 'Upgrade notes', link: '/en/guide/upgrade' },
     ],
   },
@@ -35,6 +43,7 @@ const enSidebar = [
       {
         text: 'Components', link: '/en/components/', collapsed: true,
         items: [
+          { text: 'Numbering & references', link: '/en/components/scholarly-ref' },
           { text: 'Theorem', link: '/en/components/theorem' },
           { text: 'Block', link: '/en/components/block' },
           { text: 'Highlight', link: '/en/components/highlight' },
@@ -93,7 +102,15 @@ const zhSidebar = [
           { text: '学位答辩', link: '/zh/guide/workflows/thesis-defense' },
           { text: '文献综述', link: '/zh/guide/workflows/literature-review' },
           { text: '结果报告', link: '/zh/guide/workflows/results-heavy' },
-          { text: '课程讲义', link: '/zh/guide/workflows/course-lecture' },
+          { text: '课程讲授', link: '/zh/guide/workflows/course-lecture' },
+        ],
+      },
+      {
+        text: '教学与输出',
+        items: [
+          { text: '章节与附录', link: '/zh/guide/document-structure' },
+          { text: '幻灯片讲义（实验性）', link: '/zh/guide/handout' },
+          { text: '阅读讲义（实验性）', link: '/zh/guide/notes' },
         ],
       },
       { text: '升级说明', link: '/zh/guide/upgrade' },
@@ -114,6 +131,7 @@ const zhSidebar = [
       {
         text: '组件', link: '/zh/components/', collapsed: true,
         items: [
+          { text: '编号与交叉引用', link: '/zh/components/scholarly-ref' },
           { text: 'Theorem', link: '/zh/components/theorem' },
           { text: 'Block', link: '/zh/components/block' },
           { text: 'Highlight', link: '/zh/components/highlight' },

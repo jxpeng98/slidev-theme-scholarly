@@ -175,14 +175,14 @@ export function activate(context: vscode.ExtensionContext) {
         vscode.window.showWarningMessage(t('Choose a layout first'));
         return;
       }
-      insertSnippet(item.snippet);
+      return insertSnippet(item.snippet, true);
     }),
     vscode.commands.registerCommand('slidev-scholarly.insertComponent', (item) => {
       if (!item?.snippet) {
         vscode.window.showWarningMessage(t('Choose a component first'));
         return;
       }
-      insertSnippet(item.snippet);
+      return insertSnippet(item.snippet);
     }),
     vscode.commands.registerCommand('slidev-scholarly.newPresentation', (template?: string) =>
       createNewPresentation(template)

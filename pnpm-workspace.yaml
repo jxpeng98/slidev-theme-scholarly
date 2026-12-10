@@ -1,4 +1,6 @@
 allowBuilds:
   citation-js: true
+  core-js: false
   esbuild: true
+  es5-ext: false
   playwright-chromium: true

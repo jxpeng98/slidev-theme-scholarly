@@ -42,3 +42,7 @@ $$
 | `reference` | `string \| number` | - | Number or reference marker |
 | `numbered` | `boolean` | `true` | Wrap numeric references in parentheses |
 | `compact` | `boolean` | `false` | Reduce spacing for dense slides |
+
+## Cross references
+
+Add a unique `id` to reference this object with [ScholarlyRef](./scholarly-ref). That guide describes numbering scope, manual numbers, and compatibility.

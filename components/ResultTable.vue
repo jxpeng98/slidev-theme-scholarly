@@ -1,6 +1,6 @@
 <template>
-  <figure :class="['scholarly-result-table', { 'result-table-compact': compact }]">
-    <figcaption v-if="caption" class="result-table-caption">{{ caption }}</figcaption>
+  <figure :id="id" :class="['scholarly-result-table', { 'result-table-compact': compact }]">
+    <figcaption v-if="caption || number" class="result-table-caption"><span v-if="number">{{ label }} {{ number }}<template v-if="caption">: </template></span>{{ caption }}</figcaption>
 
     <div v-if="normalizedColumns.length && normalizedRows.length" class="result-table-scroll">
       <table>
@@ -37,6 +37,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useNumberedReference } from '../utils/useNumberedReference'
 
 type ResultCell = string | number | boolean | null | undefined
 type ResultRecord = Record<string, ResultCell>
@@ -60,6 +61,9 @@ interface NormalizedColumn {
 }
 
 interface Props {
+  id?: string
+  number?: string | number
+  autoNumber?: boolean
   /** Result rows imported from JSON or produced by parseCsvTable */
   rows?: ResultRow[]
   /** Optional column order and labels */
@@ -74,11 +78,14 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), {
   rows: () => [],
+  autoNumber: undefined,
   columns: undefined,
   caption: undefined,
   compact: false,
   highlightColumn: undefined,
 })
+
+const { number, label } = useNumberedReference('table', props)
 
 const normalizedColumns = computed<NormalizedColumn[]>(() => {
   if (props.columns?.length)

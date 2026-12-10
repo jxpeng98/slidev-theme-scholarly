@@ -96,7 +96,7 @@ test('exposes complete, grouped layout and component catalog metadata', async ()
   assert.equal(groupedComponents.length, providers.components.length);
   assert.equal(new Set(groupedComponents.map(item => item.label)).size, groupedComponents.length);
   const canonicalComponents = groupedComponents.filter(item => item.canonicalName);
-  assert.equal(new Set(canonicalComponents.map(item => item.canonicalName)).size, 17);
+  assert.equal(new Set(canonicalComponents.map(item => item.canonicalName)).size, 18);
   assert.ok(canonicalComponents.every(item =>
     Array.isArray(item.details?.config) && Array.isArray(item.details?.slots)
   ));

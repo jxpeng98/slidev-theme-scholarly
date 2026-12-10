@@ -7,11 +7,22 @@ description: Update Slidev and Scholarly, migrate older settings, and verify an 
 
 Upgrade the presentation project's dependencies, then check its rendered output. Updating the VS Code extension alone does not update the theme or Slidev installed in that project.
 
+## Upgrading to 1.6.0
+
+Decks that omit `lang` now display theorem and cross-reference labels in English. Set `lang: zh` or `lang: zh-CN` in the deck frontmatter to keep Chinese labels.
+
+- Upgrade Node.js to 22.22.0 or later before installing Slidev 53.2.1.
+- The footer is shown by default. Set `themeConfig.presentationControls: true` to use the teaching bar.
+- In a deck with its own `components/Notes`, keep using that component and write reading material in `<HandoutNotes>`. Slidev presenter notes still use a trailing HTML comment.
+- Handouts and lecture notes are experimental and their stability is not guaranteed. Their commands, options and output may change in any minor release; check generated files before you distribute them.
+- Both handouts and lecture notes require `--audience teacher --speaker-notes` to include those comments. Install `pagedjs` in the deck project for lecture-notes PDF export.
+- If the overflow preflight cannot run, normal slide export warns and continues. Run `scholarly check-overflow slides.md --strict` to enforce it separately.
+
 ## Before updating
 
 Save or commit the deck, `package.json`, and lockfile together so you can restore a working version. Read the [theme releases](https://github.com/jxpeng98/slidev-theme-scholarly/releases) and [changelog](https://github.com/jxpeng98/slidev-theme-scholarly/blob/main/CHANGELOG.md) for the versions you are moving between.
 
-This repository and its starter templates use Slidev **52.19.1**. Use Node.js 24 LTS and pnpm 10 for the documented workflow; see [environment setup](./quick-start#_1-prepare-the-environment). The installed package and your lockfile determine the versions in an existing project.
+This repository and its starter templates use Slidev **53.2.1**. Use Node.js 24 LTS and pnpm 10 for the documented workflow; see [environment setup](./quick-start#_1-prepare-the-environment). The installed package and your lockfile determine the versions in an existing project.
 
 ## Update the project
 
@@ -19,7 +30,7 @@ From the presentation directory:
 
 ```bash
 pnpm list @slidev/cli slidev-theme-scholarly
-pnpm add -D @slidev/cli@52.19.1 slidev-theme-scholarly@latest
+pnpm add -D @slidev/cli@53.2.1 slidev-theme-scholarly@latest
 pnpm exec sch doctor
 pnpm run dev
 ```

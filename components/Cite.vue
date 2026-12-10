@@ -26,9 +26,11 @@ const props = withDefaults(defineProps<Props>(), {
   inline: true
 })
 
-// Auto-increment citation counter if no id provided
+const isAuthorYear = computed(() => Boolean(props.author || props.year !== undefined))
+
+// Only automatic numeric citations consume a number.
 let assignedId = 0
-if (typeof window !== 'undefined' && props.id === undefined) {
+if (typeof window !== 'undefined' && props.id === undefined && !isAuthorYear.value) {
   const win = window as any
   if (!win.__citationCounter) {
     win.__citationCounter = 0
@@ -36,8 +38,6 @@ if (typeof window !== 'undefined' && props.id === undefined) {
   win.__citationCounter++
   assignedId = win.__citationCounter
 }
-
-const isAuthorYear = computed(() => Boolean(props.author || props.year !== undefined))
 
 const authorYearMarker = computed(() => {
   const parts: string[] = []

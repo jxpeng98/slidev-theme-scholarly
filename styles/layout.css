@@ -59,6 +59,19 @@
   background-color: var(--scholarly-canvas-bg, var(--scholarly-bg-warm));
 }
 
+/* Match Slidev's base sizes until a deck or slide supplies an override. */
+.slidev-layout h1 {
+  font-size: var(--scholarly-h1-size, 2.25rem);
+}
+
+.slidev-layout h2 {
+  font-size: var(--scholarly-h2-size, 1.875rem);
+}
+
+.slidev-layout h3 {
+  font-size: var(--scholarly-h3-size, 1.5rem);
+}
+
 .slidev-layout [data-scholarly-scrollable="false"] {
   overflow-y: hidden !important;
 }

@@ -1,5 +1,9 @@
 <template>
-  <div 
+  <div v-if="reading" class="notes-reading-body">
+    <slot name="left"><slot /></slot>
+    <slot name="right" />
+  </div>
+  <div v-else
     class="slidev-layout two-cols h-full" 
     :style="gridStyle"
   >
@@ -17,7 +21,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, inject } from 'vue'
 import ScholarlyHeader from '../components/ScholarlyHeader.vue'
 import ScholarlyFooter from '../components/ScholarlyFooter.vue'
 import { useFontSizeStyles } from '../utils/useFontSizeStyles'
@@ -30,6 +34,7 @@ const props = defineProps<{
 }>()
 
 const computedStyles = useFontSizeStyles()
+const reading = inject('scholarly-notes-reading', false)
 
 const gridStyle = computed(() => {
   const ratio = props.ratio || '1:1'

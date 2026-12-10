@@ -42,3 +42,7 @@ $$
 | `reference` | `string \| number` | - | 公式编号或引用标记 |
 | `numbered` | `boolean` | `true` | 是否将引用数字包在括号中 |
 | `compact` | `boolean` | `false` | 使用更紧凑的间距 |
+
+## 交叉引用
+
+添加唯一 `id` 后，可通过 [ScholarlyRef](./scholarly-ref) 引用此对象。该指南说明了编号范围、手写编号和兼容性。

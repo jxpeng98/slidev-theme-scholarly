@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
+import { checkBeforeExport } from '../cli/overflow.mjs'
 
 const DEFAULT_ENTRY = 'examples/example.md'
 const require = createRequire(import.meta.url)
@@ -14,7 +15,11 @@ if (!mode) {
 
 const entryIndex = args.findIndex(arg => arg.endsWith('.md'))
 const entry = entryIndex >= 0 ? args[entryIndex] : DEFAULT_ENTRY
-const passthroughArgs = entryIndex >= 0 ? args.filter((_, i) => i !== entryIndex) : args
+const passthroughArgs = (entryIndex >= 0 ? args.filter((_, i) => i !== entryIndex) : args)
+  .filter(arg => arg !== '--skip-overflow-check')
+
+if (mode === 'export' && !args.includes('--skip-overflow-check') && !args.includes('--help') && !args.includes('-h'))
+  await checkBeforeExport(entry, args)
 
 const slidevArgs = mode === 'dev'
   ? [entry, ...passthroughArgs]

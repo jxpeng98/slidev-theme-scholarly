@@ -4,14 +4,33 @@ title: Course Lecture Workflow
 
 # Course Lecture Workflow
 
-A course deck usually moves from concepts to examples, with regular checkpoints.
-Start a lecture, tutorial, or structured lesson with the `basic` template:
+::: warning Experimental
+This workflow relies on lecture notes and handouts, which are experimental and may change in any minor release.
+:::
+
+The `course-lecture` template includes a three-slide English lesson on combining pass rates. Choose `course-lecture-zh` for the Chinese version. Edit `slides.md`: ordinary prose appears in both outputs, `<Notes>` holds the reading explanation, and `<Notes audience="teacher">` holds the answer. The same Course Lecture template is available in the VS Code Deck Builder.
+
+Top-level `section` and `subsection` metadata organize both Slides and Notes and are inherited by following pages. Use `notes.section` only for a reading-specific override. Sharing the student files does not require a website build.
 
 ```bash
-npx -y slidev-theme-scholarly init lecture --template basic
+npx -y slidev-theme-scholarly init lecture --template course-lecture
 cd lecture
 pnpm install
+pnpm exec playwright install chromium
+pnpm run dev
 ```
+
+Use the preview's bottom bar to open the corresponding reading section and return to the slide. When the lesson is ready:
+
+| Task | Command | Result |
+| --- | --- | --- |
+| Share with students | `pnpm run share` | After success, send `dist/student/slides.html` and `dist/student/notes.pdf` |
+| Prepare a private teaching copy | `pnpm run notes:teacher` | `private/notes-teacher.pdf`, including answers and presenter comments |
+| Publish a course website (optional) | `pnpm run build` | Deploy `dist/notes-site/` to a static host |
+
+The offline HTML shows each slide's final state. The reading PDF flows by section and identifies the source slides. For slide thumbnails with writing space, use [Handout mode](../handout). See [companion reading notes](../notes) for authoring and export details.
+
+For an existing deck, insert the VS Code snippet `ss-notes` or `ss-notes-teacher` in the slide body, save, and run `pnpm exec sch notes export slides.md` to generate `dist/notes-student.pdf`.
 
 ## Recommended layouts
 
@@ -39,7 +58,7 @@ pnpm exec sch snippet append block --file slides.md
 pnpm exec sch snippet append section --file slides.md
 ```
 
-Use examples early and move optional derivations to appendix or backup slides.
+Introduce an example early and put the longer derivation in that slide's `<Notes>` block.
 
 ## Theme mode and contrast
 

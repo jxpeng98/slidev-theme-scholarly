@@ -5,7 +5,7 @@ title: Slidev Theme Scholarly
 hero:
   name: Slidev Theme Scholarly
   text: 用 Markdown 制作学术演示
-  tagline: 为论文报告、答辩、课程讲义和研究汇报准备的 Slidev 主题与工具集。
+  tagline: 为论文报告、答辩、课程讲授和研究汇报准备的 Slidev 主题与工具集。
   image:
     src: /images/themes/classic-blue/1.png
     alt: 使用经典蓝主题的 Scholarly 标题页
@@ -40,7 +40,7 @@ features:
 
 按[快速开始](./guide/quick-start)创建第一个项目，或用 [VS Code 插件](./guide/vscode-extension)整理大纲。两种方式都会生成 Markdown，之后可以继续在 Slidev 中编辑。
 
-准备论文报告、答辩、综述、结果报告或课程讲义时，[学术工作流](./guide/workflows/)可以帮助你选择模板和页面顺序。已有演示需要更新时，请先看[升级说明](./guide/upgrade)。
+准备论文报告、答辩、综述、结果报告或课程讲授时，[学术工作流](./guide/workflows/)可以帮助你选择模板和页面顺序。已有演示需要更新时，请先看[升级说明](./guide/upgrade)。
 
 ## 编写时按需查阅
 

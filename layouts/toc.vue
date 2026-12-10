@@ -1,5 +1,4 @@
 <template>
-  <!-- Updated: 2026-01-08 21:00 -->
   <div class="slidev-layout toc flex flex-col h-full">
     <div
       ref="contentWrapperRef"
@@ -22,14 +21,15 @@
             class="toc-item"
             :class="{
               'toc-item--no-numbers': !showNumbers,
+              'toc-item--subsection': section.level === 2,
               'is-active': highlightCurrent && section.isActive,
               'is-inactive': highlightCurrent && hasActiveSection && !section.isActive
             }"
-            @click="navigateToSection(section.slideNo)"
           >
-            <!-- Circular number badge -->
+            <component :is="section.slideNo ? SlideLink : 'span'" :to="section.slideNo" class="toc-link" :aria-current="section.isActive ? 'location' : undefined">
+            <!-- Section number -->
             <span v-if="showNumbers" class="toc-number">
-              {{ idx + 1 }}
+              {{ section.number }}
             </span>
             
             <!-- Content -->
@@ -37,6 +37,7 @@
             <span v-if="section.subtitle" class="toc-section-subtitle">
               — {{ section.subtitle }}
             </span>
+            </component>
           </li>
         </ol>
         
@@ -52,6 +53,8 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import SlideLink from '@slidev/client/builtin/Link.vue'
+import { documentStructure } from '../utils/useDocumentStructure'
 import { useSlideContext } from '@slidev/client'
 import ScholarlyFooter from '../components/ScholarlyFooter.vue'
 import { useAutoFontSize } from '../utils/useAutoFontSize'
@@ -59,9 +62,11 @@ import { useFontSizeStyles } from '../utils/useFontSizeStyles'
 import { sanitizeMarkdownHeadingTitle } from '../utils/outlineTitle'
 
 interface TocSection {
+  number: string
+  level: number
   title: string
   subtitle?: string
-  slideNo: number
+  slideNo?: number
   isActive: boolean
 }
 
@@ -74,16 +79,22 @@ const props = withDefaults(defineProps<{
   showNumbers?: boolean
   /** Highlight the current active section (default: true) */
   highlightCurrent?: boolean
+  /** Include appendix sections in the main outline */
+  includeAppendix?: boolean
+  /** Visible heading depth */
+  depth?: number
   /** Manually specify sections (overrides auto-extraction) */
   sections?: string[]
 }>(), {
+  includeAppendix: false,
+  depth: 2,
   title: undefined,
   heading: undefined,
   showNumbers: true,
   highlightCurrent: true,
 })
 
-const { $slidev, $frontmatter } = useSlideContext()
+const { $slidev, $frontmatter, $page } = useSlideContext()
 
 // TOC title - from frontmatter or default
 const tocTitle = computed(() => {
@@ -104,101 +115,22 @@ const contentInnerRef = ref<HTMLElement>()
 const { fontSize: contentFontSize } = useAutoFontSize(contentWrapperRef, contentInnerRef)
 const computedStyles = useFontSizeStyles(contentFontSize)
 
-// Get all slides from Slidev
-const allSlides = computed(() => {
-  return ($slidev.nav as any).slides || []
-})
-
-// Current slide number
-const currentPage = computed(() => $slidev.nav.currentPage)
-
-const getSlideMeta = (slide: any) => {
-  return slide?.meta?.slide || slide?.slide || {}
-}
-
-const getSlideFrontmatter = (slide: any) => {
-  return getSlideMeta(slide)?.frontmatter || slide?.frontmatter || {}
-}
-
-const getSlideRawContent = (slide: any) => {
-  return getSlideMeta(slide)?.content || slide?.content || ''
-}
-
-const getSlideTitle = (slide: any, fallback: string) => {
-  const frontmatter = getSlideFrontmatter(slide)
-  const title = getSlideMeta(slide)?.title || slide?.title || frontmatter.title
-
-  if (typeof title === 'string' && title.trim()) {
-    const sanitizedTitle = sanitizeMarkdownHeadingTitle(title)
-    if (sanitizedTitle)
-      return sanitizedTitle
-  }
-
-  const rawContent = getSlideRawContent(slide)
-  const h1Match = rawContent.match(/^#\s+(.+)$/m)
-  if (h1Match?.[1]?.trim())
-    return sanitizeMarkdownHeadingTitle(h1Match[1])
-
-  return fallback
-}
-
-// Extract sections from slides with layout: section
 const tocSections = computed<TocSection[]>(() => {
-  if (props.sections && props.sections.length > 0) {
-    return props.sections.map((title, idx) => {
-      const sanitizedTitle = sanitizeMarkdownHeadingTitle(title)
-      return {
-        title: sanitizedTitle || title.trim() || `Section ${idx + 1}`,
-        slideNo: idx + 1,
-        isActive: false
-      }
-    })
+  if (props.sections?.length) {
+    return props.sections.map((title, index) => ({
+      title: sanitizeMarkdownHeadingTitle(title) || title.trim() || `Section ${index + 1}`,
+      number: String(index + 1), level: 1, isActive: false,
+    }))
   }
-
-  const sections: TocSection[] = []
-  const slides = allSlides.value
-
-  for (let i = 0; i < slides.length; i++) {
-    const slide = slides[i]
-    const frontmatter = getSlideFrontmatter(slide)
-    const layout = frontmatter.layout || (i === 0 ? 'cover' : 'default')
-
-    if (layout === 'section') {
-      const rawContent = getSlideRawContent(slide)
-      const title = getSlideTitle(slide, `Section ${sections.length + 1}`)
-      const subtitleMatch = rawContent.match(/^#\s+.+\n+(?:##\s+)?(.+)$/m)
-      const rawSubtitle = subtitleMatch ? subtitleMatch[1] : frontmatter.subtitle
-      const subtitle = typeof rawSubtitle === 'string'
-        ? sanitizeMarkdownHeadingTitle(rawSubtitle)
-        : rawSubtitle
-
-      sections.push({
-        title,
-        subtitle,
-        slideNo: i + 1,
-        isActive: false
-      })
-    }
-  }
-
-  const current = currentPage.value
-  for (let i = sections.length - 1; i >= 0; i--) {
-    if (current >= sections[i].slideNo) {
-      sections[i].isActive = true
-      break
-    }
-  }
-
-  return sections
+  const structure = documentStructure.value
+  const current = structure.pages.find(page => page.no === Number($page.value))
+  return structure.outline.filter(node => !node.hidden && node.level <= props.depth && (props.includeAppendix || !node.appendix))
+    .map(node => ({
+      ...node, slideNo: node.no,
+      isActive: node.level === 1 ? current?.section === node : current?.subsection === node,
+    }))
 })
-
 const hasActiveSection = computed(() => tocSections.value.some(section => section.isActive))
-
-const navigateToSection = (slideNo: number) => {
-  if (slideNo > 0) {
-    $slidev.nav.go(slideNo)
-  }
-}
 
 const showNumbers = computed(() => props.showNumbers !== false)
 const highlightCurrent = computed(() => props.highlightCurrent !== false)
@@ -269,7 +201,30 @@ const highlightCurrent = computed(() => props.highlightCurrent !== false)
   opacity: 0.85;
 }
 
-/* Circular number badge - matching bullets ol::before */
+.toc-link {
+  display: block;
+  border: 0;
+  color: inherit;
+  text-decoration: none;
+}
+.toc-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+.toc-item--subsection {
+  margin-left: 1.25rem;
+  margin-bottom: 0.55rem;
+  font-size: 1.05rem;
+}
+.toc-item--subsection .toc-number {
+  width: auto;
+  height: auto;
+  background: none;
+  color: var(--scholarly-content-fg-muted);
+  box-shadow: none;
+}
+
+/* Section number */
 .toc-number {
   position: absolute;
   left: 0;

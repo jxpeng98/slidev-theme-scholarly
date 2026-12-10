@@ -103,6 +103,15 @@ jobs:
       - name: Run full quality gate
         run: pnpm run check
 
+      - name: Install browser and pagination dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils fonts-liberation fonts-noto-cjk
+          pnpm exec playwright install --with-deps chromium
+
+      - name: Verify teaching outputs
+        run: pnpm run check:features
+
       - name: Build English example deck
         run: pnpm exec slidev build examples/example.md --out "${RUNNER_TEMP}/slidev-release-example-en" --without-notes
 

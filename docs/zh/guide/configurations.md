@@ -77,6 +77,10 @@ themeConfig:
 | 选项 | 作用 | 默认值 |
 | --- | --- | --- |
 | `fontTheme` | 字体预设 ID | `classic` |
+| `presentationControls` | 显示带有翻页、目录和阅读讲义入口的教学控制栏 | `false` |
+| `numbering` | 学术对象按全文编号，或使用 `section` 按章重新编号 | `document` |
+| `pageNumbering` | 统计全部页面；设为 `content` 可将结构页排除在显示页数之外 | `all` |
+| `notes` | 可选的阅读讲义元数据（实验性），含 `title`、`subtitle`、`introduction`、`conclusion`。另见[单页配置](./notes)。 | 未设置 |
 | `beamerNav` | 放映模式页脚导航按钮 | `true` |
 | `outlineToc` | 页脚 TOC 按钮和大纲面板 | `false` |
 | `outlineTocOpen` | 加载后默认打开大纲面板 | `false` |

@@ -6,10 +6,13 @@
   "scripts": {
     "dev": "slidev --open slides.md",
     "build": "slidev build slides.md",
-    "export": "slidev export slides.md"
+    "export": "sch export slides.md",
+    "check:overflow": "sch check-overflow slides.md",
+    "handout": "sch handout slides.md"
   },
   "devDependencies": {
-    "@slidev/cli": "^52.19.1",
-    "slidev-theme-scholarly": "__SCHOLARLY_VERSION__"
+    "@slidev/cli": "^53.2.1",
+    "slidev-theme-scholarly": "__SCHOLARLY_VERSION__",
+    "playwright-chromium": "^1.61.0"
   }
 }

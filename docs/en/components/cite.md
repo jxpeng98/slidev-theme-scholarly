@@ -224,7 +224,7 @@ Citation text here.
 </Cite>
 ```
 
-Optionally set a fixed `id`:
+Author-year citations and explicit IDs do not consume automatic numeric markers. Optionally set a fixed `id`:
 
 ```markdown
 <Cite :inline="false" :id="1">

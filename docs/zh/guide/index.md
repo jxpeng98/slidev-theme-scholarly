@@ -17,7 +17,7 @@ description: 按任务整理的 Scholarly 指南和参考页面。
 
 ## 选择报告结构
 
-[学术工作流](./workflows/)涵盖[论文报告](./workflows/paper-talk)、[学位答辩](./workflows/thesis-defense)、[文献综述](./workflows/literature-review)、[结果报告](./workflows/results-heavy)和[课程讲义](./workflows/course-lecture)。
+[学术工作流](./workflows/)涵盖[论文报告](./workflows/paper-talk)、[学位答辩](./workflows/thesis-defense)、[文献综述](./workflows/literature-review)、[结果报告](./workflows/results-heavy)和[课程讲授](./workflows/course-lecture)。
 
 ## 布局参考
 

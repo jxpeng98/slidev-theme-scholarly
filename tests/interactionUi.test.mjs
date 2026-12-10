@@ -37,15 +37,17 @@ function extractConstFunctionBody(source, name) {
 test('outline navigation restores presentation focus after closing the panel', () => {
   const navigateToSlideBody = extractConstFunctionBody(files.footerToc, 'navigateToSlide')
   assert.match(files.footerToc, /const restorePresentationFocus = /)
-  assert.match(navigateToSlideBody, /await \$slidev\.nav\.go\(slideNo\)[\s\S]*restorePresentationFocus\(\)/)
+  assert.match(navigateToSlideBody, /await nav\.go\(slideNo\)[\s\S]*restorePresentationFocus\(\)/)
 })
 
-test('closing the outline panel after slide preview restores presentation focus', () => {
+test('dismissing the outline panel returns keyboard users to the trigger and others to the slide', () => {
   const closePanelBody = extractConstFunctionBody(files.footerToc, 'closePanel')
   const togglePanelBody = extractConstFunctionBody(files.footerToc, 'togglePanel')
 
-  assert.match(closePanelBody, /await restorePresentationFocus\(\)/)
-  assert.match(togglePanelBody, /if \(isOpen\.value\) \{[\s\S]*await closePanel\(\)[\s\S]*return/)
+  assert.match(closePanelBody, /triggerRef\.value\?\.focus\(/)
+  assert.match(closePanelBody, /restorePresentationFocus\(\)/)
+  assert.match(files.footerToc, /const dismissPanel = \(event\?: MouseEvent\) => closePanel\(openedFromKeyboard && !event\?\.detail \? 'trigger' : 'slide'\)/)
+  assert.match(togglePanelBody, /if \(isOpen\.value\) \{[\s\S]*await dismissPanel\(event\)[\s\S]*return[\s\S]*openedFromKeyboard = !event\?\.detail/)
 })
 
 test('outline collapse control uses an icon-only toggle with accessible state', () => {

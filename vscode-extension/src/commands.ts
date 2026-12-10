@@ -49,6 +49,12 @@ export type CliActionId =
   | 'workflowList'
   | 'doctor'
   | 'help'
+  | 'handoutExport'
+  | 'checkOverflow'
+  | 'notesPreview'
+  | 'notesBuild'
+  | 'notesExport'
+  | 'slidesHtml'
 
 type ThemePreset = {
   id: string
@@ -75,7 +81,7 @@ type ThemeApplyOptions = {
   file: string
 }
 
-export function insertSnippet(snippet: string) {
+export function insertSnippet(snippet: string, wholeSlide = false) {
   const editor = vscode.window.activeTextEditor;
   if (!editor) {
     vscode.window.showWarningMessage(t('Open a Markdown file first'));
@@ -87,7 +93,20 @@ export function insertSnippet(snippet: string) {
     return;
   }
 
-  editor.insertSnippet(new vscode.SnippetString(snippet));
+  if (wholeSlide) {
+    const text = editor.document.getText();
+    const end = editor.document.positionAt(text.length);
+    const eol = editor.document.eol === vscode.EndOfLine.CRLF ? '\r\n' : '\n';
+    const body = snippet.trim().replace(/\r?\n/g, eol) + eol;
+    // Preserve snippet whitespace so an indented final line cannot indent YAML.
+    return editor.insertSnippet(
+      new vscode.SnippetString((text.trim() ? eol + eol : '') + body),
+      text.trim() ? end : new vscode.Range(editor.document.positionAt(0), end),
+      { undoStopBefore: true, undoStopAfter: true, keepWhitespace: true }
+    );
+  }
+
+  return editor.insertSnippet(new vscode.SnippetString(snippet));
 }
 
 function getActiveMarkdownEditor(): vscode.TextEditor | undefined {
@@ -269,7 +288,7 @@ export async function insertPaperSummary(item?: { entry?: BibEntry } | BibEntry)
     return;
 
   const metadata = extractPaperMetadata(entry);
-  insertSnippet(renderPaperMarkdown(metadata, selectedLayout.value));
+  await insertSnippet(renderPaperMarkdown(metadata, selectedLayout.value), selectedLayout.value === 'paper-summary');
 }
 
 export async function createNewPresentation(template?: string) {
@@ -597,7 +616,8 @@ function getCliTerminal(): vscode.Terminal {
 }
 
 function buildCliCommand(args: string[]): string {
-  return [...CLI_COMMAND_PREFIX, ...args].map(shellQuote).join(' ');
+  const prefix = ['export', 'notes', 'handout', 'check-overflow'].includes(args[0]) ? ['npx', '--no', 'scholarly'] : CLI_COMMAND_PREFIX;
+  return [...prefix, ...args].map(shellQuote).join(' ');
 }
 
 async function runCliArgs(args: string[], message?: string): Promise<void> {
@@ -821,8 +841,85 @@ async function runWorkflowApplyAction(): Promise<void> {
   await runCliArgs(['workflow', 'apply', workflow.value, '--file', file], `workflow apply ${workflow.value}`);
 }
 
+async function chooseSlideFile(): Promise<string | undefined> {
+  const editor = vscode.window.activeTextEditor;
+  if (editor?.document.isDirty && !await editor.document.save()) return;
+  return vscode.window.showInputBox({
+    prompt: t('Choose the slide file'),
+    value: editor?.document.languageId === 'markdown' ? editor.document.uri.fsPath : 'slides.md'
+  });
+}
+
+async function runSlidesHtmlAction(): Promise<void> {
+  const entry = await chooseSlideFile();
+  if (!entry) return;
+  const output = await vscode.window.showSaveDialog({ filters: { HTML: ['html'] }, saveLabel: t('Export Student HTML') });
+  if (!output) return;
+  await runCliArgs(['export', entry, '--format', 'html', '--output', output.fsPath], 'export student HTML');
+}
+
+// Mirrors the CLI defaults: teacher copies go to private/, which the course starters keep out of Git.
+function teachingOutput(command: 'build' | 'export' | 'handout', entry: string, audience: string, speakerNotes: boolean): string {
+  const edition = `${audience}${speakerNotes ? '-speaker-notes' : ''}`;
+  const teacher = audience === 'teacher';
+  if (command === 'build') return teacher ? `private/notes-site-${edition}` : 'dist/notes-site';
+  if (command === 'export') return `${teacher ? 'private' : 'dist'}/notes-${edition}.pdf`;
+  return `${teacher ? 'private/' : ''}${path.basename(entry, path.extname(entry))}-handout-${edition}.pdf`;
+}
+
+async function runTeachingAction(command: 'dev' | 'build' | 'export' | 'handout'): Promise<void> {
+  const entry = await chooseSlideFile();
+  if (!entry) return;
+  const audience = await vscode.window.showQuickPick([
+    { label: t('Student edition'), value: 'student' },
+    { label: t('Teacher edition'), value: 'teacher' }
+  ], { placeHolder: t('Choose the edition') });
+  if (!audience) return;
+  const handout = command === 'handout';
+  const args = [...(handout ? ['handout'] : ['notes', command]), entry, '--audience', audience.value];
+  let speakerNotes = false;
+  if (command !== 'dev' && audience.value === 'teacher') {
+    const speaker = await vscode.window.showQuickPick([
+      { label: t('Exclude presenter notes'), value: false },
+      { label: t('Include presenter notes'), value: true }
+    ], { placeHolder: t('Presenter notes in the teacher edition') });
+    if (!speaker) return;
+    speakerNotes = speaker.value;
+    if (speakerNotes) args.push('--speaker-notes');
+  }
+  if (handout) {
+    const paper = await vscode.window.showQuickPick([
+      { label: 'A4', value: 'a4' }, { label: 'Letter', value: 'letter' }
+    ], { placeHolder: t('Choose the paper size') });
+    if (!paper) return;
+    args.push('--paper', paper.value);
+  }
+  if (command !== 'dev') {
+    const suggested = teachingOutput(command, entry, audience.value, speakerNotes);
+    const output = command === 'build'
+      ? await vscode.window.showInputBox({ prompt: t('Choose the output folder for the lecture notes website'), value: suggested })
+      : (await vscode.window.showSaveDialog({
+        defaultUri: vscode.Uri.file(path.join(getPreferredWorkspaceCwd() || path.dirname(entry), suggested)),
+        filters: { PDF: ['pdf'] }, saveLabel: handout ? t('Export handout PDF') : t('Export lecture notes PDF')
+      }))?.fsPath;
+    if (!output) return;
+    args.push('--output', output);
+  }
+  await runCliArgs(args, handout ? 'handout' : `notes ${command}`);
+}
+
 export async function runCliAction(action: CliActionId): Promise<void> {
   switch (action) {
+    case 'handoutExport': return runTeachingAction('handout');
+    case 'checkOverflow': {
+      const entry = await chooseSlideFile();
+      if (entry) await runCliArgs(['check-overflow', entry], 'check-overflow');
+      return;
+    }
+    case 'slidesHtml': return runSlidesHtmlAction();
+    case 'notesPreview': return runTeachingAction('dev');
+    case 'notesBuild': return runTeachingAction('build');
+    case 'notesExport': return runTeachingAction('export');
     case 'initPresentation':
       await runInitPresentationAction();
       return;
@@ -886,12 +983,19 @@ export async function openCliActionMenu(): Promise<void> {
     { label: t('Show Snippet...'), description: t('Print a block without changing a file'), detail: 'sch snippet show', action: 'snippetShow' },
     { label: t('List Snippets'), description: t('See every reusable block'), detail: 'sch snippet list', action: 'snippetList' },
     { label: t('List Workflows'), description: t('See every presentation workflow'), detail: 'sch workflow list', action: 'workflowList' },
+    { label: t('Export Student HTML'), description: t('Offline final slides and text; no Notes or animations'), detail: 'scholarly export slides.md --format html', action: 'slidesHtml' },
+    { label: t('Teaching outputs'), kind: vscode.QuickPickItemKind.Separator },
+    { label: t('Export handout PDF'), detail: 'scholarly handout slides.md', action: 'handoutExport' },
+    { label: t('Preview lecture notes'), detail: 'scholarly notes dev slides.md', action: 'notesPreview' },
+    { label: t('Build lecture notes website'), detail: 'scholarly notes build slides.md', action: 'notesBuild' },
+    { label: t('Export lecture notes PDF'), detail: 'scholarly notes export slides.md', action: 'notesExport' },
     { label: t('Customize'), kind: vscode.QuickPickItemKind.Separator },
     { label: t('Set Theme...'), description: t('Choose colors, fonts, and surface modes'), detail: 'sch theme apply', action: 'themeApply' },
     { label: t('Apply Curated Preset...'), description: t('Apply a ready-made theme combination'), detail: 'sch theme preset apply', action: 'themePresetApply' },
     { label: t('List Color Themes'), description: t('See every color theme'), detail: 'sch theme list', action: 'themeList' },
     { label: t('List Curated Presets'), description: t('See every preset combination'), detail: 'sch theme preset list', action: 'themePresetList' },
     { label: t('Check & Help'), kind: vscode.QuickPickItemKind.Separator },
+    { label: t('Check slide overflow'), detail: 'scholarly check-overflow slides.md', action: 'checkOverflow' },
     { label: t('Doctor'), description: t('Check setup, citations, and project files'), detail: 'sch doctor', action: 'doctor' },
     { label: t('Help'), description: t('List every CLI command'), detail: 'sch help', action: 'help' }
   ];

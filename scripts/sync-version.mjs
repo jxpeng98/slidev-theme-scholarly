@@ -3,6 +3,7 @@
 /**
  * Synchronise the root package.json (theme) version into:
  *   - docs/package.json
+ *   - vscode-extension/shared/templates.json (themeVersion)
  *   - vscode-extension/package.json for stable releases
  *
  * For theme prereleases, VS Code Marketplace still requires a plain x.y.z
@@ -41,10 +42,10 @@ function readArgValue(flag) {
     return value
 }
 
-function updatePackageVersion(file, version, indent) {
+function updatePackageVersion(file, version, indent, key = 'version') {
     const pkg = JSON.parse(fs.readFileSync(file, 'utf8'))
-    const oldVersion = pkg.version
-    pkg.version = version
+    const oldVersion = pkg[key]
+    pkg[key] = version
     fs.writeFileSync(file, JSON.stringify(pkg, null, indent) + '\n')
     console.log(`✓  ${path.relative(rootDir, file)}: ${oldVersion} → ${version}`)
 }
@@ -59,15 +60,16 @@ if (explicitVscodePrereleaseVersion)
 
 const targets = [
     { file: path.join(rootDir, 'docs', 'package.json'), indent: 4 },
+    { file: path.join(rootDir, 'vscode-extension', 'shared', 'templates.json'), indent: 4, key: 'themeVersion' },
 ]
 
-for (const { file, indent } of targets) {
+for (const { file, indent, key } of targets) {
     if (!fs.existsSync(file)) {
         console.warn(`⚠  Skipped (not found): ${path.relative(rootDir, file)}`)
         continue
     }
 
-    updatePackageVersion(file, version, indent)
+    updatePackageVersion(file, version, indent, key)
 }
 
 const vscodePackageFile = path.join(rootDir, 'vscode-extension', 'package.json')

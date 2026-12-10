@@ -38,6 +38,7 @@ try {
         await slide.waitFor()
         await page.evaluate(() => document.fonts.ready)
         assert.equal(await slide.locator('.toc-section-title').count(), 2)
+        assert.equal(await slide.locator('.toc-list a').count(), 0, 'manual section titles have no slide destination')
         assert.equal(await slide.locator('.toc-number').count(), 2, 'numbering defaults to true')
         assert.equal(await slide.locator('.is-inactive').count(), 0, 'do not dim the entire outline when no section is active')
         if (expected === false) assert.equal(await slide.locator('.toc-title').count(), 0)

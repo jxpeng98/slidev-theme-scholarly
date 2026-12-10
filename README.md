@@ -96,6 +96,10 @@ pnpm run export
 
 The Playwright setup is needed once for CLI export. The terminal prints the PDF path when export finishes. `pnpm run build` creates a static site in `dist/`; deploy that directory to your web host. See [export and deployment](https://scholarly-docs.jxpeng.dev/en/guide/quick-start#check-and-export) for details.
 
+Handouts and lecture notes are experimental; their commands, options and output may change in any minor release. For a lecture-notes PDF, write explanations in `<Notes>` alongside the slide body, run `pnpm add -D pagedjs` once, then run `pnpm exec sch notes export slides.md`. Put private answers in `<Notes audience="teacher">`: `--audience teacher` exports a teacher copy to `private/`, and `--speaker-notes` adds presenter comments. To print each slide with its explanation, or several slides per sheet, run `pnpm exec sch handout slides.md` instead. The [Notes guide](https://scholarly-docs.jxpeng.dev/en/guide/notes) explains chapter structure and page correspondence; the [Handout guide](https://scholarly-docs.jxpeng.dev/en/guide/handout) covers handout options.
+
+For teaching, start with the [course lecture workflow](https://scholarly-docs.jxpeng.dev/en/guide/workflows/course-lecture). Choose `course-lecture` for English or `course-lecture-zh` for Chinese. Each starter produces offline slides and a lecture-notes PDF from one `slides.md` with `pnpm run share`.
+
 ## Add Scholarly to an existing Slidev project
 
 ```bash

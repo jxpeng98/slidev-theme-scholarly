@@ -324,8 +324,8 @@ test('theme editing preserves comments, quotes, aliases, and CRLF slide bodies',
   assert.equal(data.themeConfig.colorTheme, 'yale-blue')
 })
 
-test('doctor enforces the supported Vite Node version boundaries', () => {
-  for (const [version, severity] of [['20.18.9','error'], ['20.19.0','ok'], ['21.7.0','error'], ['22.11.0','error'], ['22.12.0','ok'], ['24.0.0','ok']]) {
+test('doctor enforces the supported Slidev Node version boundaries', () => {
+  for (const [version, severity] of [['20.18.9','error'], ['20.19.0','error'], ['21.7.0','error'], ['22.11.0','error'], ['22.21.9','error'], ['22.22.0','ok'], ['24.0.0','ok']]) {
     const result = spawnSync(process.execPath, ['--input-type=module', '-e', `
       Object.defineProperty(process.versions, 'node', {value: ${JSON.stringify(version)}});
       process.argv = [process.execPath, ${JSON.stringify(cliPath)}, 'doctor', '--json'];
@@ -333,7 +333,7 @@ test('doctor enforces the supported Vite Node version boundaries', () => {
     `], {cwd: rootDir, encoding: 'utf8'})
     const check = JSON.parse(result.stdout).checks.find(check => check.id === 'node-version')
     assert.equal(check.severity, severity, version)
-    assert.equal(check.required, '^20.19.0 || >=22.12.0')
+    assert.equal(check.required, '>=22.22.0')
   }
 })
 

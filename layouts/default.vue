@@ -1,5 +1,6 @@
 <template>
-  <div 
+  <div v-if="reading" class="notes-reading-body"><slot /></div>
+  <div v-else
     class="slidev-layout default flex flex-col h-full"
     :data-density="contentDensity"
   >
@@ -22,7 +23,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch, nextTick } from 'vue'
+import { ref, computed, onMounted, watch, nextTick, inject } from 'vue'
 import { useSlideContext } from '@slidev/client'
 import ScholarlyHeader from '../components/ScholarlyHeader.vue'
 import ScholarlyFooter from '../components/ScholarlyFooter.vue'
@@ -39,6 +40,7 @@ const props = defineProps<{
 }>()
 
 const { $slidev } = useSlideContext()
+const reading = inject('scholarly-notes-reading', false)
 const headerRef = ref()
 const contentWrapperRef = ref<HTMLElement>()
 const contentInnerRef = ref<HTMLElement>()
