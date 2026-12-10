@@ -8,9 +8,9 @@ title: Course Lecture Workflow
 This workflow relies on lecture notes and handouts, which are experimental and may change in any minor release.
 :::
 
-The `course-lecture` template includes a three-slide English lesson on combining pass rates. Choose `course-lecture-zh` for the Chinese version. Edit `slides.md`: ordinary prose appears in both outputs, `<Notes>` holds the reading explanation, and `<Notes audience="teacher">` holds the answer. The same Course Lecture template is available in the VS Code Deck Builder.
+Use this workflow to teach from one `slides.md` and give students offline slides and a lecture-notes PDF. The `course-lecture` template is a three-slide English lesson on combining pass rates; choose `course-lecture-zh` for the Chinese version. The same Course Lecture template is available in the VS Code Deck Builder.
 
-Top-level `section` and `subsection` metadata organize both Slides and Notes and are inherited by following pages. Use `notes.section` only for a reading-specific override. Sharing the student files does not require a website build.
+In `slides.md`, ordinary prose appears in both the slides and the lecture notes, `<Notes>` holds the reading explanation, and `<Notes audience="teacher">` holds the answer. Top-level `section` and `subsection` metadata organize both outputs, and following slides inherit them. Use `notes.section` only when the notes need a different chapter.
 
 ```bash
 npx -y slidev-theme-scholarly init lecture --template course-lecture
@@ -20,17 +20,17 @@ pnpm exec playwright install chromium
 pnpm run dev
 ```
 
-Use the preview's bottom bar to open the corresponding reading section and return to the slide. When the lesson is ready:
+While teaching, use the bar at the bottom of the preview to open the reading section for the current slide and return to it. When the lesson is ready:
 
 | Task | Command | Result |
 | --- | --- | --- |
 | Share with students | `pnpm run share` | After success, send `dist/student/slides.html` and `dist/student/notes.pdf` |
-| Prepare a private teaching copy | `pnpm run notes:teacher` | `private/notes-teacher.pdf`, including answers and presenter comments |
+| Prepare a private teaching copy | `pnpm run notes:teacher` | `private/notes-teacher.pdf`, including answers and presenter notes |
 | Publish a course website (optional) | `pnpm run build` | Deploy `dist/notes-site/` to a static host |
 
-The offline HTML shows each slide's final state. The reading PDF flows by section and identifies the source slides. For slide thumbnails with writing space, use [Handout mode](../handout). See [companion reading notes](../notes) for authoring and export details.
+Sharing the student files does not require a website build. The offline HTML shows each slide's final state, and the lecture-notes PDF flows by section and identifies the source slides. For printed slides with writing space, use the [Handout](../handout).
 
-For an existing deck, insert the VS Code snippet `ss-notes` or `ss-notes-teacher` in the slide body, save, and run `pnpm exec sch notes export slides.md` to generate `dist/notes-student.pdf`.
+For an existing deck, insert the VS Code snippet `ss-notes` or `ss-notes-teacher` in the slide body, save, and run `pnpm exec sch notes export slides.md` to generate `dist/notes-student.pdf`. [Lecture notes](../notes) covers authoring, dependencies and export in detail.
 
 ## Recommended layouts
 

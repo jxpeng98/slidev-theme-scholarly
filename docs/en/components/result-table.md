@@ -4,8 +4,7 @@ title: ResultTable
 
 # ResultTable
 
-Use `ResultTable` for a small benchmark or ablation table where exact values
-matter more than a chart.
+`ResultTable` renders benchmark or ablation results from row data. Use it for small tables where exact values matter more than a chart.
 
 ![ResultTable component example](/images/components/result-table.png)
 
@@ -27,10 +26,6 @@ matter more than a chart.
 />
 ```
 
-If `columns` is omitted, object keys or array positions determine the columns.
-For array rows, provide `columns` when you need meaningful labels. An empty
-table displays a data-source warning instead of an unlabelled blank area.
-
 ## Props
 
 | Prop | Type | Default | Description |
@@ -41,9 +36,10 @@ table displays a data-source warning instead of an unlabelled blank area.
 | `compact` | `boolean` | `false` | Reduces margins, text size, and cell padding |
 | `highlightColumn` | `string \| number` | - | Column key or zero-based index to emphasize |
 
-A column object accepts `key`, optional `label`, `align` (`left`, `center`, or
-`right`), and an optional `format(value, row)` function.
+A column object accepts `key`, an optional `label`, `align` (`left`, `center`, or `right`) and an optional `format(value, row)` function.
+
+If `columns` is omitted, the keys of the first object row or the positions of array rows determine the columns. Array rows then get generic labels, so provide `columns` when you need meaningful ones. When there are no rows, the table shows a data-source notice instead of an unlabelled blank area.
 
 ## Cross references
 
-Add a unique `id` to reference this object with [ScholarlyRef](./scholarly-ref). That guide describes numbering scope, manual numbers, and compatibility.
+Add a unique `id` to reference this table with [ScholarlyRef](./scholarly-ref). That page explains numbering scope, manual numbers and limits.

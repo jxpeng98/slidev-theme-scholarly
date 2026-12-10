@@ -17,7 +17,7 @@ title: 从数据生成幻灯片
 ]
 ```
 
-在 `slides.md` 中添加以下页面。导入语句和组件应放在同一张幻灯片内：
+然后在 `slides.md` 中添加以下页面。导入语句和组件要放在同一张幻灯片内：
 
 ```markdown
 ---
@@ -68,10 +68,10 @@ const metrics = toMetricItems(parseCsvTable(csv))
 <MetricGrid :metrics="metrics" :columns="2" compact />
 ```
 
-`parseCsvTable` 将第一行作为表头，返回的字段值均为字符串。需要计算时，请自行转换为数值。`toMetricItems` 会识别 `label`、`value`、`unit`、`delta` 等常用字段，跳过没有有效指标值的行。字段名称不同时，可以传入映射，例如 `toMetricItems(rows, { labelKey: 'measure', valueKey: 'score' })`。
+`parseCsvTable` 将第一行作为表头，返回的字段值均为字符串；需要计算时，请先自行转换为数值。`toMetricItems` 会识别 `label`、`value`、`unit`、`delta` 等常用字段，并跳过没有有效指标值的行。字段名称不同时，可以传入映射，例如 `toMetricItems(rows, { labelKey: 'measure', valueKey: 'score' })`。
 
 ## 让结果容易阅读
 
 精确比较数值时用 [ResultTable](../components/result-table)，概括少量关键指标时用 [MetricGrid](../components/metric-grid)。保留单位和评测条件。这两个组件会在数据为空时显示提示；文件缺失则会导致导入失败，需要先修正路径。
 
-文件通过 Slidev 和 Vite 的构建流程导入，放映时不会轮询文件或自动拉取远程数据。[学术演示示例](https://github.com/jxpeng98/slidev-theme-scholarly/blob/main/examples/example-academic.md)中有一张可运行的数据结果页。
+文件通过 Slidev 和 Vite 的常规构建流程导入，放映时不会轮询文件，也不会拉取远程数据。[学术演示示例](https://github.com/jxpeng98/slidev-theme-scholarly/blob/main/examples/example-academic.md)中有一张可运行的数据结果页。

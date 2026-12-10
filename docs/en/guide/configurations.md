@@ -4,7 +4,7 @@ title: Configuration Guide
 
 # Configuration Guide
 
-Put deck-wide settings in the first YAML block of `slides.md` (headmatter). Later YAML blocks belong to individual slides. Appearance presets go under `themeConfig`; fields such as `authors`, `bibFile`, `fontsize`, and `themeColors` stay at the top level:
+Scholarly reads its settings from YAML frontmatter. The first YAML block of `slides.md`, the headmatter, configures the whole deck; each later block configures one slide. Put appearance and presentation options under `themeConfig`, and keep fields such as `authors`, `bibFile`, `fontsize`, and `themeColors` at the top level:
 
 ```yaml
 ---
@@ -31,14 +31,14 @@ themeConfig:
 | Option | Purpose | Example |
 | --- | --- | --- |
 | `theme` | Enable the theme | `scholarly` |
-| `lang` | Theorem and proof labels | `en`, `zh` |
+| `lang` | Language of built-in labels, such as theorem and proof names | `en`, `zh` |
 | `aspectRatio` | Slide dimensions | `16/9`, `4/3` (default: `4/3`) |
 | `bibFile` | BibTeX source | `./references.bib` |
 | `bibStyle` | Bibliography style | `apa`, `ieee`, `chicago-author-date` |
 
-## Authors And Footer
+## Authors and Footer
 
-Use `author` for a single name, or `authors` for structured multi-author decks:
+Use `author` for a single name, or the structured `authors` array for several authors. The cover shows the names and affiliations from `authors`:
 
 ```yaml
 authors:
@@ -57,11 +57,11 @@ Footer defaults:
 | Middle | Empty unless `footerMiddle` is set |
 | Right | Page number |
 
-Override text with `footerLeft`, `footerMiddle`, or `footerRight`. Use the structured `authors` array to show names and affiliations on the cover.
+To change the left or middle text, set `footerLeft` or `footerMiddle` in the headmatter. The right side shows the page number.
 
 ## Theme Config
 
-Use `themeConfig` to control the deck's appearance and player behavior:
+`themeConfig` controls the deck's appearance and how it behaves during a presentation:
 
 ```yaml
 themeConfig:
@@ -84,30 +84,32 @@ themeConfig:
 | `beamerNav` | Footer navigation buttons in play mode | `true` |
 | `outlineToc` | Footer TOC button and outline panel | `false` |
 | `outlineTocOpen` | Open the outline panel on load | `false` |
-| `footnoteDisplay` | Legacy location; prefer the top-level field described below | `both` |
+| `footnoteDisplay` | Legacy location; use the top-level field described in [Footnotes](#footnotes) | `both` |
 
-Color and surface controls:
+The color options are described in [Color Surface Modes](#color-surface-modes).
+
+**Navigation and outline:**
+
+- Navigation buttons are hidden in overview, embedded, and print/export views.
+- The footer TOC groups slides by `layout: section`.
+- In long decks, the TOC switches to a compact view that lists sections first.
+- Slides with `hideInToc: true` do not appear in the TOC.
+- `outlineSidebar` and `outlineSidebarOpen` are legacy aliases for `outlineToc` and
+  `outlineTocOpen`; use `outlineToc` and `outlineTocOpen` in new decks.
+
+## Color Surface Modes
+
+These `themeConfig` options choose the palette and decide which parts of the slide are light or dark:
 
 | Option | Controls | Default |
 | --- | --- | --- |
 | `colorTheme` | Brand palette: primary, accent, paper tone, and base text color | `classic-blue` |
-| `contentMode` | Slide background, text, code, tables, and content components | Follows `colorMode`, then Slidev dark state |
+| `contentMode` | Slide background, text, code, tables, and content components | Follows `colorMode`, then Slidev's light/dark state |
 | `chromeMode` | Header, footer, page numbers, navigation, outline, and toolbars | `dark` |
 | `sectionMode` | Default appearance for `layout: section` slides | `dark` |
 | `colorMode` | Legacy alias for `contentMode` | Deprecated |
 
-Notes:
-
-- Navigation buttons are hidden in overview, embedded, and print/export views.
-- The footer TOC groups slides by `layout: section`.
-- Long decks switch the TOC to a compact section-first view.
-- Slides with `hideInToc: true` are hidden from the TOC.
-- Legacy `outlineSidebar` and `outlineSidebarOpen` still work; prefer
-  `outlineToc` and `outlineTocOpen` for new decks.
-
-## Color Surface Modes
-
-Use `contentMode` for body content, `chromeMode` for headers and controls, and `sectionMode` for chapter dividers. If `contentMode` is unset, content follows Slidev's light/dark state, subject to the legacy `colorMode` fallback.
+For example, light content with a dark header, footer, and section dividers:
 
 ```yaml
 colorSchema: both
@@ -122,13 +124,13 @@ See [Theme Mode and Contrast](./theme-mode-contrast) for supported values, prece
 
 ## Theorem Numbering
 
-Customize automatic theorem numbers:
+`theoremNumberFormat` sets how automatic theorem numbers appear. `{number}` stands for the number:
 
 ```yaml
 theoremNumberFormat: '({number})'
 ```
 
-Choose one format:
+Common formats:
 
 | Format | Output |
 |---|---|
@@ -137,8 +139,8 @@ Choose one format:
 | `'[{number}]'` | [1], [2], [3] |
 | `'{number}.'` | 1., 2., 3. |
 
-Use the `number` prop for one manual number, or `:autoNumber="false"` for an
-unnumbered statement.
+To number one statement by hand, use its `number` prop; to leave it unnumbered, use
+`:autoNumber="false"`.
 
 ## Font Sizes
 
@@ -152,7 +154,7 @@ fontsize:
   h3: 28px
 ```
 
-Override on one slide:
+Override them on one slide:
 
 ```markdown
 ---
@@ -167,7 +169,7 @@ fontsize:
 Values can use `px`, `rem`, or `em`; plain numbers are treated as pixels.
 Per-slide settings take precedence over the global settings.
 
-For cover-only typography, use scoped CSS on the cover slide:
+To change typography on the cover only, add scoped CSS to the cover slide:
 
 ```markdown
 <style>
@@ -179,13 +181,21 @@ For cover-only typography, use scoped CSS on the cover slide:
 
 ## Footnotes
 
-Set a global footnote display mode:
+`footnoteDisplay` controls where footnotes appear:
+
+| Mode | Behavior |
+| --- | --- |
+| `both` | Bottom notes plus inline hover/click preview |
+| `hover-only` | Inline preview only |
+| `notes-only` | Bottom notes only |
+
+Set the mode for the whole deck in the headmatter:
 
 ```yaml
 footnoteDisplay: hover-only
 ```
 
-Override one slide:
+Override it on one slide:
 
 ```markdown
 ---
@@ -200,17 +210,9 @@ Priority order:
 3. Legacy `themeConfig.footnoteDisplay`
 4. Default `both`
 
-Modes:
-
-| Mode | Behavior |
-| --- | --- |
-| `both` | Bottom notes plus inline hover/click preview |
-| `hover-only` | Inline preview only |
-| `notes-only` | Bottom notes only |
-
 ## Per-Slide Metadata
 
-Set title, subtitle, layout options, or local overrides in slide frontmatter:
+Set the title, subtitle, layout options, or local overrides in a slide's frontmatter:
 
 ```markdown
 ---
@@ -221,5 +223,5 @@ hideInToc: true
 ---
 ```
 
-Use [Layouts](../layouts/) and [Components](../components/) for page-specific
+See [Layouts](../layouts/) and [Components](../components/) for page-specific
 props and examples.

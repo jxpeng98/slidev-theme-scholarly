@@ -94,11 +94,13 @@ pnpm exec playwright install chromium
 pnpm run export
 ```
 
-The Playwright setup is needed once for CLI export. The terminal prints the PDF path when export finishes. `pnpm run build` creates a static site in `dist/`; deploy that directory to your web host. See [export and deployment](https://scholarly-docs.jxpeng.dev/en/guide/quick-start#check-and-export) for details.
+The Playwright setup is needed only once for CLI export. When the export finishes, the terminal prints the PDF path. To publish the slides as a website, run `pnpm run build` and deploy the generated `dist/` directory to your web host. See [export and deployment](https://scholarly-docs.jxpeng.dev/en/guide/quick-start#check-and-export) for details.
 
-Handouts and lecture notes are experimental; their commands, options and output may change in any minor release. For a lecture-notes PDF, write explanations in `<Notes>` alongside the slide body, run `pnpm add -D pagedjs` once, then run `pnpm exec sch notes export slides.md`. Put private answers in `<Notes audience="teacher">`: `--audience teacher` exports a teacher copy to `private/`, and `--speaker-notes` adds presenter comments. To print each slide with its explanation, or several slides per sheet, run `pnpm exec sch handout slides.md` instead. The [Notes guide](https://scholarly-docs.jxpeng.dev/en/guide/notes) explains chapter structure and page correspondence; the [Handout guide](https://scholarly-docs.jxpeng.dev/en/guide/handout) covers handout options.
+Handouts and lecture notes are experimental; their commands, options and output may change in any minor release. For teaching, start with the [course lecture workflow](https://scholarly-docs.jxpeng.dev/en/guide/workflows/course-lecture): choose `course-lecture` for English or `course-lecture-zh` for Chinese. With either template, `pnpm run share` turns one `slides.md` into offline slides and a lecture-notes PDF.
 
-For teaching, start with the [course lecture workflow](https://scholarly-docs.jxpeng.dev/en/guide/workflows/course-lecture). Choose `course-lecture` for English or `course-lecture-zh` for Chinese. Each starter produces offline slides and a lecture-notes PDF from one `slides.md` with `pnpm run share`.
+To export a lecture-notes PDF from an existing deck, write explanations in `<Notes>` alongside the slide body, install the PDF typesetting dependency once with `pnpm add -D pagedjs`, then run `pnpm exec sch notes export slides.md`. Put private answers in `<Notes audience="teacher">`: `--audience teacher` exports a teacher edition to `private/`, and `--speaker-notes` also includes presenter notes. The [Lecture notes guide](https://scholarly-docs.jxpeng.dev/en/guide/notes) explains chapter structure and page correspondence.
+
+To print each slide with its explanation instead, run `pnpm exec sch handout slides.md`. The [Handout guide](https://scholarly-docs.jxpeng.dev/en/guide/handout) covers compact sheets with several slides per page and the other handout options.
 
 ## Add Scholarly to an existing Slidev project
 
@@ -106,13 +108,13 @@ For teaching, start with the [course lecture workflow](https://scholarly-docs.jx
 pnpm add -D slidev-theme-scholarly
 ```
 
-Set `theme: scholarly` in the first YAML block of `slides.md`. Keep your existing preview and build commands. Citations need a BibTeX file; see the [citation setup](https://scholarly-docs.jxpeng.dev/en/components/cite). Scholarly loads citation support without a project-level `vite.config.ts`.
+Set `theme: scholarly` in the first YAML block of `slides.md`. Keep your existing preview and build commands. Citations need a BibTeX file; Scholarly loads citation support itself, so you do not need a project-level `vite.config.ts`. See the [citation setup](https://scholarly-docs.jxpeng.dev/en/components/cite) for the steps.
 
 ## Work in VS Code
 
 Install [Slidev Scholarly for VS Code](https://marketplace.visualstudio.com/items?itemName=jxpeng98.slidev-scholarly-snippets), open a Markdown file, then open the Secondary Side Bar and select **Slidev Scholarly**.
 
-Choose a sidebar template to create a complete project, or use Deck Builder to draft an outline and generate Markdown. Layouts and components can also be inserted into an existing file. Common Command Palette actions include:
+Choose a sidebar template to create a complete project, or draft an outline in Deck Builder and generate Markdown. To extend an existing file, append a slide from Deck Builder or insert layouts and components from the sidebar. Common Command Palette actions include:
 
 - `Slidev Scholarly: Create Presentation`
 - `Slidev Scholarly: Open Deck Builder`

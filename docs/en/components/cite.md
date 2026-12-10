@@ -4,33 +4,11 @@ title: Citations
 
 # Citations
 
-Scholarly reads a local BibTeX file, collects the keys cited in your slides, and builds a reference list. Set up the bibliography file first, then add citations and a reference slide. Manual notes and Markdown footnotes are described separately below.
+Scholarly reads a local BibTeX file, collects the keys cited in your slides and builds the reference list for you. Create the bibliography file, cite its keys in your slides, then add a references slide. Markdown footnotes, cross-slide links and the manual `<Cite>` component are covered later on this page.
 
-## Configuration
+## BibTeX file
 
-Configure citation settings in your frontmatter:
-
-```yaml
----
-theme: scholarly
-bibFile: references.bib  # Path to BibTeX file (default: references.bib)
-bibStyle: apa            # Citation style
-bibShowNum: false        # Show numbered markers in bibliography (e.g. [1])
----
-```
-
-**Supported styles:**
-
-- `apa` (default)
-- `harvard1`
-- `vancouver`
-- `ieee`
-- `mla`
-- `chicago-author-date`
-
-## BibTeX File Example
-
-Create `references.bib` beside `slides.md`. The keys in this sample are used in the examples below:
+Create `references.bib` beside `slides.md`. The examples on this page cite the keys in this sample:
 
 ```bibtex
 @article{lecun2015deep,
@@ -50,31 +28,53 @@ Create `references.bib` beside `slides.md`. The keys in this sample are used in 
 }
 ```
 
-## Basic Usage
+## Configuration
 
-### Parenthetical Citations
+Citation settings go in the headmatter. Each one has a default, so add only the settings you want to change:
 
-Use `@citekey` for parenthetical citations:
+```yaml
+---
+theme: scholarly
+bibFile: references.bib  # Path to BibTeX file (default: references.bib)
+bibStyle: apa            # Citation style
+bibShowNum: false        # Show numbered markers in bibliography (e.g. [1])
+---
+```
+
+**Supported styles:**
+
+- `apa` (default)
+- `harvard1`
+- `vancouver`
+- `ieee`
+- `mla`
+- `chicago-author-date`
+
+## Basic usage
+
+### Parenthetical citations
+
+Use `@citekey` for a parenthetical citation:
 
 ```markdown
 A review of deep learning describes these methods @lecun2015deep.
 ```
 
-With APA style: A review of deep learning describes these methods (LeCun et al., 2015).
+With the APA style, the citation appears as `(LeCun et al., 2015)`. `bibStyle` sets the citation format; citations are not translated into the language of your slides.
 
-### Narrative Citations
+### Narrative citations
 
-Use `!@citekey` for narrative (author-prominent) citations:
+Use `!@citekey` when the authors are part of the sentence:
 
 ```markdown
 !@vaswani2017attention introduced the Transformer architecture.
 ```
 
-Renders as: Vaswani et al. (2017) introduced the Transformer architecture.
+The citation appears as `Vaswani et al. (2017)`.
 
-### Multiple Citations
+### Multiple citations
 
-Use several keys when a sentence refers to more than one paper. Every key must exist in the bibliography:
+When a sentence refers to more than one paper, write several keys. Every key must exist in the bibliography:
 
 ```markdown
 These papers discuss neural network architectures @lecun2015deep @vaswani2017attention.
@@ -90,17 +90,13 @@ layout: references
 ---
 ```
 
-The theme builds the bibliography from the citations used in your slides.
+The theme builds the bibliography from the citations used in your slides. If the slide body is empty or contains only headings and comments, the list is inserted automatically. To place it yourself, write `[[bibliography]]` where the list should appear.
 
-If the slide body is empty or contains only headings and comments, the theme inserts the bibliography automatically.
-
-If you want custom placement inside a references slide, add `[[bibliography]]` exactly where the list should appear.
-
-You do not need a project-level `vite.config.ts`; Scholarly registers the citation hooks from the theme package.
+You do not need a project-level `vite.config.ts`; the citation processing is included in the theme package.
 
 ## Pagination
 
-Create one references slide for each page. `perPage` limits the entries on a slide; it does not create additional slides automatically:
+A long reference list needs one references slide for each page. `perPage` limits the entries on a slide and `page` selects which part of the list it shows; neither creates additional slides:
 
 ```markdown
 ---
@@ -117,70 +113,15 @@ title: "References (continued)"
 ---
 ```
 
-## Markdown Footnotes
+## Doctor diagnostics
 
-Standard Markdown footnotes work out of the box. No theme-specific syntax is required:
-
-```markdown
-Our compact model stays stable across five seeds[^1].
-
-[^1]: Validation accuracy varied by less than 0.3 percentage points.
-```
-
-In Slidev's interactive view, the theme applies academic footnote styling automatically:
-
-- Hover a footnote marker on desktop to preview the note
-- Click the marker to pin the popover
-- Press `Esc` or click outside to close it
-
-Set the global default in the deck headmatter:
-
-```yaml
----
-footnoteDisplay: hover-only
----
-```
-
-Override it on an individual slide with frontmatter:
-
-```markdown
----
-footnoteDisplay: notes-only
----
-```
-
-- `footnoteDisplay: both` keeps the bottom footnotes and the inline hover/click preview
-- `footnoteDisplay: hover-only` hides the bottom footnote block and keeps only the inline preview
-- `footnoteDisplay: notes-only` keeps the bottom footnotes and disables the hover/click popover
-
-Priority order:
-
-- Per-slide `footnoteDisplay`
-- Global headmatter `footnoteDisplay`
-- Legacy `themeConfig.footnoteDisplay`
-- Default `both`
-
-When you print or export slides, footnotes fall back to the normal footnote block at the bottom of the slide.
-
-## Cross-Slide Anchor Jumps
-
-In Slidev's interactive view, Scholarly turns internal `href="#..."` links into slide-aware jumps:
-
-- In-text BibTeX citations can jump to the matching bibliography entry, even when the references list is on another slide
-- Generic internal links such as `[Jump](#appendix-proof)` work across slides when the target is declared with `## Appendix {#appendix-proof}`, `::anchor{#appendix-proof}`, or an explicit `id="appendix-proof"`
-- After jumping, a floating `Back to source` button appears so you can return to the previous citation or link position
-
-This behavior is designed for live presentations and local browser viewing. Print and export outputs keep the normal static content.
-
-## Doctor Diagnostics
-
-Run the doctor when citations do not render as expected:
+When citations do not render as expected, run the doctor:
 
 ```bash
 pnpm exec sch doctor
 ```
 
-The citation checks report:
+It reports four citation checks:
 
 - `Citation setup`: whether citations have a `bibFile` or default `references.bib`
 - `Citation bibliography`: whether the `.bib` file exists and has duplicate keys
@@ -196,19 +137,76 @@ Common warnings:
 - References slide: [WARN] missing; add layout: references
 ```
 
-## Cite Component (Manual)
+## Markdown footnotes
 
-Use the lightweight `<Cite>` component for manual notes that do not belong in BibTeX. For formal citations, prefer `@citekey` or `!@citekey`.
+Standard Markdown footnotes need no theme-specific syntax:
 
-### Author-Year Marker (Legacy)
+```markdown
+Our compact model stays stable across five seeds[^1].
+
+[^1]: Validation accuracy varied by less than 0.3 percentage points.
+```
+
+In Slidev's interactive view, the theme styles footnotes for academic slides and adds a preview:
+
+- Hover a footnote marker on desktop to preview the note
+- Click the marker to pin the popover
+- Press `Esc` or click outside to close it
+
+`footnoteDisplay` chooses between the bottom footnote block and this preview:
+
+- `footnoteDisplay: both` keeps the bottom footnotes and the inline hover/click preview
+- `footnoteDisplay: hover-only` hides the bottom footnote block and keeps only the inline preview
+- `footnoteDisplay: notes-only` keeps the bottom footnotes and disables the hover/click popover
+
+Set the default for the whole deck in the headmatter:
+
+```yaml
+---
+footnoteDisplay: hover-only
+---
+```
+
+Override it on an individual slide with frontmatter:
+
+```markdown
+---
+footnoteDisplay: notes-only
+---
+```
+
+When more than one setting is present, the first one in this list applies:
+
+- Per-slide `footnoteDisplay`
+- Global headmatter `footnoteDisplay`
+- Legacy `themeConfig.footnoteDisplay`
+- Default `both`
+
+When you print or export slides, footnotes fall back to the normal footnote block at the bottom of the slide.
+
+## Cross-slide anchor jumps
+
+In Slidev's interactive view, Scholarly turns internal `href="#..."` links into jumps that work across slides:
+
+- In-text BibTeX citations jump to the matching bibliography entry, even when the references list is on another slide
+- Generic internal links such as `[Jump](#appendix-proof)` work across slides when the target is declared with `## Appendix {#appendix-proof}`, `::anchor{#appendix-proof}`, or an explicit `id="appendix-proof"`
+- After a jump, a floating `Back to source` button (“返回来源” when the deck's `lang` is Chinese) returns you to the citation or link you came from
+
+These jumps are meant for live presentations and local browser viewing. Printed and exported output keeps the normal static content.
+
+## Cite component (manual)
+
+The lightweight `<Cite>` component adds manual citation markers and notes that do not belong in BibTeX. For formal citations, prefer `@citekey` or `!@citekey`.
+
+### Author-year marker (legacy)
 
 ```markdown
 <Cite author="Smith et al." year="2024" />
 ```
 
-Renders as: (Smith et al., 2024)
+This renders as `(Smith et al., 2024)`.
 
-You can also provide additional context:
+Text between the tags appears after the marker:
 
 ```markdown
 <Cite author="Smith et al." year="2024">
@@ -216,7 +214,9 @@ Citation text here.
 </Cite>
 ```
 
-### Numeric Marker
+### Numeric marker
+
+Without `author` or `year`, `<Cite>` shows a numeric marker that is assigned automatically:
 
 ```markdown
 <Cite :inline="true">
@@ -224,7 +224,7 @@ Citation text here.
 </Cite>
 ```
 
-Author-year citations and explicit IDs do not consume automatic numeric markers. Optionally set a fixed `id`:
+Author-year citations and citations with an explicit `id` do not consume automatic numbers. To fix the marker, set `id`:
 
 ```markdown
 <Cite :inline="false" :id="1">

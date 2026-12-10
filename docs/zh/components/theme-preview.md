@@ -2,9 +2,9 @@
 title: ThemePreview
 ---
 
-# ThemePreview 组件
+# ThemePreview
 
-`ThemePreview` 在局部区域预览 Scholarly 配色，不会改变整份演示的主题。
+`ThemePreview` 用指定的 Scholarly 配色渲染其中的内容。只有组件内部的内容会改变，整份演示仍使用全局主题。适合在幻灯片中对比不同配色。
 
 ![ThemePreview 示例](/images/components/theme-preview.png)
 
@@ -25,7 +25,3 @@ title: ThemePreview
 | 属性 | 类型 | 默认值 | 描述 |
 |------|------|--------|------|
 | `colorTheme` | `string` | `'classic-blue'` | 配色主题 ID：`classic-blue`、`oxford-burgundy`、`cambridge-green`、`princeton-orange`、`yale-blue`、`nordic-blue`、`warm-sepia`、`monochrome`、`high-contrast` |
-
-## 说明
-
-- `ThemePreview` 不会改变全局主题，只影响其子内容。

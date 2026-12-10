@@ -2,7 +2,7 @@
 title: Keywords
 ---
 
-# Keywords 组件
+# Keywords
 
 `Keywords` 将研究主题或核心概念整理成一组简短标签。
 
@@ -12,11 +12,18 @@ title: Keywords
 <Keywords :keywords="['机器学习', '深度学习', '神经网络']" />
 ```
 
-也可以写成 Markdown 指令：
+等价的 Markdown 指令写成一行即可：
 
 ```markdown
 :::keywords{:keywords='["机器学习", "深度学习"]' color="blue"}:::
 ```
+
+## 属性
+
+| 属性 | 类型 | 默认值 | 描述 |
+|------|------|--------|------|
+| `keywords` | `string[]` | `[]` | 关键词字符串数组（别名：`items`） |
+| `color` | `string` | `'primary'` | 标签颜色：`primary`、`blue`、`green`、`purple`、`gray` |
 
 ## 示例
 
@@ -37,10 +44,3 @@ title: Keywords
   color="green" 
 />
 ```
-
-## 属性
-
-| 属性 | 类型 | 默认值 | 描述 |
-|------|------|--------|------|
-| `keywords` | `string[]` | `[]` | 关键词字符串数组（别名：`items`） |
-| `color` | `string` | `'primary'` | 颜色主题：`primary`、`blue`、`green`、`purple`、`gray` |

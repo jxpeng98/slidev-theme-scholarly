@@ -4,7 +4,7 @@ title: ContributionList
 
 # ContributionList
 
-`ContributionList` 按顺序列出研究贡献，并可在每项后补充证据，适合论文概览或贡献总结页。
+`ContributionList` 将论文贡献拆成带编号的条目，并可为每项附上证据，适合论文概览或贡献总结页。
 
 ![ContributionList 示例](/images/components/contribution-list.png)
 
@@ -29,4 +29,4 @@ title: ContributionList
 | `variant` | `string` | `'primary'` | `primary`、`success`、`warning`、`danger` 或 `info` |
 | `compact` | `boolean` | `false` | 使用紧凑间距 |
 
-`ContributionItem` 支持 `title`、`description` 和 `evidence`。
+每个 `ContributionItem` 可包含 `title`、`description` 和 `evidence`。

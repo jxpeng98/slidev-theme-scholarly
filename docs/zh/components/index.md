@@ -5,9 +5,7 @@ description: 在 Scholarly 幻灯片中加入结构化研究内容。
 
 # 组件
 
-普通 Markdown 不够用时，再用组件组织定理、指标、证据等内容。
-
-[编号与交叉引用](./scholarly-ref)把定理、公式、表格和图片连接起来。
+组件用于在幻灯片布局中加入结构化的研究内容，例如正式陈述、实验结果和文献来源。普通 Markdown 无法表达所需结构时，再使用组件。
 
 ## 按内容选择
 
@@ -19,11 +17,13 @@ description: 在 Scholarly 幻灯片中加入结构化研究内容。
 | 方法和数据 | [EquationBlock](./equation-block)、[DatasetCard](./dataset-card)、[Steps](./steps) |
 | 贡献和局限 | [ContributionList](./contribution-list)、[CaveatList](./caveat-list) |
 | 页面组织 | [Columns](./columns)、[Keywords](./keywords)、[ThemePreview](./theme-preview) |
-| 与 slides 配套的讲义正文（实验性） | [Notes](../guide/handout) |
+| 与幻灯片配套的讲义正文（实验性） | [Notes](../guide/handout#编写与幻灯片配套的讲解) |
+
+定理、公式、表格和图片可以编号，并在其他页面中引用，详见[编号与交叉引用](./scholarly-ref)。
 
 ## 使用组件
 
-组件可以包裹 Markdown 内容：
+组件可以包裹 Markdown 内容。开始标签之后、结束标签之前各留一个空行，Slidev 才能正确解析其中的 Markdown：
 
 ```markdown
 <Theorem type="theorem" title="勾股定理">
@@ -33,12 +33,12 @@ description: 在 Scholarly 幻灯片中加入结构化研究内容。
 </Theorem>
 ```
 
-组件也可以通过属性接收数据：
+也可以通过属性接收数据：
 
 ```markdown
 <MetricCard label="准确率" value="94.7" unit="%" />
 ```
 
-每个组件页面都提供属性说明和完整示例。如果希望进一步缩短写法，请查看[语法糖](../syntax-sugar)。
+每个组件页面都列出了属性，并提供完整示例。部分组件也可以写成更简短的 Markdown 指令，见[语法糖](../syntax-sugar)。
 
-在组件标签与 Markdown 正文之间保留空行，便于 Slidev 正确解析。`Paper`、`Evidence` 等研究组件标签默认为英文，需要中文时请使用对应的 `label` 等文本属性。示例中的研究名称和数值仅用于说明排版。
+`Paper`、`Evidence` 等默认标签为英文。需要其他语言时，请设置组件的 `label` 或其他文本属性。示例中的研究名称和数值仅作演示。

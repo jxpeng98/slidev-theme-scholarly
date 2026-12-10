@@ -4,11 +4,11 @@ title: CaveatList
 
 # CaveatList
 
-`CaveatList` pairs research limitations with possible responses, making the boundary of a claim clear on result and defense slides.
+`CaveatList` pairs research limitations with possible responses. Use it on result slides, defense slides and other slides that need to state where a claim stops holding.
 
 ![CaveatList example](/images/components/caveat-list.png)
 
-## Basic Usage
+## Basic usage
 
 ```markdown
 <CaveatList title="Boundary Conditions" :items="[
@@ -24,8 +24,8 @@ title: CaveatList
 | `title` | `string` | - | Section title |
 | `label` | `string` | `'Caveats'` | Small label above the title |
 | `items` | `CaveatItem[]` | `[]` | Caveat items |
-| `mitigationLabel` | `string` | `'Mitigation'` | Label before mitigation text |
+| `mitigationLabel` | `string` | `'Mitigation'` | Label before the mitigation text |
 | `variant` | `string` | `'warning'` | `primary`, `success`, `warning`, `danger`, or `info` |
-| `compact` | `boolean` | `false` | Reduce spacing |
+| `compact` | `boolean` | `false` | Reduces spacing |
 
-`CaveatItem` supports `title`, `description`, and `mitigation`.
+Each `CaveatItem` accepts `title`, `description` and `mitigation`.
