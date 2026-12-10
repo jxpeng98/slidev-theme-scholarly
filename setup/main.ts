@@ -17,6 +17,7 @@ import {
   rebuildInternalAnchorTargets,
   resolvePendingInternalAnchorNavigation,
 } from '../utils/internalAnchorNavigation'
+import { isPrintExportRoute } from '../utils/presentationMode'
 import { resolveScholarlyModes } from '../utils/themeModes'
 import { hasVerticalOverflow, isVerticalScrollOverflowMode } from '../utils/scrollArea'
 import { invalidateTheoremNumberMap, resetOccurrenceTracker } from '../utils/theorem'
@@ -988,8 +989,9 @@ export default defineAppSetup(({ app, router }) => {
     if (typeof document === 'undefined')
       return
 
+    // Printed and exported slides have no popovers, so they always keep the bottom footnotes.
     const frontmatter = getSlideFrontmatter(route)
-    const mode = normalizeFootnoteDisplay(
+    const mode = isPrintExportRoute() ? 'notes-only' : normalizeFootnoteDisplay(
       frontmatter?.footnoteDisplay
         ?? getGlobalFootnoteDisplay()
         ?? getThemeConfig()?.footnoteDisplay,

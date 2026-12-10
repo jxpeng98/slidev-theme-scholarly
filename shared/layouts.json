@@ -1161,7 +1161,7 @@
                         "red",
                         "purple"
                     ],
-                    "description": "Selects the statistic accent class; the component does not assign a runtime default when omitted."
+                    "description": "Selects the statistic accent class; defaults to primary when omitted."
                 },
                 {
                     "name": "fontsize",
@@ -1241,7 +1241,7 @@
                         "red",
                         "purple"
                     ],
-                    "description": "Selects the focus accent class; the component does not assign a runtime default when omitted."
+                    "description": "Selects the focus accent class; defaults to primary when omitted."
                 },
                 {
                     "name": "icon",

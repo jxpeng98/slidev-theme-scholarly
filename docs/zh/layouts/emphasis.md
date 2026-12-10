@@ -107,7 +107,7 @@ icon: 🎯
 ```
 
 **属性：**
-- `color`：`blue`、`green`、`amber`、`red`、`purple`（默认：`blue`）
+- `color`：`primary`、`blue`、`green`、`amber`、`red`、`purple`（默认：`primary`）
 - `icon`：任何表情符号或文本（默认：无）
 
 **显示内容：**

@@ -16,10 +16,10 @@
 import ScholarlyFooter from '../components/ScholarlyFooter.vue'
 import { useFontSizeStyles } from '../utils/useFontSizeStyles'
 
-defineProps<{
+withDefaults(defineProps<{
   /** Accent color */
   color?: 'primary' | 'blue' | 'green' | 'amber' | 'red' | 'purple'
-}>()
+}>(), { color: 'primary' })
 
 const computedStyles = useFontSizeStyles()
 </script>

@@ -16,12 +16,12 @@
 import ScholarlyFooter from '../components/ScholarlyFooter.vue'
 import { useFontSizeStyles } from '../utils/useFontSizeStyles'
 
-defineProps<{
+withDefaults(defineProps<{
   /** Accent color: primary (default), blue, green, amber, red, purple */
   color?: 'primary' | 'blue' | 'green' | 'amber' | 'red' | 'purple'
   /** Optional emoji or icon to display above content */
   icon?: string
-}>()
+}>(), { color: 'primary' })
 
 const computedStyles = useFontSizeStyles()
 </script>

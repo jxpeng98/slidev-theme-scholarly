@@ -67,7 +67,6 @@ export interface ScholarlySlideConfig {
   conference?: string
   footerLeft?: string
   footerMiddle?: string
-  footerRight?: string
   themeConfig?: ScholarlyThemeConfig
   themeColors?: ScholarlyThemeColors
 }
