@@ -8,9 +8,9 @@ title: 课程讲授工作流
 本工作流依赖阅读讲义和幻灯片讲义，二者仍是实验性功能，可能在任何次版本中调整。
 :::
 
-中文使用 `course-lecture-zh`，英文使用 `course-lecture`。以中文模板为例：三页中文演示用两个班的通过率解释加权平均。只需编辑 `slides.md`。课堂正文同时进入幻灯片和讲义；`<Notes>` 写课后讲解，`<Notes audience="teacher">` 写讲师答案。VS Code 的 Deck Builder 也提供「课堂演示与阅读讲义（中文）」模板。
+需要用一份 `slides.md` 授课，并给学生分发离线幻灯片和阅读讲义 PDF 时，使用本工作流。中文使用 `course-lecture-zh`，英文使用 `course-lecture`。中文模板是一份三页演示，用两个班的通过率解释加权平均。VS Code 的 Deck Builder 也提供「课堂演示与阅读讲义（中文）」模板。
 
-顶层 `section`／`subsection` 同时组织 Slides 与讲义，后续页面自动继承，无需重复配置 `notes.section`。只分发学生材料时运行 `share` 即可，网站构建是可选步骤。
+在 `slides.md` 中，课堂正文同时进入幻灯片和阅读讲义；`<Notes>` 写课后讲解，`<Notes audience="teacher">` 写讲师答案。顶层 `section`／`subsection` 同时组织两种输出，后续页面自动继承；只有讲义需要不同的章节时，才使用 `notes.section`。
 
 ```bash
 npx -y slidev-theme-scholarly init lecture --template course-lecture-zh
@@ -20,7 +20,7 @@ pnpm exec playwright install chromium
 pnpm run dev
 ```
 
-授课时从预览底部进入对应讲义，再返回原来的幻灯片。备课完成后，在课程项目中运行：
+授课时，用预览底部的控制栏打开当前幻灯片对应的讲义，再返回原来的幻灯片。备课完成后，在课程项目中运行：
 
 | 需要做什么 | 命令 | 结果 |
 | --- | --- | --- |
@@ -28,9 +28,9 @@ pnpm run dev
 | 导出自己的讲课用稿 | `pnpm run notes:teacher` | `private/notes-teacher.pdf`，包含讲师答案和演讲者备注 |
 | 发布课程网站（可选） | `pnpm run build` | 将 `dist/notes-site/` 部署到静态服务器 |
 
-学生 HTML 展示每页的最终画面，可离线打开；PDF 按章节连续排版，保留来源幻灯片编号。只需打印幻灯片缩略图并留白做笔记时，使用 [Handout](../handout)。两种讲义的写法与导出细节见[配套阅读讲义](../notes)。
+只分发学生材料时不必构建网站。学生 HTML 展示每页的最终画面，可离线打开；PDF 按章节连续排版，并标明来源幻灯片。需要打印幻灯片并留出笔记空间时，使用[幻灯片讲义](../handout)。
 
-已有课件不用换模板：在当前页正文中输入 VS Code 片段 `ss-notes` 或 `ss-notes-teacher`，保存后运行 `pnpm exec sch notes export slides.md`，即可生成 `dist/notes-student.pdf`。
+已有课件不用换模板：在当前页正文中输入 VS Code 片段 `ss-notes` 或 `ss-notes-teacher`，保存后运行 `pnpm exec sch notes export slides.md`，即可生成 `dist/notes-student.pdf`。编写、依赖和导出的详细说明见[阅读讲义](../notes)。
 
 ## 推荐布局
 

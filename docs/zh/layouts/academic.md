@@ -4,7 +4,7 @@ title: 学术布局
 
 # 学术布局
 
-这些布局用于组织论文、方法、实验、答辩和参考文献。每个示例对应一张幻灯片，其中的论文名称和数值仅用于演示排版。`title`、`subtitle` 设置页眉；支持 `heading` 的布局还可以单独设置正文标题。部分研究布局的标签默认为英文，中文演示可通过对应的 `*Label` 属性修改。
+学术布局用于展示论文、方法、实验、结果、答辩问题和参考文献。`title`、`subtitle` 设置页眉；支持 `heading` 的布局还可以在页面内单独设置标题。部分研究布局的标签默认为英文，中文演示可通过对应的 `*Label` 属性修改。下面每个示例对应一张幻灯片，其中的论文名称和数值仅作示意。
 
 ## paper-summary - 论文摘要 {#paper-summary}
 
@@ -118,7 +118,7 @@ steps:
 
 ![result-highlight 布局预览](/images/layouts/result-highlight.png)
 
-每页聚焦一个主指标和一句简短结论。证据区适合放精简的基准、数据集或不确定性说明；详细表格和长解释移到下一页。更改画幅或增加内容后，应同时检查播放效果与导出的 PNG 或 PDF。
+这一页只放一个主指标和一句简短结论。`evidence` 区用于简要说明基准、数据集或不确定性；详细表格和长篇解释移到下一页。更改画幅或增加内容后，请同时检查放映效果和导出的 PNG 或 PDF。
 
 ```markdown
 ---
@@ -156,7 +156,7 @@ variant: success
 
 ![experiment-grid 布局预览](/images/layouts/experiment-grid.png)
 
-学术示例在 16:9 和 4:3 画幅下用两列展示四组简短实验。实验名称、设置或备注较长时，需要减少每页内容。指标与单位应一起保留，密集比较应拆页，不要继续缩小关键文字。`cols` 控制列数，不会自动将溢出内容分页。
+两列网格在 16:9 和 4:3 画幅下都能容纳四组简短实验；名称、设置或备注较长时，需要更多空间。指标应与单位放在一起；比较内容较多时应拆成多页，不要缩小关键文字。`cols` 只控制列数，不会把溢出的内容自动移到下一页。
 
 ```markdown
 ---
@@ -282,6 +282,8 @@ items:
 - `title`、`subtitle`：可选页眉
 - `items`：`{ label, title, description, page }` 数组
 - `heading`、`description`、`eyebrow`：页面内文字控制
+
+[章节、附录与页码](../guide/document-structure)说明了语义边界、自动附录索引和只统计内容页的规则。
 
 ---
 
@@ -457,7 +459,7 @@ collaborators:
 
 ## references - 参考文献 {#references}
 
-**适合：** 根据 BibTeX 引用自动生成参考文献页。
+**适合：** 根据幻灯片中的 BibTeX 引用生成参考文献页。
 
 ![参考文献布局示例](/images/layouts/references.png)
 
@@ -466,6 +468,8 @@ collaborators:
 layout: references
 ---
 ```
+
+需要指定参考文献在页面中的位置时，在相应位置写入 `[[bibliography]]`。
 
 **参考文献较多时，可以分页：**
 
@@ -484,8 +488,6 @@ title: "参考文献（续）"
 ---
 ```
 
-需要指定参考文献的插入位置时，在相应位置写入 `[[bibliography]]`。
-
 **手动参考文献（不使用 BibTeX）：**
 
 ```markdown
@@ -500,17 +502,15 @@ layout: references
 3. **陈某等** (2023). *边缘计算*. NeurIPS.
 ```
 
+**显示内容：**
+
+- 自动编号的参考文献
+- 简洁的学术排版
+- 根据内容量自动调整字号
+
 **属性：**
 
-- `page`：当前页码（用于分页）
+- `page`：当前页码，用于分页
 - `perPage`：每页参考文献数量
-- `title`：自定义标题（默认："References" 或 "References (cont.)"；中文标题需显式设置）
+- `title`：自定义标题（默认 "References"；`page` 大于 1 时为 "References (cont.)"。默认标题不随 `lang` 切换，中文标题需显式设置）
 - `minFontSize`、`maxFontSize`：字号上下限，单位为像素
-
-**特点：**
-
-- 自动编号的参考文献样式
-- 简洁的学术排版
-- 根据内容自动调整字体大小
-
-[章节、附录与页码](../guide/document-structure)说明了语义边界、自动附录索引和只统计内容页的规则。

@@ -4,11 +4,11 @@ title: DatasetCard
 
 # DatasetCard
 
-`DatasetCard` keeps a dataset's task, scale, split, source, and license together on an experiment or data slide.
+`DatasetCard` keeps a dataset's task, scale, split, source and license together in one card. Use it on experiment setup and data source slides.
 
 ![DatasetCard example](/images/components/dataset-card.png)
 
-## Basic Usage
+## Basic usage
 
 ```markdown
 <DatasetCard
@@ -21,14 +21,6 @@ title: DatasetCard
   source="Internal benchmark"
   license="Research use"
 />
-```
-
-## With Notes
-
-```markdown
-<DatasetCard name="RobustBench-Shift" task="Domain shift" samples="8.4k" split="5 folds">
-All examples use the same preprocessing pipeline as the main benchmark.
-</DatasetCard>
 ```
 
 ## Props
@@ -45,4 +37,14 @@ All examples use the same preprocessing pipeline as the main benchmark.
 | `source` | `string` | - | Source benchmark or repository |
 | `license` | `string` | - | License or access constraint |
 | `variant` | `string` | `'primary'` | `primary`, `success`, `warning`, `danger`, or `info` |
-| `compact` | `boolean` | `false` | Reduce spacing |
+| `compact` | `boolean` | `false` | Reduces spacing |
+
+## With body content
+
+Text between the tags appears below the sample, feature and split details:
+
+```markdown
+<DatasetCard name="RobustBench-Shift" task="Domain shift" samples="8.4k" split="5 folds">
+All examples use the same preprocessing pipeline as the main benchmark.
+</DatasetCard>
+```

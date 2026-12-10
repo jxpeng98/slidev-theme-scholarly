@@ -43,6 +43,6 @@ pnpm exec sch snippet append references --file slides.md
 
 ## 主题模式与对比度
 
-答辩现场的灯光和投影往往难以预料。优先使用 `high-contrast` 或 `classic-blue`，
+答辩现场的灯光和投影往往难以预料。可读性比品牌配色更重要时，优先使用 `high-contrast` 或 `classic-blue`；
 密集证据页保持 `contentMode: light` 并搭配 `chromeMode: match`，章节页再使用
 `sectionMode: dark`。详见[主题模式与对比度](../theme-mode-contrast)。

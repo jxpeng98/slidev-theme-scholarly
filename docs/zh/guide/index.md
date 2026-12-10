@@ -19,6 +19,12 @@ description: 按任务整理的 Scholarly 指南和参考页面。
 
 [学术工作流](./workflows/)涵盖[论文报告](./workflows/paper-talk)、[学位答辩](./workflows/thesis-defense)、[文献综述](./workflows/literature-review)、[结果报告](./workflows/results-heavy)和[课程讲授](./workflows/course-lecture)。
 
+## 教学与输出
+
+- [章节与附录](./document-structure)：章节、子章节、自动目录、附录和页码计数。
+- [幻灯片讲义](./handout)（实验性）：每张幻灯片配一段讲解，或每页打印多张幻灯片。
+- [阅读讲义](./notes)（实验性）：用同一份幻灯片生成连续阅读的网站或 PDF。
+
 ## 布局参考
 
 [布局](../layouts/)负责整张幻灯片的结构：
@@ -38,6 +44,7 @@ description: 按任务整理的 Scholarly 指南和参考页面。
 - 证据与方法：[EvidenceBlock](../components/evidence-block)、[EquationBlock](../components/equation-block)、[DatasetCard](../components/dataset-card)。
 - 研究背景：[PaperCard](../components/paper-card)、[ContributionList](../components/contribution-list)、[CaveatList](../components/caveat-list)。
 - 文献与跳转：[引用、注脚和锚点](../components/cite)。
+- 编号：[编号与交叉引用](../components/scholarly-ref)。
 - 局部配色预览：[ThemePreview](../components/theme-preview)。
 
 简写方式见 [Markdown 指令](../syntax-sugar)，导入数据的方式见[从数据生成幻灯片](./data-driven)。

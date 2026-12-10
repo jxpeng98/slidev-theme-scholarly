@@ -2,11 +2,11 @@
 title: Steps
 ---
 
-# Steps Component
+# Steps
 
-`Steps` presents a process in order and can highlight the current step.
+`Steps` shows a process as a numbered sequence and can highlight the current step.
 
-## Basic Usage
+## Basic usage
 
 ```markdown
 <Steps :steps="[
@@ -16,15 +16,22 @@ title: Steps
 ]" />
 ```
 
-The Markdown directive is equivalent:
+The Markdown directive takes the same props on one line:
 
 ```markdown
 :::steps{:steps='[{"title":"Step 1","description":"Description"}]' :activeStep="1"}:::
 ```
 
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `steps` | `Array<{title: string, description?: string}>` | `[]` | Array of step objects |
+| `activeStep` | `number` | - | Step to highlight, counted from 1; omit to highlight none |
+
 ## Examples
 
-### Research Workflow
+### Research workflow
 
 ```markdown
 <Steps :steps="[
@@ -35,7 +42,7 @@ The Markdown directive is equivalent:
 ]" :activeStep="2" />
 ```
 
-### Simple Steps
+### Simple steps
 
 ```markdown
 <Steps :steps="[
@@ -45,10 +52,3 @@ The Markdown directive is equivalent:
   { title: 'Conclusion' }
 ]" />
 ```
-
-## Props
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `steps` | `Array<{title: string, description?: string}>` | `[]` | Array of step objects |
-| `activeStep` | `number` | - | Active step (1-based). Omit for none |

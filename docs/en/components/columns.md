@@ -2,11 +2,11 @@
 title: Columns
 ---
 
-# Columns Component
+# Columns
 
-`Columns` splits content into two, three, or four columns for comparison or grouping.
+`Columns` splits slide content into two, three or four columns. Use it to compare items side by side or to group related content.
 
-## Basic Usage
+## Basic usage
 
 ```markdown
 <Columns :columns="2">
@@ -22,7 +22,7 @@ Content for column 2
 </Columns>
 ```
 
-The Markdown directive is equivalent:
+The equivalent Markdown directive separates columns with `+++`:
 
 ```markdown
 :::columns{columns="2" gap="2rem"}
@@ -32,9 +32,18 @@ Second column content
 :::
 ```
 
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `columns` | `2 \| 3 \| 4` | `2` | Number of columns (alias: `cols`) |
+| `gap` | `string \| number` | `'1.5rem'` | Gap between columns; a plain number is read as `rem` |
+| `ratio` | `string` | - | Column width ratio, such as `'1:2'` or `'1:1:2'`; ignored unless it has one value per column |
+| `balanced` | `boolean` | `false` | Stretches the columns to the same height |
+
 ## Examples
 
-### Two Columns
+### Two columns
 
 ```markdown
 :::columns{columns="2"}
@@ -48,7 +57,7 @@ Second column content
 :::
 ```
 
-### Three Columns
+### Three columns
 
 ```markdown
 :::columns{columns="3" gap="1rem"}
@@ -63,7 +72,7 @@ Results
 :::
 ```
 
-### Custom Ratios
+### Custom ratios
 
 ```markdown
 <Columns :columns="2" ratio="1:2">
@@ -79,16 +88,7 @@ Wide main content area
 </Columns>
 ```
 
-## Props
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `columns` | `2 \| 3 \| 4` | `2` | Number of columns (alias: `cols`) |
-| `gap` | `string \| number` | `'1.5rem'` | Gap between columns. If a number is provided, it is treated as `rem` |
-| `ratio` | `string` | - | Column width ratio (e.g., `'1:2'`, `'1:1:2'`) |
-| `balanced` | `boolean` | `false` | Balance content height across columns |
-
 ## Notes
 
-- Named slots: `col2`, `col3`, `col4`
-- Syntax sugar will infer `columns` from the number of `+++` sections (max: 4)
+- The first column uses the default slot; the others use the named slots `col2`, `col3` and `col4`.
+- When the Markdown directive omits `columns`, the number of `+++` sections sets it, up to 4.

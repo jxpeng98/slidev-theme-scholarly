@@ -4,7 +4,7 @@ title: Academic Layouts
 
 # Academic Layouts
 
-Use these layouts for papers, methods, experiments, results, defenses, and references. Each example describes one slide; paper names and numerical results are illustrative. `title` and `subtitle` set the frame header, while `heading` sets a separate heading inside layouts that support it.
+Academic layouts present papers, methods, experiments, results, defense questions, and references. `title` and `subtitle` set the slide header; layouts that support `heading` also take a separate heading inside the slide. Some research layouts have English default labels; change them with the matching `*Label` props. Each example below is one slide; paper names and numbers are illustrative.
 
 ## paper-summary - Paper Reading Summary {#paper-summary}
 
@@ -37,7 +37,7 @@ Accuracy improves by 3.2 points with no additional inference cost.
 ```
 
 **Props:**
-- `title`, `subtitle`: Optional frame header
+- `title`, `subtitle`: Optional header
 - `paperTitle`: Paper title shown in the summary header
 - `authors`: String or array of author names
 - `venue`, `year`, `doi`, `status`: Optional metadata chips
@@ -70,7 +70,7 @@ Use the matrix to make the research gap explicit before the method slide.
 ```
 
 **Props:**
-- `title`, `subtitle`: Optional frame header
+- `title`, `subtitle`: Optional header
 - `heading`: Main in-slide heading
 - `description`: Short context above the matrix
 - `eyebrow`: Label above the main heading
@@ -105,7 +105,7 @@ Optional note about assumptions, controls, or reproducibility.
 ```
 
 **Props:**
-- `title`, `subtitle`: Optional frame header
+- `title`, `subtitle`: Optional header
 - `steps`: Array of `{ title, description, detail }`
 - `activeStep`: 1-based step index to emphasize
 - `heading`, `description`, `eyebrow`: In-slide text controls
@@ -118,7 +118,7 @@ Optional note about assumptions, controls, or reproducibility.
 
 ![result-highlight layout preview](/images/layouts/result-highlight.png)
 
-Keep one headline metric and a short claim on this slide. Use the evidence slot for concise benchmark, dataset, or uncertainty notes; move detailed tables and long explanations to a following slide. Check both playback and the exported PNG or PDF after changing the aspect ratio or adding content.
+Keep this slide to one headline metric and a short claim. Use the `evidence` slot for brief notes on the benchmark, dataset, or uncertainty, and move detailed tables and long explanations to the next slide. After changing the aspect ratio or adding content, check both the presentation and the exported PNG or PDF.
 
 ```markdown
 ---
@@ -142,7 +142,7 @@ variant: success
 ```
 
 **Props:**
-- `title`, `subtitle`: Optional frame header
+- `title`, `subtitle`: Optional header
 - `metric`, `unit`, `label`: Main metric block
 - `delta`, `baseline`: Context chips below the metric
 - `variant`: `primary`, `success`, `warning`, `danger`, or `info`
@@ -156,7 +156,7 @@ variant: success
 
 ![experiment-grid layout preview](/images/layouts/experiment-grid.png)
 
-The academic example fits four short experiments in two columns at 16:9 and 4:3. Longer names, settings, or notes need more room. Keep the metric and its unit together, and split a dense comparison across slides instead of shrinking key text. `cols` controls the column count; it does not automatically paginate overflowing content.
+Two columns fit four short experiments at both 16:9 and 4:3; longer names, settings, or notes need more room. Keep each metric with its unit, and split a dense comparison across slides instead of shrinking key text. `cols` sets only the number of columns; it does not move overflowing content to another slide.
 
 ```markdown
 ---
@@ -180,7 +180,7 @@ Optional note about experimental controls or evaluation protocol.
 ```
 
 **Props:**
-- `title`, `subtitle`: Optional frame header
+- `title`, `subtitle`: Optional header
 - `heading`, `description`, `eyebrow`: In-slide text controls
 - `experiments`: Array of `{ name, setup, result, metric, note }`
 - `cols`: Number of grid columns, usually `2` or `3`
@@ -212,7 +212,7 @@ description: Name what the current study can and cannot support.
 ```
 
 **Props:**
-- `title`, `subtitle`: Optional frame header
+- `title`, `subtitle`: Optional header
 - `limitation`, `mitigation`: Plain-text fallbacks when not using slots
 - `limitationLabel`, `mitigationLabel`: Panel headings
 - `heading`, `description`, `eyebrow`: In-slide text controls
@@ -244,7 +244,7 @@ If compute budget increases, compare against a larger teacher model.
 ```
 
 **Props:**
-- `title`, `subtitle`: Optional frame header
+- `title`, `subtitle`: Optional header
 - `eyebrow`: Label above the question
 - `question`: Main prompt
 - `source`: Optional source or examiner label
@@ -279,9 +279,11 @@ Optional note for backup-slide navigation.
 ```
 
 **Props:**
-- `title`, `subtitle`: Optional frame header
+- `title`, `subtitle`: Optional header
 - `items`: Array of `{ label, title, description, page }`
 - `heading`, `description`, `eyebrow`: In-slide text controls
+
+[Sections, appendices, and page numbers](../guide/document-structure) explains semantic boundaries, automatic appendix indexes, and content-only page counts.
 
 ---
 
@@ -457,7 +459,7 @@ Special thanks to all contributors.
 
 ## references - Bibliography {#references}
 
-**Use for:** Generating an academic bibliography from BibTeX citations.
+**Use for:** Generating a bibliography from the BibTeX citations in your slides.
 
 ![References Layout Example](/images/layouts/references.png)
 
@@ -466,6 +468,8 @@ Special thanks to all contributors.
 layout: references
 ---
 ```
+
+To place the bibliography at a specific point in the slide, write `[[bibliography]]` there.
 
 **For long reference lists, use pagination:**
 
@@ -484,8 +488,6 @@ title: "References (continued)"
 ---
 ```
 
-If you want the bibliography to appear at a specific point inside the slide, add `[[bibliography]]` manually at that exact position.
-
 **Manual references (without BibTeX):**
 
 ```markdown
@@ -500,17 +502,15 @@ layout: references
 3. **Chen et al.** (2023). *Edge Computing*. NeurIPS.
 ```
 
+**What it shows:**
+
+- Automatically numbered references
+- Clean academic typography
+- Font size adjusted to the amount of content
+
 **Props:**
 
-- `page`: Current page number (for pagination)
+- `page`: Current page number, for pagination
 - `perPage`: Number of references per page
-- `title`: Custom title (default: "References" or "References (cont.)")
+- `title`: Custom title (default: "References", or "References (cont.)" when `page` is greater than 1; the default does not follow `lang`)
 - `minFontSize`, `maxFontSize`: Font-size limits in pixels
-
-**Features:**
-
-- Automatic numbered reference styling
-- Clean academic typography
-- Auto-adjusting font size based on content
-
-[Sections, appendices, and page numbers](../guide/document-structure) explains semantic boundaries, automatic appendix indexes, and content-only page counts.

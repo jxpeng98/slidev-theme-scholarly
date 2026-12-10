@@ -4,11 +4,11 @@ title: EvidenceBlock
 
 # EvidenceBlock
 
-`EvidenceBlock` places a claim beside its evidence, source, and confidence note.
+`EvidenceBlock` places a claim beside its evidence, source and confidence note. Use it when a slide needs to show what supports a result.
 
 ![EvidenceBlock example](/images/components/evidence-block.png)
 
-## Basic Usage
+## Basic usage
 
 ```markdown
 <EvidenceBlock
@@ -25,7 +25,20 @@ title: EvidenceBlock
 </EvidenceBlock>
 ```
 
-## Footer Slot
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `label` | `string` | `'Evidence'` | Small label above the title |
+| `title` | `string` | - | Evidence title or claim |
+| `source` | `string` | - | Table, figure, appendix, or dataset source |
+| `confidence` | `string` | - | Seed count, interval, or scope note |
+| `variant` | `string` | `'primary'` | `primary`, `success`, `warning`, `danger`, or `info` |
+| `compact` | `boolean` | `false` | Reduces spacing for dense slides |
+
+## Footer slot
+
+Content in the `footer` slot appears below the evidence, for example to state the scope of a claim:
 
 ```markdown
 <EvidenceBlock title="Robust under moderate shift" source="Appendix B">
@@ -36,14 +49,3 @@ Scope: labeled adaptation tasks with the same preprocessing pipeline.
 </template>
 </EvidenceBlock>
 ```
-
-## Props
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `label` | `string` | `'Evidence'` | Small label above the title |
-| `title` | `string` | - | Evidence title or claim |
-| `source` | `string` | - | Table, figure, appendix, or dataset source |
-| `confidence` | `string` | - | Seed count, interval, or scope note |
-| `variant` | `string` | `'primary'` | `primary`, `success`, `warning`, `danger`, or `info` |
-| `compact` | `boolean` | `false` | Reduce spacing for dense slides |

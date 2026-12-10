@@ -4,7 +4,7 @@ title: Content Layouts
 
 # Content Layouts
 
-These layouts arrange images, columns, and lists. Put local images in the presentation project's `public/` directory and reference them as `/image.png`. Each code block below describes one slide.
+Content layouts arrange columns, images, and lists on a slide. Put local images in the `public/` directory of your presentation project and reference them as `/image.png`. Each example below is one slide.
 
 ## two-cols - Two Columns {#two-cols}
 
@@ -33,22 +33,23 @@ The left column takes two fifths of the available width.
 The right column takes three fifths of the available width.
 ```
 
-**Props:**
-- `ratio`: Column width ratio, e.g., "1:1", "2:3" (default: "1:1")
-- `gap`: CSS gap between the two columns (default: `1rem`)
-- `title`, `subtitle`: Optional header content
-
 **What it shows:**
 
 - Left column content (before `::right::`)
 - Right column content (after `::right::`)
-- Configurable width ratio
+- A configurable width ratio
+
+**Props:**
+
+- `ratio`: Column width ratio, such as "1:1" or "2:3" (default: "1:1")
+- `gap`: CSS gap between the two columns (default: `1rem`)
+- `title`, `subtitle`: Optional header content
 
 ---
 
 ## image-left - Image on Left {#image-left}
 
-**Use for:** Explaining visuals with text
+**Use for:** A visual explained by text beside it
 
 ![Image Left Layout Example](/images/layouts/image-left.png)
 
@@ -69,23 +70,24 @@ title: Image Left Layout
 Add a short description of the setup.
 ```
 
-**Props:**
-- `image`: Image URL or path
-- `ratio`: Image:content ratio (default: "1:1")
-- `fit`: `cover`, `contain`, `fill` (default: `cover`)
-- `position`: CSS image position (default: `center`)
-- `title`, `subtitle`: Optional header content
-
 **What it shows:**
 
-- Full-height image on the left
+- A full-height image on the left
 - Your content on the right
+
+**Props:**
+
+- `image`: Image URL or path
+- `ratio`: Image:content ratio (default: "1:1")
+- `fit`: `cover`, `contain`, or `fill` (default: `cover`)
+- `position`: CSS image position (default: `center`)
+- `title`, `subtitle`: Optional header content
 
 ---
 
 ## image-right - Image on Right {#image-right}
 
-**Use for:** Text with supporting visual
+**Use for:** Text supported by a visual beside it
 
 ![Image Right Layout Example](/images/layouts/image-right.png)
 
@@ -106,23 +108,24 @@ Summarize the main finding here.
 - Finding 2
 ```
 
-**Props:**
-- `image`: Image URL or path
-- `ratio`: Content:image ratio (default: "1:1")
-- `fit`: `cover`, `contain`, `fill` (default: `cover`)
-- `position`: CSS image position (default: `center`)
-- `title`, `subtitle`: Optional header content
-
 **What it shows:**
 
 - Your content on the left
-- Full-height image on the right
+- A full-height image on the right
+
+**Props:**
+
+- `image`: Image URL or path
+- `ratio`: Content:image ratio (default: "1:1")
+- `fit`: `cover`, `contain`, or `fill` (default: `cover`)
+- `position`: CSS image position (default: `center`)
+- `title`, `subtitle`: Optional header content
 
 ---
 
 ## bullets - Enhanced List {#bullets}
 
-**Use for:** A clear list with custom markers
+**Use for:** A clear list of key points with custom markers
 
 ![Bullets Layout Example](/images/layouts/bullets.png)
 
@@ -141,15 +144,17 @@ icon: "→"
 - **Point 3:** Description
 ```
 
+**What it shows:**
+
+- Custom bullet markers
+- Numbered lists with circular badges
+- Nested lists
+
 **Props:**
+
 - `title`: Slide title
 - `subtitle`: Optional subtitle
 - `icon`: Custom bullet character (default: `▸`)
-
-**Features:**
-- Custom bullet markers
-- Numbered lists with circular badges
-- Nested list support
 
 ---
 
@@ -172,12 +177,13 @@ height: 60%
 Additional description below the figure.
 ```
 
-Use `image` instead of `src` in Slidev frontmatter. `src` is reserved by Slidev for external slide sources and can cause the figure slide to disappear from builds and exports.
+Set the picture with `image`, not `src`. Slidev reserves `src` in frontmatter for importing slides from another file, so a figure slide that uses `src` can disappear from builds and exports.
 
 **Props:**
+
 - `image`: Image URL or path
 - `caption`: Figure caption
-- `label`: Label prefix (e.g., "Figure 1:")
+- `label`: Label prefix, such as "Figure 1:"
 - `title`: Slide title
 - `subtitle`: Optional subtitle
 - `height`: Maximum image height (default: `55vh`)
@@ -205,6 +211,7 @@ title: Visual Comparison
 ```
 
 **Props:**
+
 - `images`: Array of image URLs
-- `captions`: Array of caption strings
-- `title`, `subtitle`: Header content
+- `captions`: Array of captions, in the same order as `images`
+- `title`, `subtitle`: Optional header content

@@ -21,9 +21,13 @@ title: 示例
 pnpm run dev -- examples/example-academic.md
 ```
 
-仓库示例使用 `theme: ../`。复制到自己的项目时，请改为 `theme: scholarly`，并一同复制参考文献、图片和导入的数据文件，检查它们相对新文件的路径。`../utils/data` 等仓库内部导入应改为包导出路径 `slidev-theme-scholarly/utils/data`。如果希望直接生成文件齐全的项目，请使用[快速开始](./guide/quick-start)。
+仓库示例使用 `theme: ../`。复制到自己的项目时，请改为 `theme: scholarly`，并一同复制参考文献、图片和导入的数据文件，检查它们相对新文件的路径。`../utils/data` 等仓库内部导入应改为包导出路径 `slidev-theme-scholarly/utils/data`。
+
+如果希望直接生成文件齐全的入门项目，请按照[快速开始](./guide/quick-start)操作。
 
 ## 最小完整示例
+
+下面这份简短的演示文稿包含封面、章节分隔页和一个组件：
 
 ```markdown
 ---

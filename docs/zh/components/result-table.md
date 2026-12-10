@@ -4,7 +4,7 @@ title: ResultTable
 
 # ResultTable
 
-如果要在小型基准测试或消融实验中呈现精确数值，`ResultTable` 比图表更合适。
+`ResultTable` 根据行数据生成基准测试或消融实验结果表，适合精确数值比图表更重要的小型表格。
 
 ![ResultTable 组件示例](/images/components/result-table.png)
 
@@ -26,9 +26,6 @@ title: ResultTable
 />
 ```
 
-省略 `columns` 时，组件会根据对象键或数组位置生成列。数组行需要可读列名时，
-请显式提供 `columns`。数据为空时，组件会显示数据源提示，不会留下无说明的空白。
-
 ## 属性
 
 | 属性 | 类型 | 默认值 | 描述 |
@@ -39,9 +36,10 @@ title: ResultTable
 | `compact` | `boolean` | `false` | 减小外边距、字号和单元格内边距 |
 | `highlightColumn` | `string \| number` | - | 需要强调的列键或从 0 开始的列序号 |
 
-列对象支持 `key`、可选的 `label`、`align`（`left`、`center` 或 `right`），
-以及可选的 `format(value, row)` 函数。
+列对象支持 `key`、可选的 `label`、`align`（`left`、`center` 或 `right`），以及可选的 `format(value, row)` 函数。
+
+省略 `columns` 时，组件根据第一条对象行的键或数组行的位置生成列。此时数组行只有通用列名，需要可读列名时请显式提供 `columns`。没有数据行时，组件会显示数据源提示，不会留下无说明的空白。
 
 ## 交叉引用
 
-添加唯一 `id` 后，可通过 [ScholarlyRef](./scholarly-ref) 引用此对象。该指南说明了编号范围、手写编号和兼容性。
+添加唯一的 `id` 后，可以通过 [ScholarlyRef](./scholarly-ref) 引用这张表格。该页面说明了编号范围、手动编号和使用限制。

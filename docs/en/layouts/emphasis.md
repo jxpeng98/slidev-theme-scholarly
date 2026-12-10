@@ -4,11 +4,11 @@ title: Emphasis Layouts
 
 # Emphasis Layouts
 
-These layouts make a quote, number, or conclusion the focus of the slide.
+Emphasis layouts give a whole slide to one quote, number, statement, or question.
 
 ## quote - Quotations {#quote}
 
-**Use for:** Highlighting memorable quotes
+**Use for:** A quotation worth showing on its own
 
 ![Quote Layout Example](/images/layouts/quote.png)
 
@@ -22,20 +22,21 @@ source: Illustrative research note
 Report the conditions under which the result holds.
 ```
 
-**Props:**
-- `author`: Quote attribution
-- `source`: Source of the quote (book, speech, etc.)
-
 **What it shows:**
 
-- Large, styled quote with decorative quotation marks
-- Attribution below
+- A large quotation with decorative quotation marks
+- The attribution below it
+
+**Props:**
+
+- `author`: Who the quote is attributed to
+- `source`: Where the quote comes from, such as a book or speech
 
 ---
 
 ## fact - Single Statistic {#fact}
 
-**Use for:** Highlighting important numbers or facts
+**Use for:** One important number or fact
 
 ![Fact Layout Example](/images/layouts/fact.png)
 
@@ -50,14 +51,15 @@ color: green
 Accuracy on benchmark dataset
 ```
 
-**Props:**
-- `color`: `primary`, `blue`, `green`, `amber`, `red`, `purple` (default: `primary`)
-
 **What it shows:**
 
-- Large number
-- Smaller description below
+- A large number
+- A smaller description below it
 - Simple decorative elements
+
+**Props:**
+
+- `color`: `primary`, `blue`, `green`, `amber`, `red`, `purple` (default: `primary`)
 
 ---
 
@@ -77,14 +79,15 @@ layout: statement
 Specify the setting in which your evidence supports the conclusion.
 ```
 
-**Props:**
-- `author`: Attribution text (optional)
-
 **What it shows:**
 
-- Large statement text, centered
+- Large, centered statement text
 - Decorative quotation marks
-- Medium width for readability
+- A medium line width for readability
+
+**Props:**
+
+- `author`: Optional attribution
 
 ---
 
@@ -106,12 +109,13 @@ icon: 🎯
 How can we improve model accuracy while reducing computational cost?
 ```
 
-**Props:**
-- `color`: `primary`, `blue`, `green`, `amber`, `red`, `purple` (default: `primary`)
-- `icon`: Any emoji or text (default: none)
-
 **What it shows:**
 
-- Large icon (if specified)
-- Color-accented main message
-- Supporting text below
+- A large icon, if one is set
+- The main message with a color accent
+- Supporting text below it
+
+**Props:**
+
+- `color`: `primary`, `blue`, `green`, `amber`, `red`, `purple` (default: `primary`)
+- `icon`: Any emoji or text (default: none)

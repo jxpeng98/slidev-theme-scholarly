@@ -2,9 +2,9 @@
 title: Columns
 ---
 
-# Columns 组件
+# Columns
 
-`Columns` 将正文分成两至四列，适合并列比较或组织相关内容。
+`Columns` 将页面内容分成两至四列，适合并列比较，或把相关内容分组排列。
 
 ## 基本用法
 
@@ -22,7 +22,7 @@ title: Columns
 </Columns>
 ```
 
-也可以写成 Markdown 指令：
+等价的 Markdown 指令写法用 `+++` 分隔各列：
 
 ```markdown
 :::columns{columns="2" gap="2rem"}
@@ -31,6 +31,15 @@ title: Columns
 第二列内容
 :::
 ```
+
+## 属性
+
+| 属性 | 类型 | 默认值 | 描述 |
+|------|------|--------|------|
+| `columns` | `2 \| 3 \| 4` | `2` | 列数（别名：`cols`） |
+| `gap` | `string \| number` | `'1.5rem'` | 列间距；只写数字时以 `rem` 为单位 |
+| `ratio` | `string` | - | 列宽比例，如 `'1:2'`、`'1:1:2'`；比例项数与列数一致时才生效 |
+| `balanced` | `boolean` | `false` | 将各列拉伸到相同高度 |
 
 ## 示例
 
@@ -79,16 +88,7 @@ title: Columns
 </Columns>
 ```
 
-## 属性
-
-| 属性 | 类型 | 默认值 | 描述 |
-|------|------|--------|------|
-| `columns` | `2 \| 3 \| 4` | `2` | 列数（别名：`cols`） |
-| `gap` | `string \| number` | `'1.5rem'` | 列间距。如果传入数字，会被当作 `rem` |
-| `ratio` | `string` | - | 列宽比例（如 `'1:2'`、`'1:1:2'`） |
-| `balanced` | `boolean` | `false` | 尽量平衡各列的内容高度 |
-
 ## 说明
 
-- 命名插槽：`col2`、`col3`、`col4`
-- 语法糖会根据 `+++` 分隔的段落数量自动推断 `columns`（最多 4 列）
+- 第一列使用默认插槽，其余各列使用命名插槽 `col2`、`col3` 和 `col4`。
+- Markdown 指令省略 `columns` 时，会按 `+++` 分隔出的段数确定列数，最多 4 列。

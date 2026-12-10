@@ -4,7 +4,7 @@ title: 配置指南
 
 # 配置指南
 
-文件开头的第一个 YAML 块称为 headmatter，用于设置整份演示；后续 YAML 块用于单张幻灯片。配色和字体预设写在 `themeConfig` 下，`authors`、`bibFile`、`fontsize`、`themeColors` 等字段则直接写在顶层：
+Scholarly 从 YAML frontmatter 读取配置。`slides.md` 开头的第一个 YAML 块称为 headmatter，用于设置整份演示；后续每个 YAML 块只设置对应的一张幻灯片。外观和放映相关的选项写在 `themeConfig` 下，`authors`、`bibFile`、`fontsize`、`themeColors` 等字段则直接写在顶层：
 
 ```yaml
 ---
@@ -31,14 +31,14 @@ themeConfig:
 | 选项 | 作用 | 示例 |
 | --- | --- | --- |
 | `theme` | 启用主题 | `scholarly` |
-| `lang` | 定理和证明标签语言 | `zh`、`en` |
+| `lang` | 内置标签的语言，如定理和证明的名称 | `zh`、`en` |
 | `aspectRatio` | 幻灯片尺寸 | `16/9`、`4/3`（默认 `4/3`） |
 | `bibFile` | BibTeX 来源 | `./references.bib` |
 | `bibStyle` | 参考文献样式 | `apa`、`ieee`、`chicago-author-date` |
 
 ## 作者和页脚
 
-单作者可以使用 `author`，多作者建议使用结构化的 `authors`：
+单作者可以使用 `author`，多作者请使用结构化的 `authors` 数组。封面会显示 `authors` 中的姓名和单位：
 
 ```yaml
 authors:
@@ -57,11 +57,11 @@ authors:
 | 中间 | 空，除非设置了 `footerMiddle` |
 | 右侧 | 页码 |
 
-要修改页脚内容，请设置 `footerLeft`、`footerMiddle` 或 `footerRight`。封面需要显示姓名和单位时，使用结构化的 `authors` 数组。
+要修改左侧或中间的文字，请在 headmatter 中设置 `footerLeft` 或 `footerMiddle`。右侧显示页码。
 
 ## 主题配置
 
-`themeConfig` 集中管理颜色、字体、页脚导航和大纲：
+`themeConfig` 控制演示的外观和放映时的行为：
 
 ```yaml
 themeConfig:
@@ -84,29 +84,31 @@ themeConfig:
 | `beamerNav` | 放映模式页脚导航按钮 | `true` |
 | `outlineToc` | 页脚 TOC 按钮和大纲面板 | `false` |
 | `outlineTocOpen` | 加载后默认打开大纲面板 | `false` |
-| `footnoteDisplay` | 旧配置位置；新演示请使用下文的顶层字段 | `both` |
+| `footnoteDisplay` | 旧配置位置；请改用[注脚](#注脚)一节介绍的顶层字段 | `both` |
 
-配色和区域明暗设置：
+配色相关的选项见[页面明暗模式](#页面明暗模式)。
+
+**导航与大纲：**
+
+- 导航按钮会在概览、嵌入和打印/导出视图中隐藏。
+- 页脚 TOC 会按 `layout: section` 分组。
+- 演示较长时，大纲会切换为紧凑视图，优先显示章节。
+- 设置了 `hideInToc: true` 的页面不会出现在 TOC 中。
+- `outlineSidebar` 和 `outlineSidebarOpen` 是 `outlineToc` 和 `outlineTocOpen` 的旧别名；新演示请使用 `outlineToc` 和 `outlineTocOpen`。
+
+## 页面明暗模式
+
+以下 `themeConfig` 选项决定配色，以及页面各区域使用浅色还是深色：
 
 | 选项 | 控制范围 | 默认值 |
 | --- | --- | --- |
 | `colorTheme` | 整体配色：主色、强调色、背景和文字颜色 | `classic-blue` |
-| `contentMode` | 页面背景、正文、代码、表格和内容组件 | 先跟随 `colorMode`，再跟随 Slidev 深色状态 |
+| `contentMode` | 页面背景、正文、代码、表格和内容组件 | 先跟随 `colorMode`，再跟随 Slidev 当前的明暗状态 |
 | `chromeMode` | 页眉、页脚、页码、导航、大纲和工具栏 | `dark` |
 | `sectionMode` | `layout: section` 幻灯片的默认外观 | `dark` |
 | `colorMode` | `contentMode` 的旧别名 | 已废弃 |
 
-说明：
-
-- 导航按钮会在概览、嵌入和打印/导出视图中隐藏。
-- 页脚 TOC 会按 `layout: section` 分组。
-- 演示较长时，大纲会优先显示章节，并采用更紧凑的间距。
-- 设置了 `hideInToc: true` 的页面不会出现在 TOC 中。
-- 旧配置 `outlineSidebar` 和 `outlineSidebarOpen` 仍兼容；新演示建议使用 `outlineToc` 和 `outlineTocOpen`。
-
-## 页面明暗模式
-
-`contentMode` 控制正文，`chromeMode` 控制页眉和放映控件，`sectionMode` 控制章节页。未设置 `contentMode` 时，正文先读取旧配置 `colorMode`，再跟随 Slidev 当前的明暗状态。
+例如，正文使用浅色，页眉、页脚和章节页使用深色：
 
 ```yaml
 colorSchema: both
@@ -121,13 +123,13 @@ themeConfig:
 
 ## 定理编号
 
-自定义自动定理编号格式：
+`theoremNumberFormat` 设置自动定理编号的显示格式，其中 `{number}` 代表编号：
 
 ```yaml
 theoremNumberFormat: '({number})'
 ```
 
-每次只设置一种格式：
+常用格式：
 
 | 格式 | 显示结果 |
 |---|---|
@@ -150,7 +152,7 @@ fontsize:
   h3: 28px
 ```
 
-单页覆盖：
+在单页中覆盖：
 
 ```markdown
 ---
@@ -176,13 +178,21 @@ fontsize:
 
 ## 注脚
 
-设置全局注脚显示模式：
+`footnoteDisplay` 决定注脚的显示位置：
+
+| 模式 | 行为 |
+| --- | --- |
+| `both` | 同时显示底部注脚和行内悬停、点击预览 |
+| `hover-only` | 只保留行内预览 |
+| `notes-only` | 只保留底部注脚 |
+
+在 headmatter 中为整份演示设置：
 
 ```yaml
 footnoteDisplay: hover-only
 ```
 
-单页覆盖：
+在单页中覆盖：
 
 ```markdown
 ---
@@ -196,14 +206,6 @@ footnoteDisplay: notes-only
 2. 全局 headmatter `footnoteDisplay`
 3. 兼容旧配置 `themeConfig.footnoteDisplay`
 4. 默认值 `both`
-
-模式：
-
-| 模式 | 行为 |
-| --- | --- |
-| `both` | 同时显示底部注脚和行内悬停、点击预览 |
-| `hover-only` | 只保留行内预览 |
-| `notes-only` | 只保留底部注脚 |
 
 ## 单页元数据
 

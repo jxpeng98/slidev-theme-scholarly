@@ -4,8 +4,8 @@ title: Academic Workflows
 
 # Academic Workflows
 
-Choose the kind of talk you are preparing. Each workflow points to a suitable
-template and the layouts, components, and theme settings you are most likely to need.
+Choose the kind of talk you are preparing. Each workflow recommends a starter
+template, then the layouts, components, and theme settings you are most likely to need.
 
 | Workflow | Start here | Best when |
 |----------|------------|-----------|
@@ -15,7 +15,9 @@ template and the layouts, components, and theme settings you are most likely to 
 | [Results-heavy presentation](./results-heavy) | `conference-lightning` or `paper-talk` template | The talk is driven by metrics, ablations, and experimental evidence. |
 | [Course lecture](./course-lecture) | `course-lecture` template | You teach concepts, definitions, examples, and takeaways. |
 
-Before choosing a palette, check the [theme mode and contrast guide](../theme-mode-contrast)
-for readability recommendations.
+These pages describe talk structures, and each one creates its project with
+`init --template`. The CLI command `workflow apply` is different: it appends a
+sequence of snippets to an existing file.
 
-These pages describe talk structures. CLI `workflow apply` is a separate action that appends snippets to an existing file. Use `init --template` to create the project shown in each guide.
+Before choosing a palette, read the readability recommendations in the
+[theme mode and contrast guide](../theme-mode-contrast).

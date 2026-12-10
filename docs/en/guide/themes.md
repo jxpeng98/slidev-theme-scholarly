@@ -4,7 +4,7 @@ title: Color & Typography Themes
 
 # Color & Typography Themes
 
-Choose a color palette and font pairing independently. Set both in the first YAML block of `slides.md`:
+A color theme sets the palette, and a typography theme sets the fonts. Choose each one independently in the headmatter, the first YAML block of `slides.md`:
 
 ```yaml
 ---
@@ -15,7 +15,7 @@ themeConfig:
 ---
 ```
 
-The default is `classic-blue` with `classic`. Names such as Oxford and Cambridge identify presets in this theme; they are not official university templates.
+Without these settings, a deck uses `classic-blue` colors with `classic` fonts. Names such as Oxford and Cambridge label presets in this theme; they are not official university templates.
 
 ## Color Themes
 
@@ -31,11 +31,11 @@ The default is `classic-blue` with `classic`. Names such as Oxford and Cambridge
 | <span id="monochrome-professional"></span>`monochrome` | `#2d3748` | `#718096` | `#ffffff` |
 | <span id="high-contrast-accessibility"></span>`high-contrast` | `#000000` | `#0066cc` | `#ffffff` |
 
-These are palette values. Content and navigation modes also affect the colors used on a rendered slide. Check figures, links, and text against the final background, including when using `high-contrast`.
+These are base palette values; `contentMode` and `chromeMode` also affect the colors on a rendered slide. Check figures, links, and text against the final background, even with `high-contrast`.
 
 ## Typography Themes
 
-Each preset defines font stacks. The browser uses the first available font, so output may differ between machines. Choosing a preset does not install every font in its stack; ensure any required fonts are available before exporting.
+Each preset defines serif and sans-serif font stacks. The browser uses the first font in a stack that is available, so output can differ between machines. A preset does not install the fonts in its stacks; make sure the fonts you need are available before exporting.
 
 | `fontTheme` | Body style | Serif stack starts with | Sans-serif stack starts with |
 |---|---|---|---|
@@ -50,22 +50,22 @@ Each preset defines font stacks. The browser uses the first available font, so o
 
 ## Combining Themes
 
-The CLI also provides four combined presets: `classic`, `oxford`, `cambridge`, and `modern`.
+The CLI also offers four presets, each pairing a color theme with a typography theme: `classic`, `oxford`, `cambridge`, and `modern`.
 
 ```bash
 pnpm exec sch theme preset list
 pnpm exec sch theme preset apply oxford --file slides.md
 ```
 
-To choose colors and fonts separately, edit `themeConfig` as shown above or use `pnpm exec sch theme apply oxford-burgundy --font traditional --file slides.md`.
+To set colors and fonts separately, edit `themeConfig` as shown at the top of this page, or run `pnpm exec sch theme apply oxford-burgundy --font traditional --file slides.md`.
 
 ## Surface modes
 
-`colorTheme` selects the palette. `contentMode`, `chromeMode`, and `sectionMode` control the slide body, headers and controls, and section dividers. See [Theme Mode and Contrast](./theme-mode-contrast) for combinations and per-slide section overrides.
+`colorTheme` selects the palette; `contentMode`, `chromeMode`, and `sectionMode` decide whether the slide body, the headers and controls, and the section dividers are light or dark. See [Theme Mode and Contrast](./theme-mode-contrast) for combinations and per-slide section overrides.
 
 ## Custom Colors
 
-Place `themeColors` at the top level, beside `themeConfig`:
+To change individual colors, add `themeColors` at the top level, beside `themeConfig`:
 
 ```yaml
 ---
@@ -78,11 +78,11 @@ themeColors:
 ---
 ```
 
-Supported keys are `primary`, `primaryLight`, `accent`, `bgWarm`, `textPrimary`, `headerBg`, `footerLeftBg`, `footerCenterBg`, and `footerRightBg`. These override palette CSS variables on the document root and body. Check the resulting foreground/background combinations in the modes you use.
+Supported keys are `primary`, `primaryLight`, `accent`, `bgWarm`, `textPrimary`, `headerBg`, `footerLeftBg`, `footerCenterBg`, and `footerRightBg`. They override the palette's CSS variables on the document root and body. Check the resulting text and background combinations in the modes you use.
 
 ## Theme Gallery
 
-Each row shows a cover, section, content, and quote slide using the named palette. These previews show one configuration; your content mode and installed fonts also affect the result.
+Each row shows a cover, section, content, and quote slide in the named palette. The previews use one fixed configuration; your content mode and installed fonts also affect the result.
 
 <div class="theme-gallery">
   <div class="theme-section">
@@ -193,7 +193,7 @@ After [cloning and installing the repository](../contributing), run a palette ex
 | Warm Sepia | `pnpm run dev -- examples/example-sepia.md` |
 | High Contrast | `pnpm run dev -- examples/example-high-contrast.md` |
 
-The decks in `examples/` use `theme: ../` so they work when running Slidev from this repository. If you installed the theme from npm, change it to `theme: scholarly`.
+The decks in `examples/` use `theme: ../` so that they run from this repository. To use one with the theme installed from npm, change it to `theme: scholarly`.
 
-Theme implementation and preview regeneration are documented in
+To change a theme or regenerate these previews, see
 [Contributing](../contributing#theme-and-preview-changes).

@@ -18,15 +18,6 @@ title: MetricGrid
 ]" />
 ```
 
-## 混合自定义卡片
-
-```markdown
-<MetricGrid :columns="2">
-  <MetricCard label="宏平均 F1" value="91.2" unit="%" delta="+1.4" variant="success" />
-  <MetricCard label="校准误差" value="0.04" unit="ECE" caption="越低越好" />
-</MetricGrid>
-```
-
 ## 属性
 
 | 属性 | 类型 | 默认值 | 说明 |
@@ -34,7 +25,18 @@ title: MetricGrid
 | `metrics` | `MetricItem[]` | `[]` | 需要渲染为卡片的指标对象 |
 | `columns` | `number \| string` | `3` | 列数，范围限制为 1 到 4 |
 | `gap` | `string \| number` | `'0.75rem'` | 卡片间距 |
-| `variant` | `string` | `'primary'` | 默认卡片样式 |
-| `compact` | `boolean` | `false` | 使用紧凑卡片间距 |
+| `variant` | `string` | `'primary'` | 由 `metrics` 生成、且未单独设置样式的卡片所用样式 |
+| `compact` | `boolean` | `false` | 让由 `metrics` 生成的卡片使用紧凑间距 |
 
-`columns` 不会随浏览器宽度改变；Slidev 会整体缩放画布。标签难以阅读时，应减少列数或拆成多页。数字形式的 `gap` 以 `rem` 为单位。
+`columns` 不会随浏览器宽度改变，因为 Slidev 会整体缩放画布。标签难以阅读时，请减少列数或把指标拆到多页。数字形式的 `gap` 以 `rem` 为单位。
+
+## 混合自定义卡片
+
+在网格中直接放入 `MetricCard` 组件，即可手动添加卡片。它们排在由 `metrics` 生成的卡片之后：
+
+```markdown
+<MetricGrid :columns="2">
+  <MetricCard label="宏平均 F1" value="91.2" unit="%" delta="+1.4" variant="success" />
+  <MetricCard label="校准误差" value="0.04" unit="ECE" caption="越低越好" />
+</MetricGrid>
+```
