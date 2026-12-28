@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.2] - 2026-12-28
+
+- Fix builds and the outline's slide previews with Slidev 53.5 and later, which removed an internal component the theme imported. With 1.6.1, every deck fails to build on those versions.
+- Make the native toolbar opened with the teaching bar's **More** button clickable again with Slidev 53.3 and later.
+- Stop the console error when opening `/handout` with Slidev 53.3 and later.
+- Print the warning about a project-defined `Notes` component once instead of after every edit.
+
 ## [1.6.1] - 2026-12-10
 
 - Default the `fact` and `focus` layouts to `color: primary`. Without a color, the `fact` number was transparent and `focus` had no accent.
