@@ -24,7 +24,8 @@ export default (routes: RouteRecordRaw[]) => {
         if (configs.routerMode === 'hash') url.hash = to.fullPath
         else url.pathname = `${import.meta.env.BASE_URL}${to.path.replace(/^\//, '')}`
         location.replace(url.href)
-        return false
+        // Slidev 53.3+ reports a rejected first navigation as an error, so leave it pending until the page unloads.
+        return new Promise<never>(() => {})
       },
     ],
   })

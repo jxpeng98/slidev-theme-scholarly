@@ -96,7 +96,7 @@ try {
   }
   await page.goto(`${base}/${citationPage}`)
   await checkCitations('slide')
-  await page.goto(`${base}/print`)
+  await page.goto(`${base}/print?print=true`)
   await page.locator('#print-container').waitFor()
   for (const [index, layout] of layouts.entries()) await checkSlide(index + 2, `${layout}/print`, ['44px', '36px', '28px'])
   await checkCitations('print')

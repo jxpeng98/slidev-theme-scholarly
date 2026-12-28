@@ -3,7 +3,8 @@ import { filterNotesAudience, stripNotes } from '../shared/notes.mjs'
 
 import { findProjectNotesComponent } from '../shared/notes-alias.mjs'
 
-const warned = new Set<string>()
+// Slidev reloads setup files on every parse; keep the set across reloads.
+const warned: Set<string> = (globalThis as any).__scholarlyNotesWarned ??= new Set<string>()
 export default definePreparserSetup(({ mode, filepath }) => {
   const component = findProjectNotesComponent(filepath)
   if (component && !warned.has(component)) {
