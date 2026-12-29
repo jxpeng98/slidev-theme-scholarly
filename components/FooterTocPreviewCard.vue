@@ -21,7 +21,11 @@
                 :route="route"
                 render-context="overview"
               />
-              <DrawingPreview :page="slideNo" />
+              <svg
+                v-if="slideNo && drawingState[slideNo]"
+                class="w-full h-full absolute top-0 pointer-events-none"
+                v-html="drawingState[slideNo]"
+              />
             </SlideContainer>
           </div>
 
@@ -37,9 +41,8 @@
 <script setup lang="ts">
 import type { ClicksContext, SlideRoute } from '@slidev/types'
 import type { CSSProperties, PropType } from 'vue'
-import { slideAspect } from '@slidev/client'
+import { drawingState, slideAspect } from '@slidev/client'
 import { computed } from 'vue'
-import DrawingPreview from '@slidev/client/internals/DrawingPreview.vue'
 import SlideContainer from '@slidev/client/internals/SlideContainer.vue'
 import SlideWrapper from '@slidev/client/internals/SlideWrapper.vue'
 

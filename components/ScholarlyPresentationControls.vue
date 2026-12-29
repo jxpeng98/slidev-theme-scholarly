@@ -85,7 +85,7 @@ html:has(.scholarly-presentation-bar) #slide-container { height: 100% !important
 html:has(.scholarly-presentation-bar) .beamer-footer-page { visibility: hidden; }
 /* Slidev's public global layer supplies our bar; its native bar remains available under More. */
 html:has(.scholarly-presentation-bar:not(.is-advanced)) #slide-container > div:has(> nav) { display: none; }
-html:has(.scholarly-presentation-bar.is-advanced) #slide-container > div:has(> nav) { opacity: 1 !important; z-index: 60; }
+html:has(.scholarly-presentation-bar.is-advanced) #slide-container > div:has(> nav) { opacity: 1 !important; pointer-events: auto; z-index: 60; }
 .scholarly-presentation-bar {
   position: fixed; inset: auto 0 0; z-index: 70;
   display: flex; align-items: center; gap: 4px; padding: 8px 20px calc(8px + env(safe-area-inset-bottom));
