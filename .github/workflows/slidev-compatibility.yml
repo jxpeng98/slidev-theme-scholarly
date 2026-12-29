@@ -6,11 +6,15 @@ on:
   workflow_dispatch:
 
 jobs:
-  latest:
-    name: Latest Slidev
+  compatibility:
+    name: Slidev (${{ matrix.slidev }})
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        slidev: [newest in range, latest]
     env:
       CI: true
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
@@ -25,9 +29,15 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 
+      - name: Install the newest Slidev in the supported range
+        if: matrix.slidev == 'newest in range'
+        run: pnpm update @slidev/cli @slidev/client @slidev/types
+
+      # Slidev 54 no longer bundles KaTeX and the exporter.
       - name: Install latest Slidev
+        if: matrix.slidev == 'latest'
         run: |
-          pnpm add -D @slidev/cli@latest
+          pnpm add -D @slidev/cli@latest @slidev/addon-katex@latest @slidev/export@latest
           pnpm add @slidev/client@latest @slidev/types@latest
 
       - name: Install browser and pagination dependencies
