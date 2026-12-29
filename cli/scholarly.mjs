@@ -6,6 +6,7 @@ import process from 'node:process'
 import yaml from 'js-yaml'
 import { isAlias, parseDocument } from 'yaml'
 import { spawnSync } from 'node:child_process'
+import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { findProjectNotesComponent } from '../shared/notes-alias.mjs'
 import project from '../shared/project.cjs'
@@ -294,6 +295,7 @@ Notes:
     Options: --output slides.html, --range 1-3, --dark, --wait ms, --timeout ms,
     --executable-path path, --skip-overflow-check. Needs playwright-chromium.
     Live animations, embedded media and interactive components require scholarly build.
+  - With Slidev 54, PDF, PNG, PPTX and Markdown export also need @slidev/export.
   - Other formats and extra flags are passed through to Slidev directly.
 `)
 }
@@ -315,6 +317,7 @@ Checks:
   - themeConfig values
   - Citation setup, bibliography file, unresolved keys, and references slide
   - Playwright browser availability when export scripts are configured
+  - Export and formula packages that Slidev 54 no longer installs with its CLI
 
 Options:
   --json      Output structured diagnostics for automation
@@ -1829,6 +1832,40 @@ function hasExportWorkflow(pkg) {
   })
 }
 
+function collectSlidevPackageChecks(pkg) {
+  const require = createRequire(path.resolve('package.json'))
+  const readManifest = (name) => {
+    try {
+      return require(`${name}/package.json`)
+    } catch {
+      return null
+    }
+  }
+  const major = Number.parseInt(readManifest('@slidev/cli')?.version, 10)
+  if (!(major >= 54))
+    return []
+
+  const slides = fs.existsSync('slides.md') ? fs.readFileSync('slides.md', 'utf8') : ''
+  const missing = [
+    // HTML export doesn't use Slidev's exporter.
+    Object.values(pkg?.scripts || {}).some(command =>
+      /\b(slidev|scholarly|sch|sts)\s+export\b(?![^&|;]*--format[=\s]+html\b)/.test(command)) && '@slidev/export',
+    // Slidev loads KaTeX for any pair of dollar signs on one line.
+    /\$.*\$/.test(slides) && !/^(katex: *false|math: *(false|typst))\b/m.test(slides) && '@slidev/addon-katex',
+  ].filter(name => name && !readManifest(name))
+
+  return [createDoctorCheck(
+    'slidev-packages',
+    `Slidev ${major} packages`,
+    missing.length ? 'warn' : 'ok',
+    missing.length ? `missing ${missing.join(', ')}` : 'no missing export or formula packages',
+    missing.length
+      ? `Run pnpm add -D ${missing.map(name => `${name}@${major}`).join(' ')}.`
+      : 'Run pnpm exec slidev migrate --dry-run to check for other optional packages.',
+    { missing },
+  )]
+}
+
 function checkPlaywrightBrowserAvailable() {
   const script = `
     import fs from 'node:fs'
@@ -1911,6 +1948,7 @@ function collectDoctorChecks() {
   }
   checks.push(...collectThemeConfigDoctorChecks(hasSlides))
   checks.push(...collectCitationDoctorChecks())
+  checks.push(...collectSlidevPackageChecks(localPkg))
 
   if (hasExportWorkflow(localPkg)) {
     const hasBrowser = checkPlaywrightBrowserAvailable()

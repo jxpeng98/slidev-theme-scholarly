@@ -3,9 +3,9 @@ import { execFile, spawn } from 'node:child_process'
 import { promisify } from 'node:util'
 import { once } from 'node:events'
 import { createServer } from 'node:net'
-import { createRequire } from 'node:module'
 import { mkdir, mkdtemp, readFile, readdir, writeFile, rm } from 'node:fs/promises'
 import path from 'node:path'
+import { PDFDocument } from 'pdf-lib'
 import { chromium } from 'playwright-chromium'
 import { preview } from 'vite'
 import { renderNotesPDF } from '../cli/notes-pdf.mjs'
@@ -227,8 +227,6 @@ fonts:
     assert.equal(stdout.includes('With presenter notes'), speaker)
     assert.equal(stdout.includes('PRIVATE_PRESENTER_MARKER'), speaker)
   }
-  const require = createRequire(import.meta.url)
-  const { PDFDocument } = createRequire(require.resolve('@slidev/cli/bin/slidev.mjs'))('pdf-lib')
   const pdf = await PDFDocument.load(originalPDF)
   assert.ok(Math.abs(pdf.getPage(0).getWidth() - 612) < 1)
   assert.ok(Math.abs(pdf.getPage(0).getHeight() - 792) < 1)

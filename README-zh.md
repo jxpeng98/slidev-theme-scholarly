@@ -110,6 +110,8 @@ pnpm add -D slidev-theme-scholarly
 
 在 `slides.md` 的第一个 YAML 配置块中设置 `theme: scholarly`，继续使用原项目的预览和构建命令。引用需要 BibTeX 文件；Scholarly 会自行加载引用支持，无需额外创建 `vite.config.ts`。具体步骤见[引用配置](https://scholarly-docs.jxpeng.dev/zh/components/cite)。
 
+Scholarly 支持 Slidev 54 以及 53.2.1 及之后的 53.x。使用 Slidev 54 时，导出和公式需要[另外安装几个包](https://scholarly-docs.jxpeng.dev/zh/guide/upgrade#slidev-54)。
+
 ## 在 VS Code 中使用
 
 安装 [Slidev Scholarly for VS Code](https://marketplace.visualstudio.com/items?itemName=jxpeng98.slidev-scholarly-snippets) 后，打开一个 Markdown 文件，再在右侧 Secondary Side Bar 中打开 **Slidev Scholarly**。

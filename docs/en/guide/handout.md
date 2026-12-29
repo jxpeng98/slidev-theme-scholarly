@@ -31,7 +31,7 @@ pnpm exec scholarly handout slides.md --paper letter --range 1,3-8 --output teac
 
 The student edition is saved as `slides-handout-student.pdf`. Teacher editions go to `private/`: `slides-handout-teacher.pdf`, or `slides-handout-teacher-speaker-notes.pdf` with presenter notes. Keep `private/` out of Git and out of anything you deploy; the course starters already ignore it.
 
-As with standard export, install `@slidev/cli` and `playwright-chromium` in the presentation project, then run `pnpm exec playwright install chromium`.
+Install `@slidev/cli` and `playwright-chromium` in the presentation project, then run `pnpm exec playwright install chromium`. Handouts do not need `@slidev/export`.
 
 - **Student edition:** the public prose from `Notes` below each slide, followed by three writing lines. It never includes presenter notes.
 - **Teacher edition:** also includes the teacher-only reading blocks, each labelled **Teacher only**. Add `--speaker-notes` to include Slidev presenter notes, the trailing HTML comments; the header then reads “Teacher edition · With presenter notes”. The teacher edition requires the `notes` layout.

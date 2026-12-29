@@ -110,6 +110,8 @@ pnpm add -D slidev-theme-scholarly
 
 Set `theme: scholarly` in the first YAML block of `slides.md`. Keep your existing preview and build commands. Citations need a BibTeX file; Scholarly loads citation support itself, so you do not need a project-level `vite.config.ts`. See the [citation setup](https://scholarly-docs.jxpeng.dev/en/components/cite) for the steps.
 
+Scholarly supports Slidev 54 and 53.2.1 or later 53.x releases. Slidev 54 needs [extra packages](https://scholarly-docs.jxpeng.dev/en/guide/upgrade#slidev-54) for export and formulas.
+
 ## Work in VS Code
 
 Install [Slidev Scholarly for VS Code](https://marketplace.visualstudio.com/items?itemName=jxpeng98.slidev-scholarly-snippets), open a Markdown file, then open the Secondary Side Bar and select **Slidev Scholarly**.

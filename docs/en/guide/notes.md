@@ -89,10 +89,10 @@ For complete examples, see `examples/unified-course/`, a course with 18 slides, 
 
 To distribute a PDF, run `notes export` directly. You do not need to build a website or create a separate Notes project. Use `notes dev` to preview the slides and notes together while you prepare the lecture, and `notes build` when you want an online reader.
 
-The project needs Slidev, this theme and Playwright Chromium; PDF export also needs `pagedjs`. Website builds and PDF exports use Chromium only at build time, so readers do not need it:
+The project needs Slidev, this theme and Playwright Chromium; PDF export also needs `pagedjs`, and with Slidev 54, formulas need `@slidev/addon-katex`. Website builds and PDF exports use Chromium only at build time, so readers do not need it:
 
 ```bash
-pnpm add -D @slidev/cli slidev-theme-scholarly playwright-chromium pagedjs
+pnpm add -D @slidev/cli @slidev/addon-katex slidev-theme-scholarly playwright-chromium pagedjs
 pnpm exec playwright install chromium
 
 pnpm exec scholarly notes dev slides.md

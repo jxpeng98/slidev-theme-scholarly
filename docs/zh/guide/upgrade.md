@@ -11,7 +11,23 @@ description: 更新 Slidev 和 Scholarly，迁移旧配置，并检查已有演�
 
 将演示文件、`package.json` 和锁文件一起保存或提交，方便恢复到可用版本。先阅读所跨版本的[发布说明](https://github.com/jxpeng98/slidev-theme-scholarly/releases)和[更新日志](https://github.com/jxpeng98/slidev-theme-scholarly/blob/main/CHANGELOG.md)。
 
-本仓库和起步模板使用 Slidev **53.2.1**。文档中的操作建议使用 Node.js 24 LTS 和 pnpm 10，详见[环境准备](./quick-start#_1-准备环境)。已有项目实际使用的版本，由安装的包和锁文件决定。
+Scholarly 支持 Slidev **54** 以及 **53.2.1 及之后的 53.x**。本仓库和起步模板使用 Slidev 54。文档中的操作建议使用 Node.js 24 LTS 和 pnpm 10，详见[环境准备](./quick-start#_1-准备环境)。已有项目实际使用的版本，由安装的包和锁文件决定。
+
+## 迁移到 Slidev 54 {#slidev-54}
+
+`@slidev/cli` 54 不再附带导出器和部分渲染包，需要按演示用到的功能自行安装。缺少时，`build` 和 `export` 会停止，并提示要安装的包。
+
+| 演示用到 | 安装 |
+|---|---|
+| 导出 PDF、PNG、PPTX 或 Markdown | `@slidev/export` |
+| 公式（`$...$`） | `@slidev/addon-katex` |
+| Mermaid 图表 | `@slidev/addon-mermaid` |
+
+- 新建的 Scholarly 项目已包含 `@slidev/export` 和 `@slidev/addon-katex`。在其他项目中，需要这两个包却没有安装时，`pnpm exec sch doctor` 会提示。
+- `sch handout`、`sch notes` 和 `sch export --format html` 不需要 `@slidev/export`。
+- `pnpm exec slidev migrate --dry-run` 会列出演示还需要的其他包，例如 Monaco 或 Typst。它不识别 `package.json` 脚本中的 `sch export`，`@slidev/export` 需要自行确认。
+
+其余变化见 [Slidev 54 迁移指南](https://sli.dev/guide/migration-v54)。如需留在 Slidev 53，将 `@slidev/cli` 保持在 `^53.2.1` 即可，不需要安装这些包。
 
 ## 升级到 1.6.0
 
@@ -29,12 +45,12 @@ description: 更新 Slidev 和 Scholarly，迁移旧配置，并检查已有演�
 
 ```bash
 pnpm list @slidev/cli slidev-theme-scholarly
-pnpm add -D @slidev/cli@53.2.1 slidev-theme-scholarly@latest
+pnpm add -D @slidev/cli@54 @slidev/export@54 @slidev/addon-katex@54 slidev-theme-scholarly@latest
 pnpm exec sch doctor
 pnpm run dev
 ```
 
-主题会安装配套的 Slidev client 和类型依赖。如果项目还直接声明了 `@slidev/client` 或 `@slidev/types`，请将它们与 CLI 版本对齐。沿用项目原有的包管理器，并检查锁文件中的变化。
+主题使用 Slidev CLI 自带的 client。如果项目还直接声明了 `@slidev/client` 或 `@slidev/types`，请将它们与 CLI 版本对齐。沿用项目原有的包管理器，并检查锁文件中的变化。
 
 ## 核对旧配置
 

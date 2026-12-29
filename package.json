@@ -111,14 +111,19 @@
   },
   "dependencies": {
     "@jxpeng98/markdown-it-citation": "1.2.1",
-    "@slidev/client": "^53.2.1",
-    "@slidev/types": "^53.2.1",
+    "@slidev/types": "^53.2.1 || ^54.0.0",
     "js-yaml": "4.2.0",
     "yaml": "2.9.0"
   },
   "devDependencies": {
-    "@slidev/cli": "^53.2.1",
+    "@slidev/addon-comark": "^54.0.0",
+    "@slidev/addon-katex": "^54.0.0",
+    "@slidev/addon-mermaid": "^54.0.0",
+    "@slidev/cli": "^54.0.0",
+    "@slidev/client": "^54.0.0",
+    "@slidev/export": "^54.0.0",
     "pagedjs": "0.4.3",
+    "pdf-lib": "^1.17.1",
     "playwright-chromium": "^1.61.0",
     "vite": "^8.2.1",
     "vitepress": "2.0.0-alpha.15"

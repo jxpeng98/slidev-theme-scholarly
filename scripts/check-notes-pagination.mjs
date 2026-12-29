@@ -1,13 +1,11 @@
 import assert from 'node:assert/strict'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
-import { createRequire } from 'node:module'
+import { PDFDocument, PDFName } from 'pdf-lib'
 import { chromium } from 'playwright-chromium'
 import { renderNotesPDF } from '../cli/notes-pdf.mjs'
 
 const output = new URL('../artifacts/notes-pagination/', import.meta.url)
-const require = createRequire(import.meta.url)
-const { PDFDocument, PDFName } = createRequire(require.resolve('@slidev/cli/bin/slidev.mjs'))('pdf-lib')
 await mkdir(output, { recursive: true })
 const css = await readFile(new URL('../styles/notes.css', import.meta.url), 'utf8')
 const paragraph = '<p>Least squares compares predictions under the same loss function. A numerical result should be interpreted together with the assumptions and the validation design. Repeating a calculation does not provide independent evidence for a model.</p>'
