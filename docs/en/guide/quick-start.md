@@ -9,7 +9,7 @@ This guide takes you from a new folder to a working presentation. If you already
 
 ## 1. Prepare the environment
 
-Use **Node.js 24 LTS** and **pnpm 10**. Slidev 53.2.1, which the templates use, requires Node.js 22.22.0 or newer. Check your versions:
+Use **Node.js 24 LTS** and **pnpm 10**. Slidev 54, which the templates use, requires Node.js 22.22.0 or newer. Check your versions:
 
 ```bash
 node --version
@@ -114,7 +114,7 @@ pnpm exec playwright install chromium
 pnpm run export
 ```
 
-The terminal prints the PDF path. If installing a browser is inconvenient, use Slidev's **Export** page in a Chromium-based browser instead. See [Slidev exporting](https://sli.dev/guide/exporting) for PNG, PPTX, page ranges and other export options.
+The terminal prints the PDF path. Slidev 54 also needs `@slidev/export` for this; the templates include it. If installing a browser is inconvenient, use Slidev's **Export** page in a Chromium-based browser instead. See [Slidev exporting](https://sli.dev/guide/exporting) for PNG, PPTX, page ranges and other export options.
 
 ### Check content overflow
 
@@ -150,7 +150,7 @@ For student writing space, presenter notes or several slides per printed page, e
 pnpm add -D slidev-theme-scholarly
 ```
 
-Set `theme: scholarly` in the first YAML block of `slides.md` and keep its other settings. Continue to use your project's preview and build commands. If you update Slidev at the same time, check the [upgrade notes](./upgrade).
+Set `theme: scholarly` in the first YAML block of `slides.md` and keep its other settings. Continue to use your project's preview and build commands. Scholarly supports Slidev 54 and 53.2.1 or later 53.x releases; Slidev 54 needs [extra packages](./upgrade#slidev-54) for export and formulas.
 
 The theme loads citation support itself, so the project needs no `vite.config.ts` for citations. To add a BibTeX file and a reference slide, follow [Citations](../components/cite).
 

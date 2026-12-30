@@ -3,7 +3,7 @@ import { readFile, writeFile, mkdir, rm } from 'node:fs/promises'
 import path from 'node:path'
 import { tmpdir } from 'node:os'
 import { randomUUID } from 'node:crypto'
-import { createRequire } from 'node:module'
+import { PDFDocument } from 'pdf-lib'
 import { chromium } from 'playwright-chromium'
 import { createServer, resolveOptions } from '@slidev/cli'
 import { exportHandout } from '../cli/handout.mjs'
@@ -14,8 +14,6 @@ const entry = path.join(root, 'examples', `.handout-check-${randomUUID()}.md`)
 // Exercise both the short alias and the original component in the same handout.
 const source = (await readFile(path.join(root, 'examples/example-handout.md'), 'utf8'))
   .replace('<HandoutNotes>', '<Notes>').replace('</HandoutNotes>', '</Notes>')
-const require = createRequire(import.meta.url)
-const { PDFDocument } = createRequire(require.resolve('@slidev/cli/bin/slidev.mjs'))('pdf-lib')
 const longNotes = Array.from({ length: 32 }, (_, i) => `Teaching paragraph ${i + 1}: explain each assumption carefully and give learners time to compare their examples before returning to the argument.`).join('\n\n') + '\n\nLONG_NOTES_END'
 const publicNotes = Array.from({ length: 12 }, (_, i) => `Public paragraph ${i + 1}: work through the example, identify the assumptions, and explain why the bound holds before moving on to the next result.`).join('\n\n') + '\n\nPUBLIC_NOTES_END\n\n<Theorem id="note-only">Supplementary explanation</Theorem>'
 await mkdir(output, { recursive: true })

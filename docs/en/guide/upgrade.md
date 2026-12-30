@@ -11,7 +11,23 @@ Use this page when you move an existing deck to a newer version of Scholarly or 
 
 Save or commit the deck, `package.json`, and lockfile together so you can restore a working version. Read the [theme releases](https://github.com/jxpeng98/slidev-theme-scholarly/releases) and [changelog](https://github.com/jxpeng98/slidev-theme-scholarly/blob/main/CHANGELOG.md) for the versions you are moving between.
 
-This repository and its starter templates use Slidev **53.2.1**. The documented workflow uses Node.js 24 LTS and pnpm 10; see [environment setup](./quick-start#_1-prepare-the-environment). In an existing project, the installed packages and the lockfile determine the versions.
+Scholarly supports Slidev **54** and **53.2.1 or later 53.x** releases. This repository and its starter templates use Slidev 54. The documented workflow uses Node.js 24 LTS and pnpm 10; see [environment setup](./quick-start#_1-prepare-the-environment). In an existing project, the installed packages and the lockfile determine the versions.
+
+## Moving to Slidev 54 {#slidev-54}
+
+`@slidev/cli` 54 no longer installs the exporter and some rendering packages. Add the ones your deck uses; if one is missing, `build` and `export` stop and name the package to install.
+
+| The deck uses | Install |
+|---|---|
+| PDF, PNG, PPTX or Markdown export | `@slidev/export` |
+| Formulas (`$...$`) | `@slidev/addon-katex` |
+| Mermaid diagrams | `@slidev/addon-mermaid` |
+
+- New Scholarly projects already include `@slidev/export` and `@slidev/addon-katex`. In other projects, `pnpm exec sch doctor` tells you when one of these two is needed but not installed.
+- `sch handout`, `sch notes` and `sch export --format html` do not need `@slidev/export`.
+- `pnpm exec slidev migrate --dry-run` lists other packages the deck needs, such as Monaco or Typst. It does not recognize `sch export` in `package.json` scripts, so check for `@slidev/export` yourself.
+
+The [Slidev 54 migration guide](https://sli.dev/guide/migration-v54) covers the remaining changes. To stay on Slidev 53, keep `@slidev/cli` at `^53.2.1`; you do not need these packages.
 
 ## Upgrading to 1.6.0
 
@@ -29,12 +45,12 @@ From the presentation directory:
 
 ```bash
 pnpm list @slidev/cli slidev-theme-scholarly
-pnpm add -D @slidev/cli@53.2.1 slidev-theme-scholarly@latest
+pnpm add -D @slidev/cli@54 @slidev/export@54 @slidev/addon-katex@54 slidev-theme-scholarly@latest
 pnpm exec sch doctor
 pnpm run dev
 ```
 
-The theme installs its matching Slidev client and type dependencies. If your project also declares `@slidev/client` or `@slidev/types` directly, align them with the CLI version. Keep using your existing package manager and review the lockfile changes.
+The theme uses the Slidev client that comes with your CLI. If your project also declares `@slidev/client` or `@slidev/types` directly, align them with the CLI version. Keep using your existing package manager and review the lockfile changes.
 
 ## Check older settings
 

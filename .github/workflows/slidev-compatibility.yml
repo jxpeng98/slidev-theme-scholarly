@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        slidev: [newest in range, latest]
+        slidev: ['53', latest]
     env:
       CI: true
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
@@ -29,16 +29,10 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 
-      - name: Install the newest Slidev in the supported range
-        if: matrix.slidev == 'newest in range'
-        run: pnpm update @slidev/cli @slidev/client @slidev/types
-
-      # Slidev 54 no longer bundles KaTeX and the exporter.
-      - name: Install latest Slidev
-        if: matrix.slidev == 'latest'
+      - name: Install Slidev ${{ matrix.slidev }}
         run: |
-          pnpm add -D @slidev/cli@latest @slidev/addon-katex@latest @slidev/export@latest
-          pnpm add @slidev/client@latest @slidev/types@latest
+          pnpm add -D @slidev/{cli,client,export,addon-comark,addon-katex,addon-mermaid}@${{ matrix.slidev }}
+          pnpm add @slidev/types@${{ matrix.slidev }}
 
       - name: Install browser and pagination dependencies
         run: |

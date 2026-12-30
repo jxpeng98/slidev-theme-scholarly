@@ -13,7 +13,9 @@
     "handout": "sch handout slides.md"
   },
   "devDependencies": {
-    "@slidev/cli": "^53.2.1",
+    "@slidev/addon-katex": "^54.0.0",
+    "@slidev/cli": "^54.0.0",
+    "@slidev/export": "^54.0.0",
     "slidev-theme-scholarly": "__SCHOLARLY_VERSION__",
     "pagedjs": "0.4.3",
     "playwright-chromium": "^1.61.0"

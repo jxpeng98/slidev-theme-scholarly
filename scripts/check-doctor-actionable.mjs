@@ -130,6 +130,34 @@ withProject({
   expectCheck(report, 'citation-setup', 'ok', 'Add citations')
 })
 
+const optionalPackages = {
+  'node_modules/@slidev/export/package.json': '{}',
+  'node_modules/@slidev/addon-katex/package.json': '{}',
+}
+const packagesNotNeeded = {
+  'package.json': JSON.stringify({ scripts: { share: 'sch export slides.md --format html && sch notes export slides.md' } }),
+  'slides.md': '---\nmath: typst\n---\n\n$L = 0$\n',
+}
+for (const [version, files, severity, action] of [
+  ['54.0.0', {}, 'warn', 'pnpm add -D @slidev/export@54 @slidev/addon-katex@54'],
+  ['54.0.0', optionalPackages, 'ok', 'slidev migrate'],
+  ['54.0.0', packagesNotNeeded, 'ok', 'slidev migrate'],
+  ['53.7.0', {}],
+]) {
+  withProject({
+    'package.json': JSON.stringify({ scripts: { export: 'sch export slides.md' } }),
+    'slides.md': '# Loss\n\n$L = 0$\n',
+    'node_modules/@slidev/cli/package.json': JSON.stringify({ version }),
+    ...files,
+  }, (dir) => {
+    const report = parseJson(`Slidev ${version} report`, runDoctor(dir, ['--json']).stdout)
+    if (severity)
+      expectCheck(report, 'slidev-packages', severity, action)
+    else
+      expect(!findCheck(report, 'slidev-packages'), `Slidev ${version} bundles the export and formula packages`)
+  })
+}
+
 const themeRepoReport = parseJson('theme repo report', runDoctor(root, ['--json']).stdout)
 expect(themeRepoReport?.package?.name === 'slidev-theme-scholarly', 'theme repo report should include package metadata')
 expectCheck(themeRepoReport, 'node-version', 'ok', 'Use Node.js')

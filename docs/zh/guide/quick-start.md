@@ -9,7 +9,7 @@ description: 创建 Scholarly 项目，编写幻灯片，再导出 PDF 或构建
 
 ## 1. 准备环境
 
-建议使用 **Node.js 24 LTS** 和 **pnpm 10**。模板使用的 Slidev 53.2.1 要求 Node.js 22.22.0 或更高版本。先检查版本：
+建议使用 **Node.js 24 LTS** 和 **pnpm 10**。模板使用的 Slidev 54 要求 Node.js 22.22.0 或更高版本。先检查版本：
 
 ```bash
 node --version
@@ -114,7 +114,7 @@ pnpm exec playwright install chromium
 pnpm run export
 ```
 
-终端会显示 PDF 路径。不方便安装浏览器时，也可以在基于 Chromium 的浏览器中使用 Slidev 的 **Export** 页面。PNG、PPTX、页码范围等导出选项见 [Slidev 导出文档](https://sli.dev/guide/exporting)。
+终端会显示 PDF 路径。Slidev 54 导出时还需要 `@slidev/export`，模板已包含。不方便安装浏览器时，也可以在基于 Chromium 的浏览器中使用 Slidev 的 **Export** 页面。PNG、PPTX、页码范围等导出选项见 [Slidev 导出文档](https://sli.dev/guide/exporting)。
 
 ### 检查内容溢出
 
@@ -150,7 +150,7 @@ pnpm run build
 pnpm add -D slidev-theme-scholarly
 ```
 
-在 `slides.md` 的第一个 YAML 块中设置 `theme: scholarly`，保留其他配置，并继续使用原项目的预览和构建命令。如果同时更新 Slidev，请先查看[升级说明](./upgrade)。
+在 `slides.md` 的第一个 YAML 块中设置 `theme: scholarly`，保留其他配置，并继续使用原项目的预览和构建命令。Scholarly 支持 Slidev 54 以及 53.2.1 及之后的 53.x；使用 Slidev 54 时，导出和公式需要[另外安装几个包](./upgrade#slidev-54)。
 
 主题会自行加载引用支持，项目无需为此创建 `vite.config.ts`。添加 BibTeX 文件和参考文献页的步骤见[引用](../components/cite)。
 

@@ -31,7 +31,7 @@ pnpm exec scholarly handout slides.md --paper letter --range 1,3-8 --output teac
 
 学生版保存为 `slides-handout-student.pdf`。讲师版保存在 `private/`：普通讲师版为 `slides-handout-teacher.pdf`，含演讲者备注的为 `slides-handout-teacher-speaker-notes.pdf`。请勿把 `private/` 提交到 Git 或随网站部署；课程模板已将其忽略。
 
-与普通导出相同，需要在演示项目中安装 `@slidev/cli` 和 `playwright-chromium`，并运行 `pnpm exec playwright install chromium`。
+需要在演示项目中安装 `@slidev/cli` 和 `playwright-chromium`，并运行 `pnpm exec playwright install chromium`。导出讲义不需要 `@slidev/export`。
 
 - **学生版**：每张幻灯片下方排入 `Notes` 中的公开正文，再留出三行笔记空间；不包含演讲者备注。
 - **讲师版**：还包含讲师专用的阅读内容，每段都标有“讲师专用”。加上 `--speaker-notes` 才会附入 Slidev 页尾 HTML 注释中的演讲者备注，页眉随之显示“讲师版 · 含演讲者备注”。讲师版只支持 `notes` 布局。

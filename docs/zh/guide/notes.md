@@ -91,10 +91,10 @@ ID 不能重复，须以字母开头，只能包含字母、数字、下划线�
 
 只需分发 PDF 时，直接运行 `notes export`，不必先构建网站，也不用另建讲义项目。备课时用 `notes dev` 同时预览幻灯片和讲义；需要在线阅读版时再用 `notes build`。
 
-项目需要安装 Slidev、本主题和 Playwright Chromium；导出 PDF 还需要 `pagedjs`。网站构建和 PDF 导出只在构建阶段使用 Chromium，读者无需安装：
+项目需要安装 Slidev、本主题和 Playwright Chromium；导出 PDF 还需要 `pagedjs`；使用 Slidev 54 时，公式需要 `@slidev/addon-katex`。网站构建和 PDF 导出只在构建阶段使用 Chromium，读者无需安装：
 
 ```bash
-pnpm add -D @slidev/cli slidev-theme-scholarly playwright-chromium pagedjs
+pnpm add -D @slidev/cli @slidev/addon-katex slidev-theme-scholarly playwright-chromium pagedjs
 pnpm exec playwright install chromium
 
 pnpm exec scholarly notes dev slides.md

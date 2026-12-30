@@ -22,6 +22,8 @@ test('CLI scaffolder preserves Builder drafts, bibliography and existing files f
       assert.match(readFileSync(path.join(targetDir, 'pnpm-workspace.yaml'), 'utf8'), /citation-js: true/)
       const manifest = JSON.parse(readFileSync(path.join(targetDir, 'package.json')))
       assert.equal(manifest.devDependencies['slidev-theme-scholarly'], '^1.5.0')
+      for (const name of ['@slidev/addon-katex', '@slidev/export'])
+        assert.equal(manifest.devDependencies[name], manifest.devDependencies['@slidev/cli'])
       if (template.id.startsWith('course-lecture')) {
         assert.ok(manifest.devDependencies.pagedjs)
         const source = readFileSync(path.join(root, 'cli/templates', template.id, 'slides.md'), 'utf8')

@@ -5,6 +5,7 @@ import { createRequire } from 'node:module'
 import { createHash } from 'node:crypto'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import path from 'node:path'
+import { PDFDocument, PDFName } from 'pdf-lib'
 import { chromium } from 'playwright-chromium'
 import { preview } from 'vite'
 import { buildDocumentStructure, getPageNumber, getSlideTitle } from '../../utils/documentStructure.ts'
@@ -16,7 +17,6 @@ const source = await readFile(new URL('./slides.md', import.meta.url), 'utf8')
 const require = createRequire(import.meta.url)
 const slidevRequire = createRequire(require.resolve('@slidev/cli/package.json'))
 const { parse } = await import(pathToFileURL(slidevRequire.resolve('@slidev/parser')).href)
-const { PDFDocument, PDFName } = slidevRequire('pdf-lib')
 const deck = await parse(source)
 const structure = buildDocumentStructure(deck.slides, 'content')
 const chapters = notesSections(deck.slides, structure)

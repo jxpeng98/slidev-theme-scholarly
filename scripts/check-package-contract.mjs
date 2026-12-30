@@ -44,6 +44,7 @@ for (const [subpath, conditions] of Object.entries(packageJson.exports || {})) {
 }
 
 expect(!packageJson.dependencies?.pagedjs && packageJson.peerDependencies?.pagedjs && packageJson.peerDependenciesMeta?.pagedjs?.optional, 'pagedjs must be an optional peer for PDF export')
+expect(!packageJson.dependencies?.['@slidev/client'], 'the theme must use the client that comes with the Slidev CLI, not install a second copy')
 expect(packageJson.files.includes('global-bottom.vue'), 'the presentation global layer must ship with the theme')
 
 const binTargets = new Set(Object.values(packageJson.bin || {}))
