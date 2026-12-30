@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.6.3] - 2026-12-30
 
 - Support Slidev 54 alongside 53.2.1 and later 53.x releases. Slidev 54 no longer installs the exporter, KaTeX and Mermaid with its CLI, so decks that move to it must add the packages they use; the upgrade guide lists them.
 - Create new projects with Slidev 54, including `@slidev/export` and `@slidev/addon-katex`.
