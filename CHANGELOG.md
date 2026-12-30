@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Make `sch doctor` report a missing `@slidev/export` or `@slidev/addon-katex` in Slidev 54 projects and print the install command.
 - Use the Slidev client that comes with the project's CLI instead of installing `@slidev/client` with the theme.
 
-## [1.6.2] - 2026-12-28
+## [1.6.2] - 2026-12-30
 
 - Fix builds and the outline's slide previews with Slidev 53.5 and later, which removed an internal component the theme imported. With 1.6.1, every deck fails to build on those versions.
 - Make the native toolbar opened with the teaching bar's **More** button clickable again with Slidev 53.3 and later.
